@@ -259,12 +259,12 @@ Item {
                   id: chevron
 
                   visible: row.isWeek
-                  x: 18
+                  x: 20
                   anchors.verticalCenter: parent.verticalCenter
                   text: row.open ? "▾" : "▸"
-                  color: Ink.faint
+                  color: row.hovered || row.marked ? Ink.text : Ink.faint
                   font.family: Ink.face
-                  font.pixelSize: Ink.size
+                  font.pixelSize: Ink.size + 6
                }
 
                // A week names itself in the middle of its own panel, which is where a heading
