@@ -1,6 +1,6 @@
-- [ ] office: cool | weekly meeting (:every "thu" :at "14:00")
-- [ ] office: cool | stand up (:every ("mon" "wed" "fri") :at "10:00")
-- [3] upkeep: care | water the plants (:every "everyday")
+- [ ] office: cool | weekly meeting { every = "thu", at = "14:00" }
+- [ ] office: cool | stand up { every = { "mon", "wed", "fri" }, at = "10:00" }
+- [3] upkeep: care | water the plants { every = "everyday" }
 - [x] 2026-09-26 11:07 upkeep: food | breakfast
-- [ ] reading: book | finish the chapter (:deadline "2026-10-01" :priority 2)
-- [ ] office: cool | release notes (:from "2026-09-01" :to "2026-09-30")
+- [ ] reading: book | finish the chapter { deadline = "2026-10-01", priority = 2 }
+- [ ] office: cool | release notes { from = "2026-09-01", to = "2026-09-30" }

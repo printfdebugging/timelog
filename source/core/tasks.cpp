@@ -35,8 +35,8 @@ std::string trimmed(const std::string &text)
    return text.substr(first, last - first + 1);
 }
 
-// One value of a field list: a quoted string, a parenthesised list of them, or a bare token. Moves
-// the cursor past what it read.
+// One value of a field list: a quoted string, a braced list of them, or a bare word. Moves the
+// cursor past what it read.
 std::vector<std::string> readValue(const std::string &text, size_t *at)
 {
    std::vector<std::string> held;
@@ -58,14 +58,15 @@ std::vector<std::string> readValue(const std::string &text, size_t *at)
       return held;
    }
 
-   if (text[*at] == '(')
+   if (text[*at] == '{')
    {
       *at += 1;
-      while (*at < text.size() && text[*at] != ')')
+      while (*at < text.size() && text[*at] != '}')
       {
          const std::vector<std::string> inside = readValue(text, at);
          for (const auto &one : inside) held.push_back(one);
-         while (*at < text.size() && std::isspace(static_cast<unsigned char>(text[*at]))) *at += 1;
+         while (*at < text.size() && (std::isspace(static_cast<unsigned char>(text[*at])) || text[*at] == ','))
+            *at += 1;
          if (inside.empty()) break;
       }
       if (*at < text.size()) *at += 1;
@@ -73,7 +74,8 @@ std::vector<std::string> readValue(const std::string &text, size_t *at)
    }
 
    std::string one;
-   while (*at < text.size() && !std::isspace(static_cast<unsigned char>(text[*at])) && text[*at] != ')' && text[*at] != '(')
+   while (*at < text.size() && !std::isspace(static_cast<unsigned char>(text[*at])) && text[*at] != '}'
+          && text[*at] != '{' && text[*at] != ',')
    {
       one.push_back(text[*at]);
       *at += 1;
@@ -85,27 +87,32 @@ std::vector<std::string> readValue(const std::string &text, size_t *at)
 void readFields(const std::string &text, Task *task)
 {
    size_t at = 0;
-   if (at < text.size() && text[at] == '(') at += 1;
+   if (at < text.size() && text[at] == '{') at += 1;
 
    while (at < text.size())
    {
-      while (at < text.size() && std::isspace(static_cast<unsigned char>(text[at]))) at += 1;
-      if (at >= text.size() || text[at] == ')') break;
-      if (text[at] != ':')
+      while (at < text.size() && (std::isspace(static_cast<unsigned char>(text[at])) || text[at] == ','))
+         at += 1;
+      if (at >= text.size() || text[at] == '}') break;
+
+      std::string name;
+      while (at < text.size() && (std::isalnum(static_cast<unsigned char>(text[at])) || text[at] == '_'))
       {
-         // Anything that is not a field name is stepped over, so a line with a stray word in its
-         // list still gives up the fields around it.
+         name.push_back(text[at]);
+         at += 1;
+      }
+
+      while (at < text.size() && std::isspace(static_cast<unsigned char>(text[at]))) at += 1;
+      if (at >= text.size() || text[at] != '=')
+      {
+         // Anything that is not a name and an equals sign is stepped over, so a line with a stray
+         // word in its list still gives up the fields around it.
          std::vector<std::string> ignored = readValue(text, &at);
          (void) ignored;
          continue;
       }
       at += 1;
-      std::string name;
-      while (at < text.size() && (std::isalnum(static_cast<unsigned char>(text[at])) || text[at] == '-'))
-      {
-         name.push_back(text[at]);
-         at += 1;
-      }
+
       const std::vector<std::string> value = readValue(text, &at);
       if (value.empty()) continue;
 
@@ -158,16 +165,16 @@ bool comesRound(const std::vector<std::string> &every, const std::string &date)
 size_t fieldsStart(const std::string &text)
 {
    const std::string held = trimmed(text);
-   if (held.empty() || held.back() != ')') return text.size();
+   if (held.empty() || held.back() != '}') return text.size();
 
    int depth = 0;
    size_t index = held.size();
    while (index > 0)
    {
       index -= 1;
-      if (held[index] == ')')
+      if (held[index] == '}')
          depth += 1;
-      else if (held[index] == '(')
+      else if (held[index] == '{')
       {
          depth -= 1;
          if (depth == 0) return index;

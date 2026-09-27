@@ -31,8 +31,8 @@ the last of the day it ran in, drawn as `24:00`.
 
 ## tasks.txt
 
-    - [ ] office: cool | weekly meeting (:every "thu" :at "14:00")
-    - [3] upkeep: care | water the plants (:every "everyday")
+    - [ ] office: cool | weekly meeting { every = "thu", at = "14:00" }
+    - [3] upkeep: care | water the plants { every = "everyday" }
     - [x] 2026-09-26 11:07 upkeep: food | breakfast
 
 A box, a chain, a bar, the words, and an optional list of fields at the end. A repeating task is

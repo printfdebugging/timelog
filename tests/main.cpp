@@ -458,7 +458,7 @@ void TimelogTests::aPinnedMeetingSplitsTheBoxItFallsInside()
    Config config = plainConfig();
    const std::vector<Entry> entries = parseEntries("2026-09-25 08:00 +0530: sleep\n");
    const std::vector<Task> tasks =
-       parseTasks("- [ ] office: cool | weekly meeting (:every \"fri\" :at \"10:00\")\n");
+       parseTasks("- [ ] office: cool | weekly meeting { every = \"fri\", at = \"10:00\" }\n");
 
    // Nine in the morning with two hours of office owed. The meeting at ten falls inside them.
    const std::vector<AheadRow> rest = ahead(config, entries, tasks, "2026-09-25", 9 * 60);
@@ -489,7 +489,7 @@ void TimelogTests::aPinnedMeetingAfterEverythingStillShows()
    Config config = plainConfig();
    const std::vector<Entry> entries = parseEntries("2026-09-25 08:00 +0530: sleep\n");
    const std::vector<Task> tasks =
-       parseTasks("- [ ] office: cool | evening call (:every \"fri\" :at \"20:00\")\n");
+       parseTasks("- [ ] office: cool | evening call { every = \"fri\", at = \"20:00\" }\n");
 
    const std::vector<AheadRow> rest = ahead(config, entries, tasks, "2026-09-25", 9 * 60);
 
