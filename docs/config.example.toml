@@ -40,6 +40,7 @@ hours = 1
 [[boxes]]
 group = "office"
 hours = 8
+days = "weekdays"
 
 [[boxes]]
 group = "exercise"

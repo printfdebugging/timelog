@@ -1,5 +1,7 @@
 #include "timelog/day.hpp"
 
+#include "timelog/civil.hpp"
+
 #include <algorithm>
 #include <set>
 
@@ -9,11 +11,14 @@ namespace timelog
 namespace
 {
 
-// The box the entry belongs to, and nothing where no box asks for it.
-std::optional<int> boxOf(const Config &config, const std::string &text)
+// The box the entry belongs to on that day, and nothing where no box that holds asks for it. A
+// box the day does not hold is not there to be matched, so time under its group on such a day is
+// time nothing claimed.
+std::optional<int> boxOf(const Config &config, const std::string &text, const std::string &date)
 {
    for (size_t at = 0; at < config.boxes.size(); ++at)
    {
+      if (!boxOnDay(config.boxes[at], date)) continue;
       const std::vector<std::string> &match = config.matchOf(config.boxes[at]);
       if (!match.empty() && matchesAny(text, match)) return static_cast<int>(at);
    }
@@ -22,25 +27,48 @@ std::optional<int> boxOf(const Config &config, const std::string &text)
 
 }  // namespace
 
+bool boxOnDay(const Box &box, const std::string &date)
+{
+   return comesRoundOn(box.days, date);
+}
+
+int askedOver(const Box &box, const std::string &first, const std::string &last)
+{
+   if (first.empty() || last.empty() || first > last) return 0;
+   const int size = Config::minutesOf(box);
+   int held = 0;
+   for (std::string day = first; day <= last; day = shiftDate(day, 1))
+      if (boxOnDay(box, day)) held += size;
+   return held;
+}
+
 DayState readDay(const Config &config, const std::vector<Entry> &entries, const std::string &date)
 {
    DayState held;
+   // A box the day does not hold is not one of the day's boxes at all, so the place a box takes
+   // in the day is not the place it takes in the configuration.
+   std::vector<int> place(config.boxes.size(), -1);
    for (size_t at = 0; at < config.boxes.size(); ++at)
    {
+      if (!boxOnDay(config.boxes[at], date)) continue;
+      place[at] = static_cast<int>(held.boxes.size());
+
       BoxState box;
       box.index = static_cast<int>(at);
       box.label = config.labelOf(config.boxes[at]);
-      box.wants = Config::minutesOf(config.boxes[at]);
+      // One day of the same sum a period is worked out with, so what a box is asked for has the
+      // one meaning wherever it is asked.
+      box.wants = askedOver(config.boxes[at], date, date);
       held.boxes.push_back(box);
    }
 
    for (const auto &entry : entries)
    {
       if (entry.date != date) continue;
-      const std::optional<int> mine = boxOf(config, entry.text);
+      const std::optional<int> mine = boxOf(config, entry.text, date);
       if (mine.has_value())
       {
-         BoxState &box = held.boxes[static_cast<size_t>(*mine)];
+         BoxState &box = held.boxes[static_cast<size_t>(place[static_cast<size_t>(*mine)])];
          box.logged += entry.minutes;
          box.lines.push_back(entry);
       }
@@ -80,7 +108,7 @@ std::map<int, bool> judge(const Config &config, const std::vector<Entry> &entrie
       // A box takes over the moment its own work begins, whatever the order says, because a day
       // that exercises before it works is a day that went differently rather than one that went
       // wrong. What the box it interrupted did not ask for at all is what wears the cross.
-      if (boxOf(config, entry.text).has_value())
+      if (boxOf(config, entry.text, date).has_value())
       {
          verdicts.emplace(entry.line, true);
          continue;
@@ -106,8 +134,8 @@ std::vector<TimelineRow> timeline(const Config &config, const std::vector<Entry>
    };
 
    std::vector<Item> items;
-   for (const auto &box : state.boxes)
-      for (const auto &entry : box.lines) items.push_back(Item { entry, box.index });
+   for (size_t at = 0; at < state.boxes.size(); ++at)
+      for (const auto &entry : state.boxes[at].lines) items.push_back(Item { entry, static_cast<int>(at) });
    for (const auto &entry : state.loose) items.push_back(Item { entry, std::nullopt });
 
    // An entry stands at the minute of its own stamp, which for one that ran through midnight is
@@ -142,7 +170,9 @@ std::vector<TimelineRow> timeline(const Config &config, const std::vector<Entry>
          row.current = state.running.has_value() && *state.running == box.index;
          rows.push_back(row);
 
-         open = box.index;
+         // The place a box takes in the day, which is not the place it takes in the
+         // configuration once a box that does not hold today has been left out.
+         open = *item.box;
          filled = 0;
          opened = item.entry.start;
       }
@@ -196,9 +226,10 @@ std::vector<TimelineRow> timeline(const Config &config, const std::vector<Entry>
    }
 
    // Then the boxes nothing has been written against yet, in their own order.
-   for (const auto &box : state.boxes)
+   for (size_t at = 0; at < state.boxes.size(); ++at)
    {
-      if (named.count(box.index) != 0) continue;
+      if (named.count(static_cast<int>(at)) != 0) continue;
+      const BoxState &box = state.boxes[at];
       TimelineRow row;
       row.kind = TimelineRow::Kind::Box;
       row.boxIndex = box.index;
@@ -243,6 +274,7 @@ std::vector<AheadRow> ahead(const Config &config, const std::vector<Entry> &entr
    for (size_t index = 1; index < config.boxes.size(); ++index)
    {
       const Box &box = config.boxes[index];
+      if (!boxOnDay(box, date)) continue;
       const std::vector<std::string> &match = config.matchOf(box);
 
       int done = 0;

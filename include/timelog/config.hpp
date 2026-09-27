@@ -28,6 +28,10 @@ struct Box
    std::vector<std::string> match;
    int hours = 0;
    int minutes = 0;
+   // The days of the week the box holds on, in the same words a task's every field takes: a day
+   // name, a list of them, or one of "weekdays", "weekends" and "everyday". An empty list holds
+   // every day.
+   std::vector<std::string> days;
 };
 
 struct ServerTarget

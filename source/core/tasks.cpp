@@ -140,7 +140,9 @@ int weekdayNumber(const std::string &name)
    return -1;
 }
 
-bool comesRound(const std::vector<std::string> &every, const std::string &date)
+}  // namespace
+
+bool comesRoundOn(const std::vector<std::string> &every, const std::string &date)
 {
    if (every.empty()) return true;
    std::vector<std::string> named;
@@ -158,8 +160,6 @@ bool comesRound(const std::vector<std::string> &every, const std::string &date)
       if (weekdayNumber(one) == weekday) return true;
    return false;
 }
-
-}  // namespace
 
 size_t fieldsStart(const std::string &text)
 {
@@ -261,7 +261,7 @@ bool taskOnDay(const Task &task, const std::string &date)
    }
 
    if (!task.to.empty() && date > task.to.substr(0, 10)) return false;
-   return comesRound(task.every, date);
+   return comesRoundOn(task.every, date);
 }
 
 }  // namespace timelog

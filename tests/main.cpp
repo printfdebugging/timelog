@@ -117,6 +117,9 @@ class TimelogTests : public QObject
    void aBoxWithSomeOfItsTimeIsRunning();
    void aBoxWithAllOfItsTimeIsDone();
    void theDayNamesTheBoxThatHoldsItAndTheOneThatComesNext();
+   void aBoxIsNotThereAtAllOnADayItDoesNotHold();
+   void aBoxIsAskedForItsSizeOnlyOnTheDaysItHolds();
+   void aBoxAndATaskAgreeOnWhatTheDayNamesMean();
 
    void aBoxOutOfOrderIsStillTheBoxThatIsHappening();
    void whatNoBoxAsksForWearsTheCross();
@@ -387,6 +390,115 @@ void TimelogTests::theDayNamesTheBoxThatHoldsItAndTheOneThatComesNext()
    QVERIFY(day.next.has_value());
    // Sleep owes time too, and it comes first in the order.
    QCOMPARE(*day.next, 0);
+}
+
+void TimelogTests::aBoxIsNotThereAtAllOnADayItDoesNotHold()
+{
+   Config config = plainConfig();
+   config.boxes[1].days = { "weekdays" };
+
+   // The twenty-sixth of September 2026 is a Saturday and the twenty-eighth a Monday.
+   QCOMPARE(weekdayOf("2026-09-26"), 6);
+   QCOMPARE(weekdayOf("2026-09-28"), 1);
+   QVERIFY(!boxOnDay(config.boxes[1], "2026-09-26"));
+   QVERIFY(boxOnDay(config.boxes[1], "2026-09-28"));
+   // A box that names no days holds on every one of them.
+   QVERIFY(boxOnDay(config.boxes[0], "2026-09-26"));
+
+   const std::vector<Entry> weekend = parseEntries(
+       "2026-09-26 08:00 +0530: sleep\n"
+       "2026-09-26 09:00 +0530: office: cool: the tile cache\n"
+   );
+   const DayState saturday = readDay(config, weekend, "2026-09-26");
+
+   // Two boxes of the three, and office is not one of them, so the day is not owed its hours.
+   QCOMPARE(static_cast<int>(saturday.boxes.size()), 2);
+   QCOMPARE(saturday.boxes[0].label, std::string("Sleep"));
+   QCOMPARE(saturday.boxes[1].label, std::string("Reading"));
+   QCOMPARE(saturday.owed, 480 + 60);
+
+   // The hour of office is still an hour. It belongs to no box, so it lands where anything
+   // unclaimed lands and wears the cross.
+   QCOMPARE(static_cast<int>(saturday.loose.size()), 1);
+   QCOMPARE(saturday.loose[0].text, std::string("office: cool: the tile cache"));
+   QCOMPARE(judge(config, weekend, "2026-09-26").at(2), false);
+
+   // Nothing is laid out for it in what is still to come either.
+   const std::vector<AheadRow> rest = ahead(config, weekend, {}, "2026-09-26", 9 * 60);
+   for (const auto &row : rest) QVERIFY(row.label != "Office");
+
+   // On the Monday it is back, and the same hour is the box's own work.
+   const std::vector<Entry> weekday = parseEntries(
+       "2026-09-28 08:00 +0530: sleep\n"
+       "2026-09-28 09:00 +0530: office: cool: the tile cache\n"
+   );
+   const DayState monday = readDay(config, weekday, "2026-09-28");
+   QCOMPARE(static_cast<int>(monday.boxes.size()), 3);
+   QCOMPARE(monday.boxes[1].label, std::string("Office"));
+   QCOMPARE(monday.boxes[1].logged, 60);
+   QVERIFY(monday.loose.empty());
+   QCOMPARE(judge(config, weekday, "2026-09-28").at(2), true);
+}
+
+void TimelogTests::aBoxIsAskedForItsSizeOnlyOnTheDaysItHolds()
+{
+   Box office;
+   office.group = "office";
+   office.hours = 8;
+   office.days = { "weekdays" };
+
+   // September 2026 opens on a Tuesday and runs thirty days, which is four whole weeks and a
+   // Tuesday and a Wednesday: twenty-two weekdays and eight weekend days.
+   QCOMPARE(weekdayOf("2026-09-01"), 2);
+   int weekdays = 0;
+   int weekend = 0;
+   for (std::string day = "2026-09-01"; day <= "2026-09-30"; day = shiftDate(day, 1))
+   {
+      const int which = weekdayOf(day);
+      if (which == 0 || which == 6)
+         weekend += 1;
+      else
+         weekdays += 1;
+   }
+   QCOMPARE(weekdays, 22);
+   QCOMPARE(weekend, 8);
+   QCOMPARE(weekdays + weekend, 30);
+
+   // So the month asks it for eight hours twenty-two times over, and not thirty.
+   QCOMPARE(askedOver(office, "2026-09-01", "2026-09-30"), 22 * 480);
+   QVERIFY(askedOver(office, "2026-09-01", "2026-09-30") != 30 * 480);
+
+   // A box that names no days is asked on every one of them.
+   Box sleep;
+   sleep.group = "sleep";
+   sleep.hours = 8;
+   QCOMPARE(askedOver(sleep, "2026-09-01", "2026-09-30"), 30 * 480);
+
+   // One day of it, either way.
+   QCOMPARE(askedOver(office, "2026-09-26", "2026-09-26"), 0);
+   QCOMPARE(askedOver(office, "2026-09-28", "2026-09-28"), 480);
+}
+
+void TimelogTests::aBoxAndATaskAgreeOnWhatTheDayNamesMean()
+{
+   // The one vocabulary, read by the one function, so a box and a task can never come to differ
+   // about which days a word covers.
+   const std::vector<std::string> words = { "weekends", "weekdays", "everyday", "thu" };
+   for (const auto &word : words)
+   {
+      Box box;
+      box.days = { word };
+      Task task;
+      task.every = { word };
+      for (std::string day = "2026-09-21"; day <= "2026-09-27"; day = shiftDate(day, 1))
+         QCOMPARE(boxOnDay(box, day), taskOnDay(task, day));
+   }
+
+   // And the words themselves: the twenty-sixth is a Saturday and the twenty-eighth a Monday.
+   Box weekends;
+   weekends.days = { "weekends" };
+   QVERIFY(boxOnDay(weekends, "2026-09-26"));
+   QVERIFY(!boxOnDay(weekends, "2026-09-28"));
 }
 
 void TimelogTests::aBoxOutOfOrderIsStillTheBoxThatIsHappening()

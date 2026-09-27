@@ -45,6 +45,11 @@ std::vector<Task> parseTasks(const std::string &contents);
 // Whether the task belongs on the date, which is what from, to, on and every decide between them.
 bool taskOnDay(const Task &task, const std::string &date);
 
+// Whether a list of day names covers the date. The names are "mon" through "sun", or one of
+// "weekdays", "weekends" and "everyday", and an empty list covers every day. This is what a task's
+// every field says and what a box's days field says, in the one vocabulary.
+bool comesRoundOn(const std::vector<std::string> &every, const std::string &date);
+
 // The minute of the day a "HH:MM" reading names, and zero where it names none.
 int minuteOfReading(const std::string &reading);
 

@@ -62,13 +62,22 @@ starts late is a day that runs late rather than one that failed.
     [[boxes]]
     group = "office"
     hours = 8
-    allows = ["upkeep", "health"]
+    days = "weekdays"
 
-`hours` and `minutes` add together, so a box of an hour and a half names both. `allows` is for the
-body, not for other work: food, coffee, a shower, a stretch, an interruption. Time inside a box
-that matches its `allows` list is not marked wrong and does not count towards the box. Never put
-another project or another kind of work on that list, because the mark exists to catch exactly
-that.
+`days` says which days of the week the box holds on, in the same words a task's `every` takes: a
+day name, a list of them, or one of `"weekdays"`, `"weekends"` and `"everyday"`. A box that names
+no days holds on every one of them.
+
+**On a day a box does not hold it is not there at all.** It is not owed its time, it is not drawn,
+it is not in what is still to come, and it is not counted in the day's owed total. Time logged
+against its group on such a day is still time; it just belongs to no box, so it lands where
+anything unclaimed lands and wears the cross unless the `natural` list covers it. Over a period,
+a box is asked for its size once for each day it holds on, so eight hours on weekdays over a month
+with twenty-two weekdays in it is a hundred and seventy-six hours and not two hundred and forty.
+
+`hours` and `minutes` add together, so a box of an hour and a half names both. A box asks for one
+thing and puts up with nothing else; what happens anyway whichever box the day is in belongs on
+the `natural` list above, not on the box.
 
 A box may name its own `label` and its own `match` list instead of taking the group's.
 

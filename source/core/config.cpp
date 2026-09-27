@@ -124,6 +124,7 @@ Config readConfig(const std::string &path, std::string *error)
          box.match = readStrings((*body)["match"].node());
          if (const auto *hours = (*body)["hours"].as_integer()) box.hours = static_cast<int>(hours->get());
          if (const auto *minutes = (*body)["minutes"].as_integer()) box.minutes = static_cast<int>(minutes->get());
+         box.days = readStrings((*body)["days"].node());
          held.boxes.push_back(box);
       }
    }
@@ -192,7 +193,8 @@ match = ["editor"]
 
 # The boxes of a day, in the order they are meant to happen in. The first is the
 # anchor and the rest follow it, so a day that starts late runs late rather than
-# failing. A box asks for one thing and puts up with nothing else.
+# failing. A box asks for one thing and puts up with nothing else. A box that
+# names days holds only on those, in the same words a task's every takes.
 
 [[boxes]]
 group = "sleep"
@@ -205,6 +207,7 @@ hours = 1
 [[boxes]]
 group = "office"
 hours = 8
+days = "weekdays"
 
 [[boxes]]
 group = "exercise"

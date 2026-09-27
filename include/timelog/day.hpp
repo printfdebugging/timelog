@@ -50,6 +50,14 @@ struct DayState
    int owed = 0;
 };
 
+// Whether the box holds on that day. A box that names no days holds on every one of them.
+bool boxOnDay(const Box &box, const std::string &date);
+
+// The minutes a box is asked for across a stretch of days, counting only the days it holds on. A
+// box of eight hours on weekdays is asked for eight hours twenty-two times over a month with
+// twenty-two weekdays in it, and not thirty.
+int askedOver(const Box &box, const std::string &first, const std::string &last);
+
 DayState readDay(const Config &config, const std::vector<Entry> &entries, const std::string &date);
 
 // How each entry of the day was judged, keyed by the line it was read from. True where the box in
