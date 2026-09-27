@@ -66,10 +66,10 @@ target_link_libraries(timelog-net PRIVATE timelog-flags)
 # The models the interface reads. They hold no arithmetic of their own; every number in them comes
 # out of timelog-core.
 set(MODEL_SOURCES controller.cpp timelinemodel.cpp aheadmodel.cpp monthmodel.cpp yearmodel.cpp
-   chartmodel.cpp chartitem.cpp)
+   chartmodel.cpp chartitem.cpp reportmodel.cpp)
 list(TRANSFORM MODEL_SOURCES PREPEND source/qml/)
 set(MODEL_HEADERS controller.hpp timelinemodel.hpp aheadmodel.hpp monthmodel.hpp yearmodel.hpp
-   chartmodel.hpp chartitem.hpp)
+   chartmodel.hpp chartitem.hpp reportmodel.hpp)
 list(TRANSFORM MODEL_HEADERS PREPEND include/timelog/)
 qt_add_library(timelog-models STATIC "${MODEL_SOURCES}" "${MODEL_HEADERS}")
 target_include_directories(timelog-models PUBLIC
@@ -94,6 +94,7 @@ qt_add_qml_module(timelog-models
       qml/MonthView.qml
       qml/YearView.qml
       qml/ChartView.qml
+      qml/ReportView.qml
       qml/Pills.qml
       qml/Stud.qml
       qml/Ticker.qml

@@ -17,6 +17,7 @@ Controller::Controller(QObject *parent)
     , theMonthTotals(std::make_unique<MonthTotalsModel>())
     , theYearModel(std::make_unique<YearModel>())
     , theChart(std::make_unique<ChartModel>())
+    , theReport(std::make_unique<ReportModel>())
 {
    theDate = QString::fromStdString(Store::todayString());
    reload();
@@ -101,7 +102,12 @@ void Controller::refill(bool reread)
          if (one.date > lastDay) lastDay = one.date;
       }
       theChart->setSource(entries, firstDay, lastDay);
+      theReport->setSource(config, entries);
    }
+
+   // The report follows the day on screen, so it is moved on every fill rather than only when the
+   // log itself has changed.
+   theReport->setDate(date);
 }
 
 bool Controller::addEntry(const QString &text)

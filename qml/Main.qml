@@ -9,7 +9,7 @@ ApplicationWindow {
 
    property alias controller: day.controller
 
-   // Zero is the day, one the month, two the year, three the chart.
+   // Zero is the day, one the month, two the year, three the chart, four the report.
    property int page: 0
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
@@ -100,6 +100,10 @@ ApplicationWindow {
                {
                   "name": "chart",
                   "key": "4"
+               },
+               {
+                  "name": "report",
+                  "key": "5"
                }
             ]
 
@@ -144,6 +148,12 @@ ApplicationWindow {
       }
 
       ChartView {
+         controller: log
+      }
+
+      ReportView {
+         id: report
+
          controller: log
       }
    }
@@ -194,7 +204,7 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         text: log.error.length > 0 ? log.error : "a add   return edit   x remove   p prev   n next   t today   r reload   q quit"
+         text: log.error.length > 0 ? log.error : (window.page === 4 ? "p prev   n next   t today   r reload   q quit" : "a add   return edit   x remove   p prev   n next   t today   r reload   q quit")
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
          font.pixelSize: Solarized.size - 1
@@ -274,18 +284,32 @@ ApplicationWindow {
          case Qt.Key_C:
             window.page = 3;
             break;
+         case Qt.Key_5:
+            window.page = 4;
+            break;
          case Qt.Key_P:
-            log.stepDay(-1);
+            if (window.page === 4)
+               report.step(-1);
+            else
+               log.stepDay(-1);
             break;
          case Qt.Key_N:
-            log.stepDay(1);
+            if (window.page === 4)
+               report.step(1);
+            else
+               log.stepDay(1);
             break;
          case Qt.Key_T:
          case Qt.Key_Period:
             log.goToday();
             break;
          case Qt.Key_R:
-            log.reload();
+            // A small r reads the files again, as it does everywhere. A capital one opens the
+            // report, since the small one was already taken when the page arrived.
+            if (event.modifiers & Qt.ShiftModifier)
+               window.page = 4;
+            else
+               log.reload();
             break;
          case Qt.Key_A:
             field.editing = 0;

@@ -15,14 +15,16 @@ Rectangle {
    height: 24
    color: reach.pressed ? Solarized.base02 : "transparent"
    border.width: 1
-   border.color: reach.containsMouse || reach.pressed ? Solarized.base0 : Solarized.base00
+   // A button with nothing to do keeps its place and drops to the dimmest of the greys, so the row
+   // does not move when it comes back.
+   border.color: !stud.enabled ? Solarized.base02 : (reach.containsMouse || reach.pressed ? Solarized.base0 : Solarized.base00)
    antialiasing: false
 
    Text {
       id: label
 
       anchors.centerIn: parent
-      color: reach.containsMouse ? Solarized.base1 : Solarized.base01
+      color: !stud.enabled ? Solarized.base02 : (reach.containsMouse ? Solarized.base1 : Solarized.base01)
       font.family: Solarized.face
       font.pixelSize: Solarized.size - 1
    }
