@@ -89,6 +89,7 @@ qt_add_qml_module(timelog-models
    QML_FILES
       qml/Main.qml
       qml/Chevron.qml
+      qml/SquareText.qml
       qml/SheetView.qml
       qml/EntryBar.qml
       qml/TagField.qml

@@ -299,18 +299,38 @@ Item {
                   id: name
 
                   visible: row.isDay
-                  x: 20
+                  x: 34
                   anchors.verticalCenter: parent.verticalCenter
                   text: row.title
                   color: Ink.text
                   font.family: Ink.face
-                  font.pixelSize: Ink.size
+                  font.pixelSize: Ink.small
                   font.weight: Font.DemiBold
                }
 
                // What the entry was filed under, and then what was done. The tag stands in a
                // column of its own, so a run of descriptions reads down the page as one column
                // however long the tags beside them are.
+               SquareText {
+                  id: again
+
+                  visible: row.isEntry && !row.changing
+                  x: 12
+                  anchors.verticalCenter: parent.verticalCenter
+                  anchors.verticalCenterOffset: -row.closing / 2
+                  colour: repeat.containsMouse ? Ink.lit : Ink.edge
+
+                  MouseArea {
+                     id: repeat
+
+                     anchors.fill: parent
+                     anchors.margins: -4
+                     hoverEnabled: true
+                     cursorShape: Qt.PointingHandCursor
+                     onClicked: page.controller.addEntry(row.tag.length > 0 ? row.tag + ": " + row.title : row.title)
+                  }
+               }
+
                Label {
                   id: filed
 
