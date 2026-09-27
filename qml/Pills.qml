@@ -1,4 +1,7 @@
 // A row of pills, one of them pressed. Picking one is a single click anywhere on it.
+//
+// A pill is square-cornered like the box an entry is typed into, and takes a lighter grey for its
+// edge than that box does, so a thing you press reads apart from a thing you fill in.
 
 import QtQuick
 
@@ -21,12 +24,16 @@ Row {
          required property int index
          required property string modelData
 
-         radius: height / 2
+         // Sized from its own label, so a long name is never cut and a short one is never padded
+         // out to match it.
+         width: label.implicitWidth + 20
          height: 24
-         width: label.implicitWidth + 22
          color: pills.shown === pill.index ? Solarized.base1 : "transparent"
          border.width: 1
-         border.color: pills.shown === pill.index ? Solarized.base1 : Solarized.base02
+         border.color: pills.shown === pill.index
+            ? Solarized.base1
+            : (reach.containsMouse ? Solarized.base0 : Solarized.base00)
+         antialiasing: false
 
          Text {
             id: label

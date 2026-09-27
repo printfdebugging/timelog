@@ -1,4 +1,5 @@
-// A small square button, for the ones that sit beside a slider or a heading.
+// A small button, for the ones that sit beside a slider or a heading. Square-cornered and edged
+// like a pill, because it is the same kind of thing.
 
 import QtQuick
 
@@ -6,16 +7,16 @@ Rectangle {
    id: stud
 
    property alias text: label.text
-   property int wide: 26
+   property int least: 26
 
    signal tapped
 
-   width: stud.wide
+   width: Math.max(stud.least, label.implicitWidth + 16)
    height: 24
-   radius: 4
    color: reach.pressed ? Solarized.base02 : "transparent"
    border.width: 1
-   border.color: reach.containsMouse ? Solarized.base00 : Solarized.base02
+   border.color: reach.containsMouse || reach.pressed ? Solarized.base0 : Solarized.base00
+   antialiasing: false
 
    Text {
       id: label

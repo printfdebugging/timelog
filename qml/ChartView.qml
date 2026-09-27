@@ -71,6 +71,8 @@ Item {
          height: 38
 
          Row {
+            id: depths
+
             anchors.left: parent.left
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
@@ -92,6 +94,12 @@ Item {
          }
 
          Row {
+            id: zoom
+
+            // The slider is the elastic part of the row. A narrow window takes its width away
+            // rather than pushing the buttons off the edge.
+            readonly property real room: page.width - 24 - depths.width - 24 - 3 * 34 - 3 * spacing
+
             anchors.right: parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
@@ -106,7 +114,7 @@ Item {
                id: slider
 
                anchors.verticalCenter: parent.verticalCenter
-               width: 140
+               width: Math.max(40, Math.min(140, zoom.room))
                from: 0
                to: 100
                onMoved: page.showDays(page.daysAt(value))
@@ -137,7 +145,6 @@ Item {
 
             Stud {
                text: "fit"
-               wide: 30
                onTapped: page.fit()
             }
          }
@@ -145,14 +152,18 @@ Item {
 
       // ------------------------------------------------------------------ the plot
 
+      // The row is tall enough to hold a pill whole. Anything hanging below it is painted over by
+      // the plot, which fills its own background before it draws.
       Item {
          width: parent.width
-         height: 26
+         height: 32
 
          Text {
+            id: heading
+
             anchors.left: parent.left
             anchors.leftMargin: 12
-            anchors.bottom: parent.bottom
+            anchors.verticalCenter: parent.verticalCenter
             text: "HOURS A DAY"
             color: Solarized.base1
             font.family: Solarized.face
@@ -161,9 +172,12 @@ Item {
          }
 
          Text {
-            anchors.left: parent.left
-            anchors.leftMargin: 130
-            anchors.bottom: parent.bottom
+            anchors.left: heading.right
+            anchors.leftMargin: 18
+            anchors.right: shapes.left
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
             text: page.chart.dayCount === 0 ? "nothing logged" : page.chart.periodText + "   " + page.chart.totalText + " over " + page.chart.dayCount + " days, " + page.chart.averageText + " a day"
             color: Solarized.base01
             font.family: Solarized.face
@@ -171,10 +185,11 @@ Item {
          }
 
          Pills {
+            id: shapes
+
             anchors.right: parent.right
             anchors.rightMargin: 12
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: -3
+            anchors.verticalCenter: parent.verticalCenter
             names: ["curves", "up and down"]
             shown: plot.shape
             onPicked: function (at) {
@@ -188,7 +203,7 @@ Item {
          // The plot is held to a height a chart reads well at. Left to fill what the legend does
          // not want it grows to the whole page on a log with nothing in it yet, which draws an
          // hour of scale over five hundred pixels.
-         height: Math.max(180, Math.min(420, page.height - 38 - 26 - legend.height - 18))
+         height: Math.max(180, Math.min(420, page.height - 38 - 32 - legend.height - 18))
 
          ChartItem {
             id: plot
@@ -307,17 +322,17 @@ Item {
          id: legend
 
          width: parent.width
-         height: Math.min(page.height * 0.42, rows.contentHeight + 30)
+         height: Math.min(page.height * 0.42, rows.contentHeight + 36)
          spacing: 0
 
          Item {
             width: parent.width
-            height: 24
+            height: 30
 
             Text {
                anchors.left: parent.left
                anchors.leftMargin: 12
-               anchors.bottom: parent.bottom
+               anchors.verticalCenter: parent.verticalCenter
                text: "LEGEND"
                color: Solarized.base1
                font.family: Solarized.face
@@ -328,9 +343,7 @@ Item {
             Stud {
                anchors.right: parent.right
                anchors.rightMargin: 12
-               anchors.bottom: parent.bottom
-               anchors.bottomMargin: -2
-               wide: 74
+               anchors.verticalCenter: parent.verticalCenter
                text: page.chart.anythingHidden ? "show all" : "hide all"
                onTapped: page.chart.toggleEverything()
             }
@@ -340,7 +353,7 @@ Item {
             id: rows
 
             width: parent.width
-            height: parent.height - 24
+            height: parent.height - 30
             clip: true
             model: page.chart
             boundsBehavior: Flickable.StopAtBounds
