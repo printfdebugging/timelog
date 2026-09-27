@@ -64,16 +64,25 @@ void pressKey(QQuickWindow *window, const QString &said)
    QString text;
    Qt::KeyboardModifiers held = Qt::NoModifier;
 
-   if (said.size() == 1)
+   // A caret in front of the key is the control modifier, which is how the one key that takes it
+   // is written on the button that carries it.
+   QString wanted = said;
+   if (wanted.size() > 1 && wanted.startsWith(QLatin1Char('^')))
    {
-      key = said.at(0).toUpper().unicode();
-      text = said;
+      held |= Qt::ControlModifier;
+      wanted = wanted.mid(1);
+   }
+
+   if (wanted.size() == 1)
+   {
+      key = wanted.at(0).toUpper().unicode();
+      text = wanted;
       // A capital is the shifted key, which is the only way to reach one from here.
-      if (said.at(0).isUpper()) held = Qt::ShiftModifier;
+      if (wanted.at(0).isUpper()) held |= Qt::ShiftModifier;
    }
    else
    {
-      key = named.value(said.toLower(), 0);
+      key = named.value(wanted.toLower(), 0);
    }
    if (key == 0) return;
 
