@@ -33,6 +33,22 @@ bool isDate(const std::string &date);
 // The three numbers of a well formed date.
 void splitDate(const std::string &date, int *year, int *month, int *day);
 
+// The stretch a page is looking at.
+enum class Period
+{
+   Day,
+   Week,
+   Month,
+   Year
+};
+
+// The first and the last day of the period the date falls in. A week runs Monday to Sunday, which
+// is the week a timesheet is kept in.
+void periodOf(const std::string &date, Period span, std::string *first, std::string *last);
+
+// The day the period that many periods away is taken around, which is what steps a page.
+std::string periodStep(const std::string &date, Period span, int by);
+
 // "Mon", "Tue" and so on for the weekday number, and "January" for the month number.
 std::string shortWeekdayName(int weekday);
 std::string shortMonthName(int month);

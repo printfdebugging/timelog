@@ -13,7 +13,7 @@
 #include "timelog/aheadmodel.hpp"
 #include "timelog/chartmodel.hpp"
 #include "timelog/reportmodel.hpp"
-#include "timelog/monthmodel.hpp"
+#include "timelog/breakdownmodel.hpp"
 #include "timelog/store.hpp"
 #include "timelog/timelinemodel.hpp"
 
@@ -32,12 +32,10 @@ class Controller : public QObject
    Q_PROPERTY(QString error READ error NOTIFY changed)
    Q_PROPERTY(QString loggedText READ loggedText NOTIFY changed)
    Q_PROPERTY(QString owedText READ owedText NOTIFY changed)
-   Q_PROPERTY(QString monthName READ monthName NOTIFY changed)
-   Q_PROPERTY(int year READ year NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
    Q_PROPERTY(timelog::TimelineModel *timeline READ timeline CONSTANT)
    Q_PROPERTY(timelog::AheadModel *ahead READ aheadRows CONSTANT)
-   Q_PROPERTY(timelog::MonthTotalsModel *monthTotals READ monthTotals CONSTANT)
+   Q_PROPERTY(timelog::BreakdownModel *where READ where CONSTANT)
    Q_PROPERTY(timelog::ChartModel *chart READ chart CONSTANT)
    Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
 
@@ -61,14 +59,6 @@ class Controller : public QObject
    {
       return theOwedText;
    }
-   QString monthName() const
-   {
-      return theMonthName;
-   }
-   int year() const
-   {
-      return theYearNumber;
-   }
    QStringList chains() const
    {
       return theChains;
@@ -82,9 +72,9 @@ class Controller : public QObject
    {
       return theAhead.get();
    }
-   MonthTotalsModel *monthTotals() const
+   BreakdownModel *where() const
    {
-      return theMonthTotals.get();
+      return theWhere.get();
    }
    ChartModel *chart() const
    {
@@ -132,13 +122,11 @@ class Controller : public QObject
    QString theDate;
    QString theLoggedText;
    QString theOwedText;
-   QString theMonthName;
-   int theYearNumber = 0;
    QStringList theChains;
 
    std::unique_ptr<TimelineModel> theTimeline;
    std::unique_ptr<AheadModel> theAhead;
-   std::unique_ptr<MonthTotalsModel> theMonthTotals;
+   std::unique_ptr<BreakdownModel> theWhere;
    std::unique_ptr<ChartModel> theChart;
    std::unique_ptr<ReportModel> theReport;
 };

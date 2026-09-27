@@ -1,5 +1,6 @@
 #include "timelog/civil.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 
@@ -86,6 +87,65 @@ std::string shiftDate(const std::string &date, int by)
    int movedYear = 0, movedMonth = 0, movedDay = 0;
    civilFromDays(daysFromCivil(year, month, day) + by, &movedYear, &movedMonth, &movedDay);
    return dateString(movedYear, movedMonth, movedDay);
+}
+
+void periodOf(const std::string &date, Period span, std::string *first, std::string *last)
+{
+   if (!isDate(date))
+   {
+      first->clear();
+      last->clear();
+      return;
+   }
+
+   int year = 0, month = 0, day = 0;
+   splitDate(date, &year, &month, &day);
+
+   switch (span)
+   {
+      case Period::Day:
+         *first = date;
+         *last = date;
+         return;
+      case Period::Week:
+         *first = shiftDate(date, -((weekdayOf(date) + 6) % 7));
+         *last = shiftDate(*first, 6);
+         return;
+      case Period::Month:
+         *first = dateString(year, month, 1);
+         *last = dateString(year, month, daysInMonth(year, month));
+         return;
+      case Period::Year:
+         *first = dateString(year, 1, 1);
+         *last = dateString(year, 12, 31);
+         return;
+   }
+}
+
+std::string periodStep(const std::string &date, Period span, int by)
+{
+   if (!isDate(date)) return date;
+
+   int year = 0, month = 0, day = 0;
+   splitDate(date, &year, &month, &day);
+
+   switch (span)
+   {
+      case Period::Day:
+         return shiftDate(date, by);
+      case Period::Week:
+         return shiftDate(date, by * 7);
+      case Period::Month:
+      {
+         const int moved = year * 12 + (month - 1) + by;
+         const int wantedYear = moved / 12;
+         const int wantedMonth = moved % 12 + 1;
+         return dateString(wantedYear, wantedMonth, std::min(day, daysInMonth(wantedYear, wantedMonth)));
+      }
+      case Period::Year:
+         return dateString(year + by, month, std::min(day, daysInMonth(year + by, month)));
+   }
+   return date;
 }
 
 std::string shortWeekdayName(int weekday)

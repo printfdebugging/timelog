@@ -9,11 +9,11 @@ ApplicationWindow {
 
    property alias controller: day.controller
 
-   // Zero is the day, one the month, two the chart, three the report.
+   // Zero is the day, one the breakdown, two the chart, three the report.
    property int page: 0
 
    function pageInView() {
-      return [day, month, chart, report][window.page];
+      return [day, where, chart, report][window.page];
    }
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
@@ -85,7 +85,7 @@ ApplicationWindow {
          anchors.right: parent.right
          anchors.rightMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         names: ["day", "month", "chart", "report"]
+         names: ["day", "where", "chart", "report"]
          keys: ["1", "2", "3", "4"]
          shown: window.page
          onPicked: function (at) {
@@ -107,8 +107,8 @@ ApplicationWindow {
          controller: log
       }
 
-      MonthView {
-         id: month
+      WhereView {
+         id: where
 
          controller: log
       }
@@ -181,7 +181,7 @@ ApplicationWindow {
                return "a add   q quit";
             if (window.page === 2)
                return "p prev   n next   t today   r reload   q quit";
-            return "a add   p prev   n next   t today   r reload   q quit";
+            return "a add   q quit";
          }
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
@@ -255,7 +255,6 @@ ApplicationWindow {
             window.page = 0;
             break;
          case Qt.Key_2:
-         case Qt.Key_M:
             window.page = 1;
             break;
          case Qt.Key_3:

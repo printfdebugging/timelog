@@ -1,6 +1,5 @@
 #include "timelog/controller.hpp"
 
-#include "timelog/calendar.hpp"
 #include "timelog/civil.hpp"
 #include "timelog/day.hpp"
 #include "timelog/report.hpp"
@@ -16,7 +15,7 @@ Controller::Controller(QObject *parent)
     , theStore(Store::homeFromEnvironment())
     , theTimeline(std::make_unique<TimelineModel>())
     , theAhead(std::make_unique<AheadModel>())
-    , theMonthTotals(std::make_unique<MonthTotalsModel>())
+    , theWhere(std::make_unique<BreakdownModel>())
     , theChart(std::make_unique<ChartModel>())
     , theReport(std::make_unique<ReportModel>())
 {
@@ -79,14 +78,6 @@ void Controller::refill(bool reread)
    theLoggedText = QString::fromStdString(spanText(day.logged));
    theOwedText = QString::fromStdString(spanText(day.owed));
 
-   const MonthGrid month = monthOf(config, entries, date, today);
-   theMonthTotals->setTotals(month.totals);
-   theMonthName = QString::fromStdString(month.name);
-
-   int onYear = 0, onMonth = 0, onDay = 0;
-   splitDate(date, &onYear, &onMonth, &onDay);
-   theYearNumber = onYear;
-
    theChains.clear();
    for (const auto &chain : config.chains()) theChains.append(QString::fromStdString(chain));
 
@@ -102,12 +93,14 @@ void Controller::refill(bool reread)
          if (one.date > lastDay) lastDay = one.date;
       }
       theChart->setSource(entries, firstDay, lastDay);
+      theWhere->setSource(entries);
       theReport->setSource(config, entries);
    }
 
    // The report follows the day on screen, so it is moved on every fill rather than only when the
    // log itself has changed.
    theReport->setDate(date);
+   theWhere->setDate(date);
 }
 
 bool Controller::addEntry(const QString &text)

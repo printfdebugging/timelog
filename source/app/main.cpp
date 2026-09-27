@@ -4,7 +4,7 @@
 // machine with none can still say whether the log is being read the way it should be. --shot
 // writes the window to a PNG file once it has been drawn and then closes, which is how the page
 // itself is looked at on such a machine. --date opens on a day other than today, and --view on
-// the month, the chart or the report rather than the day. --pointer puts the pointer somewhere on
+// where the time went, the chart or the report rather than the day. --pointer puts the pointer somewhere on
 // the page before the grab, and with a third number presses, drags that far sideways and lets go;
 // given more than once it works through them one after another, so a run of clicks can be made.
 
@@ -24,7 +24,8 @@
 #include <cstdio>
 #include <memory>
 
-#include "timelog/calendar.hpp"
+#include "timelog/breakdown.hpp"
+#include "timelog/civil.hpp"
 #include "timelog/day.hpp"
 #include "timelog/store.hpp"
 
@@ -157,9 +158,12 @@ int check()
        timelog::ahead(store.config(), store.entries(), store.tasks(), date, timelog::Store::minuteNow());
    out << "ahead      " << static_cast<int>(rest.size()) << "\n";
 
-   const timelog::MonthGrid month = timelog::monthOf(store.config(), store.entries(), date, today);
-   out << "month      " << month.days << " days, "
-       << static_cast<int>(month.totals.size()) << " totals\n";
+   std::string first;
+   std::string last;
+   timelog::periodOf(date, timelog::Period::Month, &first, &last);
+   const timelog::Breakdown where = timelog::breakdownOf(store.entries(), first, last);
+   out << "where      " << where.days << " days, " << static_cast<int>(where.groups.size()) << " groups, "
+       << QString::fromStdString(timelog::spanText(where.minutes)) << " logged\n";
 
    return 0;
 }
@@ -234,7 +238,7 @@ int main(int argc, char *argv[])
 
    if (!view.isEmpty())
    {
-      const QStringList names = { "day", "month", "chart", "report" };
+      const QStringList names = { "day", "where", "chart", "report" };
       const int at = static_cast<int>(names.indexOf(view));
       if (at >= 0) window->setProperty("page", at);
    }
