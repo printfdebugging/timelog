@@ -16,7 +16,6 @@
 #include "timelog/monthmodel.hpp"
 #include "timelog/store.hpp"
 #include "timelog/timelinemodel.hpp"
-#include "timelog/yearmodel.hpp"
 
 namespace timelog
 {
@@ -40,7 +39,6 @@ class Controller : public QObject
    Q_PROPERTY(timelog::AheadModel *ahead READ aheadRows CONSTANT)
    Q_PROPERTY(timelog::MonthModel *month READ month CONSTANT)
    Q_PROPERTY(timelog::MonthTotalsModel *monthTotals READ monthTotals CONSTANT)
-   Q_PROPERTY(timelog::YearModel *yearGrid READ yearRows CONSTANT)
    Q_PROPERTY(timelog::ChartModel *chart READ chart CONSTANT)
    Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
 
@@ -92,10 +90,6 @@ class Controller : public QObject
    MonthTotalsModel *monthTotals() const
    {
       return theMonthTotals.get();
-   }
-   YearModel *yearRows() const
-   {
-      return theYearModel.get();
    }
    ChartModel *chart() const
    {
@@ -151,7 +145,6 @@ class Controller : public QObject
    std::unique_ptr<AheadModel> theAhead;
    std::unique_ptr<MonthModel> theMonth;
    std::unique_ptr<MonthTotalsModel> theMonthTotals;
-   std::unique_ptr<YearModel> theYearModel;
    std::unique_ptr<ChartModel> theChart;
    std::unique_ptr<ReportModel> theReport;
 };

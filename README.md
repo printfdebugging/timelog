@@ -12,8 +12,8 @@ same screen on another machine.
 
     LOGS_HOME=~/logs ./build/Debug/bin/timelog
 
-Five tabs read the same log: the day as a timeline, the month as an hour a cell, the year as a day
-a cell, a chart of where the time went, and the report a period would submit. `docs/configuration.md` says what the three files hold
+Four tabs read the same log: the day as a timeline, the month as an hour a cell, a chart of where
+the time went, and the report a period would submit. `docs/configuration.md` says what the three files hold
 and which keys the window takes.
 
 ## Building

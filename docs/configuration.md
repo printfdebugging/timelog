@@ -102,8 +102,8 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 
-    1 2 3 4 5  the day, the month, the year, the chart, the report
-    d m y R    the same, where a capital R opens the report
+    1 2 3 4    the day, the month, the chart, the report
+    d m R      the same, where a capital R opens the report
     j k        move the cursor, up and down
     g g / G    to the top, to the bottom
     p n        the day before, the day after
@@ -122,7 +122,7 @@ cannot come apart.
 another on the report, and only the page in view answers to it. What a page does not want falls
 through to the list above, which works wherever you are. So `d` opens the day view from most
 places and picks the day period on the report page, and `a` writes an entry from most places and
-picks the area depth on the chart. The numbers `1` to `5` always reach the five views.
+picks the area depth on the chart. The numbers `1` to `4` always reach the four views.
 
 The chart page answers `a` area, `t` task, `s` count slacking, `c` curves, `u` up and down,
 `l` lines, `-` and `+` the zoom, `f` fit, and `h` hide or show everything.
@@ -204,7 +204,7 @@ configuration. It never shows the value.
 
     timelog                          open on today
     timelog --date 2026-09-26        open on another day
-    timelog --view month             open on the month, the year or the chart
+    timelog --view month             open on the month, the chart or the report
     timelog --pointer 600 260        put the pointer there before the grab
     timelog --pointer 500 300 -400   press there, drag that far sideways, let go
     timelog --key s --key return     press those keys, in the order given

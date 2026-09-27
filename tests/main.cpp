@@ -140,7 +140,6 @@ class TimelogTests : public QObject
    void theMonthGridJudgesEachHourByWhatCoveredMostOfIt();
    void theMonthStopsAtToday();
    void theMonthSaysWhatEachBoxHadAgainstWhatItOwed();
-   void theYearLeavesTheDaysAfterTodayOut();
 
    void anEntryIsNamedByTheFirstAndTheLastOfItsChain();
    void theSeriesAreTheAreasOfThePeriodLongestFirst();
@@ -628,23 +627,6 @@ void TimelogTests::theMonthSaysWhatEachBoxHadAgainstWhatItOwed()
 
    QCOMPARE(grid.totals[1].label, std::string("Reading"));
    QCOMPARE(grid.totals[1].done, 55 + 125);
-}
-
-void TimelogTests::theYearLeavesTheDaysAfterTodayOut()
-{
-   const YearGrid grid = yearOf(fixtureConfig(), fixtureEntries(), "2026-09-25", "2026-09-26");
-   QCOMPARE(grid.year, 2026);
-   QCOMPARE(static_cast<int>(grid.months.size()), 12);
-   QCOMPARE(static_cast<int>(grid.months[0].days.size()), 31);
-   QCOMPARE(static_cast<int>(grid.months[8].days.size()), 26);
-   QCOMPARE(static_cast<int>(grid.months[9].days.size()), 0);
-
-   // A day nothing was written on has nothing to say rather than a bad score.
-   QVERIFY(!grid.months[8].days[0].share.has_value());
-   QVERIFY(grid.months[8].days[24].share.has_value());
-   // On the twenty-fifth every box but reading and the editor had its time.
-   const double share = *grid.months[8].days[24].share;
-   QVERIFY(share > 0.85 && share < 0.95);
 }
 
 namespace

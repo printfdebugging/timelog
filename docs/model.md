@@ -38,7 +38,7 @@ from now, in order, and a task with a time of its own splits the box it falls in
 
 Everything that can be measured without a display is in `timelog-core`, which links no Qt beyond
 the standard library: the parser, the prefix rule, the box state machine, the timeline layout, the
-month and year grids, the report, and reading and writing the files. `timelog-models` wraps it in
+month grid, the report, and reading and writing the files. `timelog-models` wraps it in
 list models for QML and holds no arithmetic of its own. The test binary links only `timelog-core`,
 so the whole of the model is measured with no window and no platform plugin.
 
@@ -50,7 +50,7 @@ be completed, and the servers a report goes to.
 
 ## What the chart names a series
 
-The day, the month and the year all read an entry through the boxes of the configuration. The
+The day and the month read an entry through the boxes of the configuration. The
 chart does not: it reads the chain itself, so a log holding work no box asks for still shows where
 that time went. An entry is named by the first and the last piece of its chain with the
 description dropped, because the pieces in between read the same on every entry of an area and say

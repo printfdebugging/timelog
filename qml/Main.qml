@@ -9,11 +9,11 @@ ApplicationWindow {
 
    property alias controller: day.controller
 
-   // Zero is the day, one the month, two the year, three the chart, four the report.
+   // Zero is the day, one the month, two the chart, three the report.
    property int page: 0
 
    function pageInView() {
-      return [day, month, year, chart, report][window.page];
+      return [day, month, chart, report][window.page];
    }
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
@@ -85,8 +85,8 @@ ApplicationWindow {
          anchors.right: parent.right
          anchors.rightMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         names: ["day", "month", "year", "chart", "report"]
-         keys: ["1", "2", "3", "4", "5"]
+         names: ["day", "month", "chart", "report"]
+         keys: ["1", "2", "3", "4"]
          shown: window.page
          onPicked: function (at) {
             window.page = at;
@@ -109,12 +109,6 @@ ApplicationWindow {
 
       MonthView {
          id: month
-
-         controller: log
-      }
-
-      YearView {
-         id: year
 
          controller: log
       }
@@ -183,9 +177,9 @@ ApplicationWindow {
                return log.error;
             if (window.page === 0)
                return "a add   return edit   x remove   p prev   n next   t today   r reload   q quit";
-            if (window.page === 4)
-               return "a add   q quit";
             if (window.page === 3)
+               return "a add   q quit";
+            if (window.page === 2)
                return "p prev   n next   t today   r reload   q quit";
             return "a add   p prev   n next   t today   r reload   q quit";
          }
@@ -265,14 +259,10 @@ ApplicationWindow {
             window.page = 1;
             break;
          case Qt.Key_3:
-         case Qt.Key_Y:
             window.page = 2;
             break;
          case Qt.Key_4:
             window.page = 3;
-            break;
-         case Qt.Key_5:
-            window.page = 4;
             break;
          case Qt.Key_P:
             log.stepDay(-1);
@@ -288,7 +278,7 @@ ApplicationWindow {
             // A small r reads the files again, as it does everywhere. A capital one opens the
             // report, since the small one was already taken when the page arrived.
             if (event.modifiers & Qt.ShiftModifier)
-               window.page = 4;
+               window.page = 3;
             else
                log.reload();
             break;

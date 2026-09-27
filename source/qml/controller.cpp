@@ -18,7 +18,6 @@ Controller::Controller(QObject *parent)
     , theAhead(std::make_unique<AheadModel>())
     , theMonth(std::make_unique<MonthModel>())
     , theMonthTotals(std::make_unique<MonthTotalsModel>())
-    , theYearModel(std::make_unique<YearModel>())
     , theChart(std::make_unique<ChartModel>())
     , theReport(std::make_unique<ReportModel>())
 {
@@ -86,9 +85,9 @@ void Controller::refill(bool reread)
    theMonthTotals->setTotals(month.totals);
    theMonthName = QString::fromStdString(month.name);
 
-   const YearGrid grid = yearOf(config, entries, date, today);
-   theYearModel->setMonths(grid.months);
-   theYearNumber = grid.year;
+   int onYear = 0, onMonth = 0, onDay = 0;
+   splitDate(date, &onYear, &onMonth, &onDay);
+   theYearNumber = onYear;
 
    theChains.clear();
    for (const auto &chain : config.chains()) theChains.append(QString::fromStdString(chain));
