@@ -27,6 +27,82 @@ Item {
       onTriggered: page.copied = false
    }
 
+   // Everything the page can do, named once. The keys below and the buttons further down both
+   // come here, so a key and the button printed with it can never come apart.
+   function activate(what) {
+      switch (what) {
+      case "day":
+         page.report.span = 0;
+         return true;
+      case "week":
+         page.report.span = 1;
+         return true;
+      case "month":
+         page.report.span = 2;
+         return true;
+      case "prev":
+         page.step(-1);
+         return true;
+      case "next":
+         page.step(1);
+         return true;
+      case "today":
+         page.controller.goToday();
+         return true;
+      case "reload":
+         page.controller.reload();
+         return true;
+      case "copy":
+         page.copyReport();
+         return true;
+      case "send":
+         page.report.ask();
+         return true;
+      case "confirm":
+         page.report.confirm();
+         return true;
+      case "stop":
+         page.report.cancel();
+         return true;
+      }
+      return false;
+   }
+
+   function pressed(key, modifiers) {
+      // A question about sending holds the keyboard while it stands, because the one key that
+      // answers it must not also be a key that does something else.
+      if (page.report.asking) {
+         if (key === Qt.Key_Return || key === Qt.Key_Enter)
+            return page.activate("confirm");
+         if (key === Qt.Key_Escape)
+            return page.activate("stop");
+         return true;
+      }
+
+      if (modifiers & Qt.ControlModifier)
+         return key === Qt.Key_C ? page.activate("copy") : false;
+
+      switch (key) {
+      case Qt.Key_D:
+         return page.activate("day");
+      case Qt.Key_W:
+         return page.activate("week");
+      case Qt.Key_M:
+         return page.activate("month");
+      case Qt.Key_P:
+         return page.activate("prev");
+      case Qt.Key_N:
+         return page.activate("next");
+      case Qt.Key_T:
+         return page.activate("today");
+      case Qt.Key_R:
+         return page.activate("reload");
+      case Qt.Key_S:
+         return page.activate("send");
+      }
+      return false;
+   }
+
    function step(by) {
       const when = page.report.dateAfter(by);
       if (when.length > 0)
@@ -53,9 +129,10 @@ Item {
 
             Pills {
                names: ["day", "week", "month"]
+               keys: ["d", "w", "m"]
                shown: page.report.span
                onPicked: function (at) {
-                  page.report.span = at;
+                  page.activate(["day", "week", "month"][at]);
                }
             }
 
@@ -77,38 +154,44 @@ Item {
 
             Stud {
                text: "prev"
-               onTapped: page.step(-1)
+               key: "p"
+               onTapped: page.activate("prev")
             }
 
             Stud {
                text: "next"
-               onTapped: page.step(1)
+               key: "n"
+               onTapped: page.activate("next")
             }
 
             Stud {
                text: "today"
-               onTapped: page.controller.goToday()
+               key: "t"
+               onTapped: page.activate("today")
             }
 
             // Reading the three files again is the only refreshing this page has: everything else
             // it shows is worked out from them as they are.
             Stud {
                text: "reload"
-               onTapped: page.controller.reload()
+               key: "r"
+               onTapped: page.activate("reload")
             }
 
             // What is on the page is what goes on the wire, so the copy is that same text rather
             // than a second rendering of it.
             Stud {
                text: page.copied ? "copied" : "copy"
+               key: "^c"
                enabled: page.report.dayCount > 0
-               onTapped: page.copyReport()
+               onTapped: page.activate("copy")
             }
 
             Stud {
                text: page.report.sending ? "sending" : "send"
+               key: "s"
                enabled: page.report.anythingToSend && !page.report.asking
-               onTapped: page.report.ask()
+               onTapped: page.activate("send")
             }
          }
       }
@@ -270,12 +353,14 @@ Item {
 
                Stud {
                   text: "send it"
-                  onTapped: page.report.confirm()
+                  key: "return"
+                  onTapped: page.activate("confirm")
                }
 
                Stud {
                   text: "stop"
-                  onTapped: page.report.cancel()
+                  key: "esc"
+                  onTapped: page.activate("stop")
                }
             }
          }
@@ -288,16 +373,10 @@ Item {
                anchors.left: parent.left
                anchors.leftMargin: 12
                anchors.verticalCenter: parent.verticalCenter
-               text: {
-                  if (page.report.asking)
-                     return "return sends it, escape stops";
-                  if (page.report.outcome.length > 0)
-                     return page.report.outcome;
-                  return page.report.credentials;
-               }
+               // The two buttons beside the question already carry the keys that answer it, so
+               // this line goes on saying where the credentials come from.
+               text: page.report.outcome.length > 0 ? page.report.outcome : page.report.credentials
                color: {
-                  if (page.report.asking)
-                     return Solarized.base1;
                   if (page.report.outcome.length > 0)
                      return page.report.outcomeGood ? Solarized.green : Solarized.red;
                   return page.report.credentialsInTheFile ? Solarized.yellow : Solarized.base01;

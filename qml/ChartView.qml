@@ -21,6 +21,75 @@ Item {
       return held;
    }
 
+   // Everything the page can do, named once. The keys below and the buttons further down both
+   // come here, so a key and the button printed with it can never come apart.
+   function activate(what) {
+      switch (what) {
+      case "area":
+         page.chart.depth = 0;
+         return true;
+      case "task":
+         page.chart.depth = 1;
+         return true;
+      case "slack":
+         page.chart.countSlack = !page.chart.countSlack;
+         return true;
+      case "curves":
+         plot.shape = 0;
+         return true;
+      case "updown":
+         plot.shape = 1;
+         return true;
+      case "lines":
+         plot.shape = 2;
+         return true;
+      case "wider":
+         page.showDays(plot.daysShown * 1.5);
+         return true;
+      case "closer":
+         page.showDays(plot.daysShown / 1.5);
+         return true;
+      case "fit":
+         page.fit();
+         return true;
+      case "all":
+         page.chart.toggleEverything();
+         return true;
+      }
+      return false;
+   }
+
+   // The keys of this page and no other, so the same letter is free to mean something else
+   // wherever else it is pressed.
+   function pressed(key, modifiers) {
+      if (modifiers & Qt.ControlModifier)
+         return false;
+      switch (key) {
+      case Qt.Key_A:
+         return page.activate("area");
+      case Qt.Key_T:
+         return page.activate("task");
+      case Qt.Key_S:
+         return page.activate("slack");
+      case Qt.Key_C:
+         return page.activate("curves");
+      case Qt.Key_U:
+         return page.activate("updown");
+      case Qt.Key_L:
+         return page.activate("lines");
+      case Qt.Key_Minus:
+         return page.activate("wider");
+      case Qt.Key_Plus:
+      case Qt.Key_Equal:
+         return page.activate("closer");
+      case Qt.Key_F:
+         return page.activate("fit");
+      case Qt.Key_H:
+         return page.activate("all");
+      }
+      return false;
+   }
+
    function showDays(count) {
       const wide = Math.max(page.leastDays, Math.min(page.chart.dayCount, Math.round(count)));
       const middle = plot.firstDay + plot.daysShown / 2;
@@ -80,16 +149,18 @@ Item {
 
             Pills {
                names: ["area", "task"]
+               keys: ["a", "t"]
                shown: page.chart.depth
                onPicked: function (at) {
-                  page.chart.depth = at;
+                  page.activate(at === 0 ? "area" : "task");
                }
             }
 
             Ticker {
                text: "count slacking"
+               key: "s"
                on: page.chart.countSlack
-               onToggled: page.chart.countSlack = !page.chart.countSlack
+               onToggled: page.activate("slack")
             }
          }
 
@@ -107,7 +178,8 @@ Item {
 
             Stud {
                text: "-"
-               onTapped: page.showDays(plot.daysShown * 1.5)
+               key: "-"
+               onTapped: page.activate("wider")
             }
 
             Slider {
@@ -143,12 +215,14 @@ Item {
 
             Stud {
                text: "+"
-               onTapped: page.showDays(plot.daysShown / 1.5)
+               key: "+"
+               onTapped: page.activate("closer")
             }
 
             Stud {
                text: "fit"
-               onTapped: page.fit()
+               key: "f"
+               onTapped: page.activate("fit")
             }
          }
       }
@@ -194,9 +268,10 @@ Item {
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             names: ["curves", "up and down", "lines"]
+            keys: ["c", "u", "l"]
             shown: plot.shape
             onPicked: function (at) {
-               plot.shape = at;
+               page.activate(["curves", "updown", "lines"][at]);
             }
          }
       }
@@ -349,7 +424,8 @@ Item {
                anchors.rightMargin: 12
                anchors.verticalCenter: parent.verticalCenter
                text: page.chart.anythingHidden ? "show all" : "hide all"
-               onTapped: page.chart.toggleEverything()
+               key: "h"
+               onTapped: page.activate("all")
             }
          }
 

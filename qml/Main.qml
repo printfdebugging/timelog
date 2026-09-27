@@ -11,6 +11,10 @@ ApplicationWindow {
 
    // Zero is the day, one the month, two the year, three the chart, four the report.
    property int page: 0
+
+   function pageInView() {
+      return [day, month, year, chart, report][window.page];
+   }
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
 
@@ -104,14 +108,20 @@ ApplicationWindow {
       }
 
       MonthView {
+         id: month
+
          controller: log
       }
 
       YearView {
+         id: year
+
          controller: log
       }
 
       ChartView {
+         id: chart
+
          controller: log
       }
 
@@ -168,7 +178,17 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         text: log.error.length > 0 ? log.error : (window.page === 4 ? "s send   ctrl-c copy   return confirm   escape stop   p prev   n next   t today   r reload   q quit" : "a add   return edit   x remove   p prev   n next   t today   r reload   q quit")
+         text: {
+            if (log.error.length > 0)
+               return log.error;
+            if (window.page === 0)
+               return "a add   return edit   x remove   p prev   n next   t today   r reload   q quit";
+            if (window.page === 4)
+               return "a add   q quit";
+            if (window.page === 3)
+               return "p prev   n next   t today   r reload   q quit";
+            return "a add   p prev   n next   t today   r reload   q quit";
+         }
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
          font.pixelSize: Solarized.size - 1
@@ -215,15 +235,9 @@ ApplicationWindow {
          window.pendingGo = false;
          event.accepted = true;
 
-         // A question about sending holds the keyboard while it stands, because the one key that
-         // answers it must not also be a key that does something else.
-         if (log.report.asking) {
-            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-               log.report.confirm();
-            else if (event.key === Qt.Key_Escape)
-               log.report.cancel();
+         const here = window.pageInView();
+         if (here && here.pressed && here.pressed(event.key, event.modifiers))
             return;
-         }
 
          switch (event.key) {
          case Qt.Key_J:
@@ -261,16 +275,10 @@ ApplicationWindow {
             window.page = 4;
             break;
          case Qt.Key_P:
-            if (window.page === 4)
-               report.step(-1);
-            else
-               log.stepDay(-1);
+            log.stepDay(-1);
             break;
          case Qt.Key_N:
-            if (window.page === 4)
-               report.step(1);
-            else
-               log.stepDay(1);
+            log.stepDay(1);
             break;
          case Qt.Key_T:
          case Qt.Key_Period:
@@ -283,18 +291,6 @@ ApplicationWindow {
                window.page = 4;
             else
                log.reload();
-            break;
-         case Qt.Key_S:
-            if (window.page === 4)
-               log.report.ask();
-            break;
-         case Qt.Key_C:
-            // The report is the one page whose text is wanted somewhere else. The plain letter is
-            // already the chart, so the copy takes the modifier every other program uses for it.
-            if (window.page === 4 && (event.modifiers & Qt.ControlModifier))
-               report.copyReport();
-            else if (!(event.modifiers & Qt.ControlModifier))
-               window.page = 3;
             break;
          case Qt.Key_A:
             field.editing = 0;
