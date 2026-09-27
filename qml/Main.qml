@@ -204,7 +204,7 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         text: log.error.length > 0 ? log.error : (window.page === 4 ? "p prev   n next   t today   r reload   q quit" : "a add   return edit   x remove   p prev   n next   t today   r reload   q quit")
+         text: log.error.length > 0 ? log.error : (window.page === 4 ? "s send   return confirm   escape stop   p prev   n next   t today   r reload   q quit" : "a add   return edit   x remove   p prev   n next   t today   r reload   q quit")
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
          font.pixelSize: Solarized.size - 1
@@ -250,6 +250,16 @@ ApplicationWindow {
          const go = window.pendingGo;
          window.pendingGo = false;
          event.accepted = true;
+
+         // A question about sending holds the keyboard while it stands, because the one key that
+         // answers it must not also be a key that does something else.
+         if (log.report.asking) {
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+               log.report.confirm();
+            else if (event.key === Qt.Key_Escape)
+               log.report.cancel();
+            return;
+         }
 
          switch (event.key) {
          case Qt.Key_J:
@@ -310,6 +320,10 @@ ApplicationWindow {
                window.page = 4;
             else
                log.reload();
+            break;
+         case Qt.Key_S:
+            if (window.page === 4)
+               log.report.ask();
             break;
          case Qt.Key_A:
             field.editing = 0;

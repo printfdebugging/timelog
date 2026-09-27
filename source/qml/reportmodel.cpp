@@ -11,6 +11,19 @@ namespace timelog
 ReportModel::ReportModel(QObject *parent)
     : QAbstractListModel(parent)
 {
+   connect(&theSubmitter, &Submitter::done, this, [this](bool sent, int status, const QString &message)
+           {
+      theOutcomeGood = sent;
+      if (sent)
+         theOutcome = QStringLiteral("sent %1 to %2 (%3)").arg(QString::fromStdString(theCategory), address(), QString::number(status));
+      else if (status != 0)
+         theOutcome = QStringLiteral("not sent: %1 (%2)").arg(message, QString::number(status));
+      else
+         theOutcome = QStringLiteral("not sent: %1").arg(message);
+      // Whether there is anything to send turns on whether a request is already running, so the
+      // page has to hear that the one that was running has stopped.
+      emit sendingChanged();
+      emit reportChanged(); });
 }
 
 void ReportModel::setSource(const Config &config, std::vector<Entry> entries)
@@ -104,7 +117,10 @@ void ReportModel::rebuild()
    }
    endResetModel();
 
+   // A period that has moved under a question is a different question, so the asking starts again.
+   theAsking = false;
    emit reportChanged();
+   emit sendingChanged();
 }
 
 QString ReportModel::periodText() const
@@ -140,6 +156,40 @@ QString ReportModel::address() const
    return QStringLiteral("%1 %2").arg(QString::fromStdString(verb), QString::fromStdString(url));
 }
 
+QString ReportModel::credentials() const
+{
+   const ServerTarget *target = theConfig.serverFor(theCategory);
+   if (target == nullptr || target->authHeader.empty()) return QStringLiteral("no Authorization header");
+
+   // The value itself is never shown. What is worth saying is whether there will be one and where
+   // it is coming from.
+   if (target->authHeader.size() > 1 && target->authHeader.front() == '$')
+   {
+      const QString name = QString::fromStdString(target->authHeader.substr(1));
+      return fromEnvironment(target->authHeader).empty() ? QStringLiteral("%1 is not set in the environment").arg(name) : QStringLiteral("Authorization from %1").arg(name);
+   }
+   return QStringLiteral("Authorization written out in the configuration");
+}
+
+bool ReportModel::credentialsInTheFile() const
+{
+   const ServerTarget *target = theConfig.serverFor(theCategory);
+   return target != nullptr && !target->authHeader.empty() && target->authHeader.front() != '$';
+}
+
+bool ReportModel::anythingToSend() const
+{
+   return !theReport.days.empty() && !address().isEmpty() && !theSubmitter.running();
+}
+
+QString ReportModel::askText() const
+{
+   if (theReport.days.empty()) return QString();
+   const QString many = theReport.days.size() == 1 ? QStringLiteral("1 day") : QStringLiteral("%1 days").arg(theReport.days.size());
+   return QStringLiteral("send %1 for %2, %3 to %4?")
+       .arg(QString::fromStdString(theCategory), many, QString::fromStdString(dayLabel(theReport.days.front().date)), QString::fromStdString(dayLabel(theReport.days.back().date)));
+}
+
 QString ReportModel::dateAfter(int by) const
 {
    if (theDate.empty()) return QString();
@@ -152,6 +202,43 @@ QString ReportModel::dateAfter(int by) const
    const int wantedYear = moved / 12;
    const int wantedMonth = moved % 12 + 1;
    return QString::fromStdString(dateString(wantedYear, wantedMonth, std::min(day, daysInMonth(wantedYear, wantedMonth))));
+}
+
+void ReportModel::ask()
+{
+   if (!anythingToSend()) return;
+   theAsking = true;
+   theOutcome.clear();
+   emit sendingChanged();
+}
+
+void ReportModel::cancel()
+{
+   if (!theAsking) return;
+   theAsking = false;
+   emit sendingChanged();
+}
+
+void ReportModel::confirm()
+{
+   if (!theAsking) return;
+   theAsking = false;
+
+   const ServerTarget *target = theConfig.serverFor(theCategory);
+   if (target == nullptr)
+   {
+      theOutcomeGood = false;
+      theOutcome = QStringLiteral("not sent: the configuration names no server for %1").arg(QString::fromStdString(theCategory));
+      emit sendingChanged();
+      return;
+   }
+
+   theOutcome = QStringLiteral("sending...");
+   theOutcomeGood = false;
+   emit sendingChanged();
+   theSubmitter.send(*target, reportFields(theReport));
+   emit sendingChanged();
+   emit reportChanged();
 }
 
 int ReportModel::rowCount(const QModelIndex &parent) const

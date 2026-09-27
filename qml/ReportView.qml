@@ -1,5 +1,5 @@
-// What would be sent for a period. The reader checks this before anything leaves the machine, so
-// it is the page that has to be right rather than the one that has to be handsome.
+// What would be sent, and the sending of it. The reader checks this before anything leaves the
+// machine, so it is the page that has to be right rather than the one that has to be handsome.
 
 import QtQuick
 import QtQuick.Controls
@@ -82,6 +82,11 @@ Item {
                onTapped: page.controller.reload()
             }
 
+            Stud {
+               text: page.report.sending ? "sending" : "send"
+               enabled: page.report.anythingToSend && !page.report.asking
+               onTapped: page.report.ask()
+            }
          }
       }
 
@@ -209,22 +214,75 @@ Item {
          }
       }
 
-      // ------------------------------------------------------------------ where it would go
+      // ------------------------------------------------------------------ asking, and what came of it
 
-      Item {
+      Column {
          id: foot
 
          width: parent.width
-         height: 26
+         spacing: 0
 
-         Text {
-            anchors.left: parent.left
-            anchors.leftMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            text: page.report.address.length > 0 ? "nothing here sends it yet" : "the configuration names nowhere to send it"
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 1
+         Rectangle {
+            width: parent.width
+            height: page.report.asking ? 34 : 0
+            visible: page.report.asking
+            color: Solarized.base02
+
+            Text {
+               anchors.left: parent.left
+               anchors.leftMargin: 12
+               anchors.verticalCenter: parent.verticalCenter
+               text: page.report.askText
+               color: Solarized.base1
+               font.family: Solarized.face
+               font.pixelSize: Solarized.size
+               font.bold: true
+            }
+
+            Row {
+               anchors.right: parent.right
+               anchors.rightMargin: 12
+               anchors.verticalCenter: parent.verticalCenter
+               spacing: 6
+
+               Stud {
+                  text: "send it"
+                  onTapped: page.report.confirm()
+               }
+
+               Stud {
+                  text: "stop"
+                  onTapped: page.report.cancel()
+               }
+            }
+         }
+
+         Item {
+            width: parent.width
+            height: 26
+
+            Text {
+               anchors.left: parent.left
+               anchors.leftMargin: 12
+               anchors.verticalCenter: parent.verticalCenter
+               text: {
+                  if (page.report.asking)
+                     return "return sends it, escape stops";
+                  if (page.report.outcome.length > 0)
+                     return page.report.outcome;
+                  return page.report.credentials;
+               }
+               color: {
+                  if (page.report.asking)
+                     return Solarized.base1;
+                  if (page.report.outcome.length > 0)
+                     return page.report.outcomeGood ? Solarized.green : Solarized.red;
+                  return page.report.credentialsInTheFile ? Solarized.yellow : Solarized.base01;
+               }
+               font.family: Solarized.face
+               font.pixelSize: Solarized.size - 1
+            }
+
          }
       }
    }

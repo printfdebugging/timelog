@@ -1,7 +1,7 @@
-// The report page: what would be sent for a period.
+// The report page: what would be sent for a period, and the sending of it.
 //
 // The rows are the days of the report, each with the lines the far end is given for it. Nothing
-// here works anything out; the report itself comes from timelog-core.
+// here works anything out; the report comes from timelog-core and the request from timelog-net.
 
 #pragma once
 
@@ -16,6 +16,7 @@
 #include "timelog/config.hpp"
 #include "timelog/log.hpp"
 #include "timelog/report.hpp"
+#include "timelog/submitter.hpp"
 
 namespace timelog
 {
@@ -33,9 +34,19 @@ class ReportModel : public QAbstractListModel
    Q_PROPERTY(QString periodText READ periodText NOTIFY reportChanged)
    Q_PROPERTY(int dayCount READ dayCount NOTIFY reportChanged)
    Q_PROPERTY(QString totalText READ totalText NOTIFY reportChanged)
-   // Where the report would go, as the method and the address. Empty where the configuration names
-   // no server for the category in view.
+   // Where the report goes, as the method and the address. Empty where the configuration names no
+   // server for the category in view.
    Q_PROPERTY(QString address READ address NOTIFY reportChanged)
+   // Whether the request will carry credentials and where they come from. Never the value.
+   Q_PROPERTY(QString credentials READ credentials NOTIFY reportChanged)
+   Q_PROPERTY(bool credentialsInTheFile READ credentialsInTheFile NOTIFY reportChanged)
+   Q_PROPERTY(bool anythingToSend READ anythingToSend NOTIFY reportChanged)
+
+   Q_PROPERTY(bool asking READ asking NOTIFY sendingChanged)
+   Q_PROPERTY(bool sending READ sending NOTIFY sendingChanged)
+   Q_PROPERTY(QString askText READ askText NOTIFY sendingChanged)
+   Q_PROPERTY(QString outcome READ outcome NOTIFY sendingChanged)
+   Q_PROPERTY(bool outcomeGood READ outcomeGood NOTIFY sendingChanged)
 
    public:
    enum Role
@@ -73,9 +84,34 @@ class ReportModel : public QAbstractListModel
    }
    QString totalText() const;
    QString address() const;
+   QString credentials() const;
+   bool credentialsInTheFile() const;
+   bool anythingToSend() const;
+
+   bool asking() const
+   {
+      return theAsking;
+   }
+   bool sending() const
+   {
+      return theSubmitter.running();
+   }
+   QString askText() const;
+   QString outcome() const
+   {
+      return theOutcome;
+   }
+   bool outcomeGood() const
+   {
+      return theOutcomeGood;
+   }
 
    // The day the period that many periods away is taken around, which is what steps the page.
    Q_INVOKABLE QString dateAfter(int by) const;
+   // Asks before anything is sent. This is the one thing here that reaches outside the machine.
+   Q_INVOKABLE void ask();
+   Q_INVOKABLE void confirm();
+   Q_INVOKABLE void cancel();
 
    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
    QVariant data(const QModelIndex &index, int role) const override;
@@ -84,6 +120,7 @@ class ReportModel : public QAbstractListModel
    signals:
    void periodChanged();
    void reportChanged();
+   void sendingChanged();
 
    private:
    void rebuild();
@@ -97,6 +134,10 @@ class ReportModel : public QAbstractListModel
    int theSpan = 1;
 
    Report theReport;
+   bool theAsking = false;
+   QString theOutcome;
+   bool theOutcomeGood = false;
+   Submitter theSubmitter;
 };
 
 }  // namespace timelog
