@@ -127,7 +127,8 @@ office and cool, and `office: cool: 1234: fix the crash` under office and 1234.
     area / task        one series per area, or one per task under an area
     curves / up and down / lines
                        the same days stacked as curves, stacked as a column a
-                       day, or each series drawn from the axis on its own
+                       day above and below the axis, or each series drawn from
+                       the axis on its own
     count slacking     whether the entries holding a double asterisk are counted
     - slider + fit     how many days fit on the screen, and the whole period again
     drag               pans sideways
@@ -142,8 +143,11 @@ the row is, and whether the box is filled says whether that band is being drawn.
 in hand gives no band of its own takes a grey that is none of the series colours. Ticking a group
 carries the tasks under it, and a group whose tasks are all off reads as off.
 
-The button at the end of a row leaves that row alone on the chart, and pressing it again brings
-everything back. "hide all" at the top of the legend does the same for the whole period.
+The button at the end of a row says which side of the axis that row is drawn on in the up and down
+shape: a plus is above the line and a minus below it, and pressing it moves the row across. A group
+shows a minus when any one of the tasks under it is below. The other two shapes pay no attention to
+the split. "hide all" at the top of the legend takes the whole period off the chart, and pressing
+it again brings it back; that plus one ticked box is how a series is seen on its own.
 
 ## The report page
 

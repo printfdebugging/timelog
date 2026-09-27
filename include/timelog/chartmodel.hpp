@@ -43,8 +43,9 @@ class ChartModel : public QAbstractListModel
       OnRole,
       // True on a group with some of its tasks off and some on.
       PartialRole,
-      // True on the one row that is the only thing left showing.
-      SoloRole
+      // True where the row is drawn below the axis rather than above it. A group is below when
+      // any one of the tasks under it is.
+      BelowRole
    };
 
    explicit ChartModel(QObject *parent = nullptr);
@@ -77,8 +78,9 @@ class ChartModel : public QAbstractListModel
 
    // Takes the row off the chart, or puts it back. A group carries its tasks with it.
    Q_INVOKABLE void toggle(int row);
-   // Leaves this row alone on the chart, and brings everything back when it is already alone.
-   Q_INVOKABLE void solo(int row);
+   // Sends the row to the other side of the axis. A group takes every task under it to the side
+   // it is not already wholly on.
+   Q_INVOKABLE void toggleSide(int row);
    // Brings the whole period back, or takes all of it away when none of it is hidden.
    Q_INVOKABLE void toggleEverything();
 
@@ -117,6 +119,7 @@ class ChartModel : public QAbstractListModel
    Depth theDepth = Depth::Area;
    bool theCountSlack = false;
    std::vector<std::string> theHidden;
+   std::vector<std::string> theBelow;
 
    ChartData theChart;
    std::vector<Line> theLines;

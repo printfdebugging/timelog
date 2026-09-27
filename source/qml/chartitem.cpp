@@ -175,6 +175,14 @@ void ChartItem::setHoverSeries(int series)
    update();
 }
 
+void ChartItem::setHoverBelow(bool below)
+{
+   if (below == theHoverBelow) return;
+   theHoverBelow = below;
+   emit hoverChanged();
+   update();
+}
+
 QRectF ChartItem::plot() const
 {
    const qreal wide = std::max(20.0, width() - theGutter - theMargin);
@@ -182,26 +190,54 @@ QRectF ChartItem::plot() const
    return QRectF(theGutter, theCeiling, wide, high);
 }
 
-int ChartItem::highOfShape() const
+int ChartItem::rawTop() const
 {
    if (theModel == nullptr) return 0;
    const ChartData &chart = theModel->chart();
-   return theShape == 2 ? chart.seriesHigh : chart.dayHigh;
+   if (theShape == 2) return chart.seriesHigh;
+   if (theShape == 1) return chart.upHigh;
+   return chart.dayHigh;
+}
+
+int ChartItem::rawBottom() const
+{
+   if (theModel == nullptr || theShape != 1) return 0;
+   return theModel->chart().downHigh;
 }
 
 int ChartItem::hourStep() const
 {
-   const int hours = std::max(1, (highOfShape() + 59) / 60);
+   const int hours = std::max(1, (rawTop() + rawBottom() + 59) / 60);
    for (const int step : { 1, 2, 3, 4, 6, 8, 12, 24 })
       if (hours / step <= 5) return step;
    return 24;
 }
 
-int ChartItem::scaleMinutes() const
+namespace
 {
-   const int hours = std::max(1, (highOfShape() + 59) / 60);
-   const int step = hourStep();
+
+// Rounded up to a whole number of the step's hours, and nothing at all where there is nothing on
+// that side.
+int toStep(int minutes, int step)
+{
+   if (minutes <= 0) return 0;
+   const int hours = (minutes + 59) / 60;
    return ((hours + step - 1) / step) * step * 60;
+}
+
+}  // namespace
+
+int ChartItem::topMinutes() const
+{
+   const int step = hourStep();
+   const int held = toStep(rawTop(), step);
+   // A plot with nothing on either side still needs a scale to draw its lines against.
+   return held == 0 && rawBottom() <= 0 ? step * 60 : held;
+}
+
+int ChartItem::bottomMinutes() const
+{
+   return toStep(rawBottom(), hourStep());
 }
 
 qreal ChartItem::dayWidth() const
@@ -217,7 +253,11 @@ qreal ChartItem::xOfDay(qreal day) const
 qreal ChartItem::yOfMinutes(int minutes) const
 {
    const QRectF room = plot();
-   return room.bottom() - static_cast<qreal>(minutes) / scaleMinutes() * room.height();
+   const int span = topMinutes() + bottomMinutes();
+   if (span <= 0) return room.bottom();
+   // The zero line sits as far up the plot as the room the side below it wants, so a shape with
+   // nothing under the axis puts it on the bottom as it always was.
+   return room.bottom() - static_cast<qreal>(minutes + bottomMinutes()) / span * room.height();
 }
 
 QColor ChartItem::colourAt(int at) const
@@ -270,13 +310,14 @@ QVariantMap ChartItem::probe(qreal x, qreal y) const
    held["total"] = QString::fromStdString(spanText(total));
    held["logged"] = total > 0;
 
-   const auto name = [&held, &chart, day](size_t at)
+   const auto name = [&held, &chart](size_t at, int minutes, bool under)
    {
       held["found"] = true;
       held["series"] = static_cast<int>(at);
       held["name"] = QString::fromStdString(chart.series[at].name);
-      held["spent"] = QString::fromStdString(spanText(chart.series[at].perDay[static_cast<size_t>(day)]));
+      held["spent"] = (under ? QStringLiteral("-") : QString()) + QString::fromStdString(spanText(minutes));
       held["colour"] = chart.series[at].colour;
+      held["below"] = under;
    };
 
    if (theShape == 2)
@@ -297,25 +338,43 @@ QVariantMap ChartItem::probe(qreal x, qreal y) const
             any = true;
          }
       }
-      if (any) name(found);
+      if (any) name(found, chart.series[found].perDay[static_cast<size_t>(day)], false);
+      return held;
+   }
+
+   const bool split = theShape == 1;
+
+   // Below the line the two sides are measured from, the stack that hangs is the one to walk.
+   if (split && y > yOfMinutes(0))
+   {
+      int under = 0;
+      for (size_t at = 0; at < chart.series.size(); ++at)
+      {
+         const int minutes = chart.series[at].down[static_cast<size_t>(day)];
+         if (minutes <= 0) continue;
+         if (y >= yOfMinutes(-under) && y <= yOfMinutes(-under - minutes))
+         {
+            name(at, minutes, true);
+            break;
+         }
+         under += minutes;
+      }
       return held;
    }
 
    // The bands are walked from the axis up, which is the order they are stacked in, so the first
    // one whose height covers the pointer is the one under it.
-   int below = 0;
+   int above = 0;
    for (size_t at = 0; at < chart.series.size(); ++at)
    {
-      const int minutes = chart.series[at].perDay[static_cast<size_t>(day)];
+      const int minutes = split ? chart.series[at].up[static_cast<size_t>(day)] : chart.series[at].perDay[static_cast<size_t>(day)];
       if (minutes <= 0) continue;
-      const qreal top = yOfMinutes(below + minutes);
-      const qreal bottom = yOfMinutes(below);
-      if (y >= top && y <= bottom)
+      if (y >= yOfMinutes(above + minutes) && y <= yOfMinutes(above))
       {
-         name(at);
+         name(at, minutes, false);
          break;
       }
-      below += minutes;
+      above += minutes;
    }
 
    return held;
@@ -324,19 +383,21 @@ QVariantMap ChartItem::probe(qreal x, qreal y) const
 void ChartItem::paintGrid(QPainter *painter) const
 {
    const QRectF room = plot();
-   const int scale = scaleMinutes();
    const int step = hourStep() * 60;
+   const int top = topMinutes();
+   const int bottom = bottomMinutes();
 
    QFont font(theFace);
    font.setPixelSize(11);
    painter->setFont(font);
 
-   for (int minutes = 0; minutes <= scale; minutes += step)
+   for (int minutes = -bottom; minutes <= top; minutes += step)
    {
       const qreal y = yOfMinutes(minutes);
+      // The line the two sides are measured from is drawn darker than the rest of the grid.
       painter->fillRect(hairline(room.left(), y, room.width(), 1), minutes == 0 ? theAxis : theGrid);
       painter->setPen(theFaint);
-      painter->drawText(QRectF(0, y - 9, theGutter - 10, 18), Qt::AlignRight | Qt::AlignVCenter, QString::number(minutes / 60) + "h");
+      painter->drawText(QRectF(0, y - 9, theGutter - 10, 18), Qt::AlignRight | Qt::AlignVCenter, QString::number(std::abs(minutes) / 60) + "h");
    }
 }
 
@@ -380,7 +441,7 @@ void ChartItem::paintCurves(QPainter *painter) const
    const int to = std::min(count - 1, static_cast<int>(std::ceil(theFirstDay + theDaysShown)) + 1);
    if (to <= from) return;
 
-   const qreal pixelsAMinute = room.height() / scaleMinutes();
+   const qreal pixelsAMinute = room.height() / (topMinutes() + bottomMinutes());
    const qreal wide = dayWidth();
 
    // The height of the stack under each series, which is the line the next band sits on.
@@ -459,20 +520,37 @@ void ChartItem::paintColumns(QPainter *painter) const
       const qreal left = std::round(middle - column / 2);
       const qreal span = std::max(1.0, std::round(column));
 
-      int below = 0;
+      // The series marked for above the axis stack upward from the line, and the ones marked for
+      // below hang from the same line. A day that traded one side for the other shows it as the
+      // two moving together.
+      int above = 0;
       for (const auto &one : chart.series)
       {
-         const int minutes = one.perDay[static_cast<size_t>(day)];
+         const int minutes = one.up[static_cast<size_t>(day)];
          if (minutes <= 0) continue;
 
-         const qreal top = std::round(yOfMinutes(below + minutes));
-         const qreal bottom = std::round(yOfMinutes(below));
+         const qreal top = std::round(yOfMinutes(above + minutes));
+         const qreal bottom = std::round(yOfMinutes(above));
          const qreal high = std::max(1.0, bottom - top);
          // A hairline of the page between one segment and the next tells them apart where two
          // colours meet, and is left out where the segment is too thin to lose a pixel.
          const qreal gap = high >= 4 ? 1 : 0;
          painter->fillRect(QRectF(left, top, span, high - gap), colourAt(one.colour));
-         below += minutes;
+         above += minutes;
+      }
+
+      int under = 0;
+      for (const auto &one : chart.series)
+      {
+         const int minutes = one.down[static_cast<size_t>(day)];
+         if (minutes <= 0) continue;
+
+         const qreal top = std::round(yOfMinutes(-under));
+         const qreal bottom = std::round(yOfMinutes(-under - minutes));
+         const qreal high = std::max(1.0, bottom - top);
+         const qreal gap = high >= 4 ? 1 : 0;
+         painter->fillRect(QRectF(left, top, span, high - gap), colourAt(one.colour));
+         under += minutes;
       }
    }
 }
@@ -534,9 +612,17 @@ void ChartItem::paintHover(QPainter *painter) const
 
    if (theHoverSeries < 0 || theHoverSeries >= static_cast<int>(chart.series.size())) return;
 
+   const bool split = theShape == 1;
+   const auto runOf = [&chart, this](size_t at)
+   {
+      const ChartSeries &one = chart.series[at];
+      if (theShape != 1) return one.perDay[static_cast<size_t>(theHoverDay)];
+      return theHoverBelow ? one.down[static_cast<size_t>(theHoverDay)] : one.up[static_cast<size_t>(theHoverDay)];
+   };
+
    int below = 0;
-   for (int at = 0; at < theHoverSeries; ++at) below += chart.series[static_cast<size_t>(at)].perDay[static_cast<size_t>(theHoverDay)];
-   const int minutes = chart.series[static_cast<size_t>(theHoverSeries)].perDay[static_cast<size_t>(theHoverDay)];
+   for (int at = 0; at < theHoverSeries; ++at) below += runOf(static_cast<size_t>(at));
+   const int minutes = runOf(static_cast<size_t>(theHoverSeries));
 
    if (theShape == 2)
    {
@@ -556,8 +642,8 @@ void ChartItem::paintHover(QPainter *painter) const
    if (minutes <= 0) return;
 
    const qreal wide = std::max(4.0, std::min(44.0, dayWidth() * 0.72));
-   const qreal top = std::round(yOfMinutes(below + minutes));
-   const qreal bottom = std::round(yOfMinutes(below));
+   const qreal top = split && theHoverBelow ? std::round(yOfMinutes(-below)) : std::round(yOfMinutes(below + minutes));
+   const qreal bottom = split && theHoverBelow ? std::round(yOfMinutes(-below - minutes)) : std::round(yOfMinutes(below));
 
    QPen mark(theInk);
    mark.setWidth(1);

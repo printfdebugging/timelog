@@ -249,6 +249,7 @@ Item {
                const found = plot.probe(mouse.x, mouse.y);
                plot.hoverDay = found.index === undefined ? -1 : found.index;
                plot.hoverSeries = found.series;
+               plot.hoverBelow = found.below === true;
                tip.held = found;
                tip.x = Math.max(4, Math.min(plot.width - tip.width - 4, mouse.x + 16));
                tip.y = Math.max(4, Math.min(plot.height - tip.height - 4, mouse.y - tip.height - 14));
@@ -372,7 +373,7 @@ Item {
                required property int colour
                required property bool on
                required property bool partial
-               required property bool solo
+               required property bool below
 
                width: rows.width
                height: 21
@@ -437,7 +438,9 @@ Item {
                   opacity: line.on ? 1 : 0.55
                }
 
-               // Always painted, so nothing shifts under the pointer when a row is hovered.
+               // Which side of the axis the row is drawn on in the up and down shape. A plus is
+               // above the line and a minus below it, and a group shows a minus when any one of
+               // the tasks under it is. Always painted, so nothing shifts under the pointer.
                Text {
                   id: side
 
@@ -446,18 +449,18 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   width: 16
                   horizontalAlignment: Text.AlignHCenter
-                  text: line.solo ? "◉" : "○"
-                  color: line.solo ? Solarized.blue : (soloReach.containsMouse ? Solarized.base1 : Solarized.base01)
+                  text: line.below ? "-" : "+"
+                  color: line.below ? Solarized.base1 : (sideReach.containsMouse ? Solarized.base1 : Solarized.base01)
                   font.family: Solarized.face
-                  font.pixelSize: Solarized.size - 1
+                  font.pixelSize: Solarized.size
 
                   MouseArea {
-                     id: soloReach
+                     id: sideReach
 
                      anchors.fill: parent
                      anchors.margins: -4
                      hoverEnabled: true
-                     onClicked: page.chart.solo(line.index)
+                     onClicked: page.chart.toggleSide(line.index)
                   }
                }
 

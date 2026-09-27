@@ -41,6 +41,8 @@ class ChartItem : public QQuickPaintedItem
    // The day and the series under the pointer, both -1 where it is over neither.
    Q_PROPERTY(int hoverDay READ hoverDay WRITE setHoverDay NOTIFY hoverChanged)
    Q_PROPERTY(int hoverSeries READ hoverSeries WRITE setHoverSeries NOTIFY hoverChanged)
+   // True where what the pointer is over is drawn below the axis rather than above it.
+   Q_PROPERTY(bool hoverBelow READ hoverBelow WRITE setHoverBelow NOTIFY hoverChanged)
 
    public:
    explicit ChartItem(QQuickItem *parent = nullptr);
@@ -110,6 +112,11 @@ class ChartItem : public QQuickPaintedItem
       return theHoverSeries;
    }
    void setHoverSeries(int series);
+   bool hoverBelow() const
+   {
+      return theHoverBelow;
+   }
+   void setHoverBelow(bool below);
 
    // The width one day takes on the plot, which is what turns a drag in pixels into days.
    Q_INVOKABLE qreal dayWidth() const;
@@ -133,11 +140,14 @@ class ChartItem : public QQuickPaintedItem
 
    private:
    QRectF plot() const;
-   // The top of the scale in minutes, rounded up to a whole number of hours that divides evenly.
-   // A stacked shape is drawn to the busiest day and a shape of plain lines to the busiest single
-   // series, since no line there carries another on its back.
-   int scaleMinutes() const;
-   int highOfShape() const;
+   // The scale reaches this far above the zero line and this far below it, each rounded up to a
+   // whole number of hours that divides evenly. A stacked shape is drawn to the busiest day, a
+   // shape of plain lines to the busiest single series since no line carries another on its back,
+   // and the up and down shape to each of its two sides.
+   int topMinutes() const;
+   int bottomMinutes() const;
+   int rawTop() const;
+   int rawBottom() const;
    int hourStep() const;
    qreal xOfDay(qreal day) const;
    qreal yOfMinutes(int minutes) const;
@@ -165,6 +175,7 @@ class ChartItem : public QQuickPaintedItem
    QString theFace = QStringLiteral("monospace");
    int theHoverDay = -1;
    int theHoverSeries = -1;
+   bool theHoverBelow = false;
 };
 
 }  // namespace timelog

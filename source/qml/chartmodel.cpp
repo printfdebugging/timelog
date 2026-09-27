@@ -55,7 +55,7 @@ void ChartModel::rebuild()
 {
    beginResetModel();
 
-   theChart = chartOf(theEntries, theFirst, theLast, theDepth, theCountSlack, theHidden);
+   theChart = chartOf(theEntries, theFirst, theLast, theDepth, theCountSlack, theHidden, theBelow);
 
    theLines.clear();
    for (const auto &group : theChart.tree)
@@ -107,19 +107,24 @@ void ChartModel::toggle(int row)
    rebuild();
 }
 
-void ChartModel::solo(int row)
+void ChartModel::toggleSide(int row)
 {
    if (row < 0 || row >= static_cast<int>(theLines.size())) return;
    const Line line = theLines[static_cast<size_t>(row)];
 
-   const std::vector<std::string> every = everyKey();
-   std::vector<std::string> wanted;
-   for (const auto &key : every)
-      if (std::find(line.keys.begin(), line.keys.end(), key) == line.keys.end()) wanted.push_back(key);
+   // A group goes to the side it is not already wholly on, so one press on it takes everything
+   // under it over and the next brings all of it back.
+   bool sendDown = false;
+   for (const auto &key : line.keys)
+      if (std::find(theBelow.begin(), theBelow.end(), key) == theBelow.end()) sendDown = true;
 
-   // A second press on the row that is already alone brings the whole period back, so the button
-   // is a way out as well as a way in.
-   theHidden = wanted == theHidden ? std::vector<std::string>() : wanted;
+   for (const auto &key : line.keys)
+   {
+      const auto found = std::find(theBelow.begin(), theBelow.end(), key);
+      if (sendDown && found == theBelow.end()) theBelow.push_back(key);
+      if (!sendDown && found != theBelow.end()) theBelow.erase(found);
+   }
+
    rebuild();
 }
 
@@ -180,11 +185,11 @@ QVariant ChartModel::data(const QModelIndex &index, int role) const
             if (std::find(theHidden.begin(), theHidden.end(), key) != theHidden.end()) off += 1;
          return off > 0 && off < static_cast<int>(line.keys.size());
       }
-      case SoloRole:
+      case BelowRole:
       {
-         if (theHidden.empty()) return false;
-         const std::vector<std::string> every = everyKey();
-         return static_cast<int>(theHidden.size()) + static_cast<int>(line.keys.size()) == static_cast<int>(every.size()) && isOn(line);
+         for (const auto &key : line.keys)
+            if (std::find(theBelow.begin(), theBelow.end(), key) != theBelow.end()) return true;
+         return false;
       }
       default:
          return QVariant();
@@ -200,7 +205,7 @@ QHash<int, QByteArray> ChartModel::roleNames() const
       { ColourRole, "colour" },
       { OnRole, "on" },
       { PartialRole, "partial" },
-      { SoloRole, "solo" },
+      { BelowRole, "below" },
    };
 }
 

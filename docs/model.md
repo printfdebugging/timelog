@@ -60,10 +60,24 @@ The colours are dealt out over the whole period rather than over what is left sw
 deliberate: a legend box that repaints the four bands under it every time it is ticked is a legend
 nobody can read twice.
 
-The reference page had a button at the end of each legend row that moved a series below the axis,
-which is where the "up and down" shape got its name. The brief for this version asked for that
-button to solo the row instead, so the two shapes here are the same stacked days drawn as curves
-and as a column a day, and nothing is drawn below the axis.
+## The button at the end of a legend row
+
+It is the one control on the chart whose meaning is not written on its face, so: it says which side
+of the axis that row is drawn on in the up and down shape. A plus is above the line, a minus below
+it, and pressing it moves the row across. A group shows a minus when any one of the tasks under it
+is below, and pressing a group takes everything under it to the side it is not already wholly on.
+
+Which side a task is on is a property of the task, not of the series, so at the area depth one
+series can have work on both sides at once: mark the food under upkeep and the upkeep column grows
+downward for the food and upward for the care. The two runs always add back up to what the series
+holds, which is why the other two shapes can ignore the split entirely -- a curve or a line is
+drawn from the whole of a series whichever side its parts are marked for.
+
+The two sides are measured apart, so the scale covers each of them and the deepest day need not be
+the tallest. The line the two are measured from is drawn brighter than the rest of the grid.
+
+There is no solo. Pressing "hide all" and then ticking one row is how a series is seen on its own,
+which is what the page this came from did too.
 
 ## What is not here yet
 
