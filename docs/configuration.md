@@ -111,8 +111,9 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 
-    1 2 3 4    the day, the month, the chart, the report
-    d m R      the same, where a capital R opens the report
+    1 2 3 4    the day, where the time went, the chart, the report
+    d R        the day and the report
+    e E        the configuration and the task list, in a panel over the page
     j k        move the cursor, up and down
     g g / G    to the top, to the bottom
     p n        the day before, the day after
@@ -131,16 +132,49 @@ cannot come apart.
 another on the report, and only the page in view answers to it. What a page does not want falls
 through to the list above, which works wherever you are. So `d` opens the day view from most
 places and picks the day period on the report page, and `a` writes an entry from most places and
-picks the area depth on the chart. The numbers `1` to `4` always reach the four views.
+picks the area depth on the chart. The numbers `1` to `4` always reach the four views. A small `e` opens `config.toml` and a capital
+`E` opens `tasks.txt`; neither displaces anything, since no page claims either.
 
 The chart page answers `a` area, `t` task, `s` count slacking, `c` curves, `u` up and down,
 `l` lines, `-` and `+` the zoom, `f` fit, and `h` hide or show everything.
+
+The breakdown page answers `d` `w` `m` `y` for the period, and `p` `n` `t` to step it and `r` to
+read the files again.
 
 The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
 again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
 
 While the entry field is open, tab takes the completion, return writes the line and escape gives
 up.
+
+## Where the time went
+
+The second tab is a period as its parts, picked as a day, a week, a month or a year and stepped
+with `p`, `n` and `t`. A period that has not finished is cut off at today, since days that have
+not happened cannot have been logged.
+
+The nesting is the chain of an entry rather than anything the configuration says, so work nobody
+listed still shows: **the first piece of a chain is the group and the last piece before the
+description is the row under it**. So `office: cool: tile cache` is office then cool, and
+`office: cool: 1234: fix the crash` is office then 1234. A chain of one piece stands as a group
+with one row of its own name.
+
+Every row carries its time and what it came to out of the whole period, longest first at both
+levels, and the last line is what nothing claimed. The bar beside a row is that row against the
+longest one on the page, because a bar of the period would be a sliver on anything longer than a
+day; the number beside it is the share of the period.
+
+## Editing the files
+
+`e` opens `config.toml` over the page and `E` opens `tasks.txt`. It is a text box that saves, so
+undo, redo, selection, select all and the clipboard are whatever they are everywhere else.
+`ctrl-s` writes the file and everything on every page is worked out again from it. `escape` closes
+without writing, and with unsaved changes it says so and waits for a second `escape`.
+
+**A configuration that does not parse never reaches the disk.** It is read first, and where it
+does not read the panel stays open with the text as typed, the trouble names the line and the
+column it is on, and the file that was there is left alone. The task list is free text and takes
+whatever is typed.
 
 ## The chart
 
@@ -213,7 +247,7 @@ configuration. It never shows the value.
 
     timelog                          open on today
     timelog --date 2026-09-26        open on another day
-    timelog --view month             open on the month, the chart or the report
+    timelog --view where             open on the breakdown, the chart or the report
     timelog --pointer 600 260        put the pointer there before the grab
     timelog --pointer 500 300 -400   press there, drag that far sideways, let go
     timelog --key s --key return     press those keys, in the order given

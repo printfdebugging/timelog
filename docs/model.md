@@ -38,7 +38,7 @@ from now, in order, and a task with a time of its own splits the box it falls in
 
 Everything that can be measured without a display is in `timelog-core`, which links no Qt beyond
 the standard library: the parser, the prefix rule, the box state machine, the timeline layout, the
-month grid, the report, and reading and writing the files. `timelog-models` wraps it in
+breakdown, the report, and reading and writing the files. `timelog-models` wraps it in
 list models for QML and holds no arithmetic of its own. The test binary links only `timelog-core`,
 so the whole of the model is measured with no window and no platform plugin.
 
@@ -50,7 +50,7 @@ be completed, and the servers a report goes to.
 
 ## What the chart names a series
 
-The day and the month read an entry through the boxes of the configuration. The
+The day reads an entry through the boxes of the configuration. The
 chart does not: it reads the chain itself, so a log holding work no box asks for still shows where
 that time went. An entry is named by the first and the last piece of its chain with the
 description dropped, because the pieces in between read the same on every entry of an area and say
@@ -78,6 +78,16 @@ the tallest. The line the two are measured from is drawn brighter than the rest 
 
 There is no solo. Pressing "hide all" and then ticking one row is how a series is seen on its own,
 which is what the page this came from did too.
+
+## What a box holds on
+
+A box may name the days of the week it holds on, in the same words a task's `every` takes and read
+by the same function, so the two can never come to differ about what a word covers. On a day a box
+does not hold it is not one of the day's boxes at all: not owed, not drawn, not in what is still
+to come. Time logged against its group that day is still time and lands where anything unclaimed
+lands. Over a period a box is asked for its size once for each day it holds on, which is what
+keeps "office had a hundred and seventy of two hundred and sixteen hours" from being a lie about
+a month with weekends in it.
 
 ## What is not here yet
 
