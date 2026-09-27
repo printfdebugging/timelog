@@ -67,9 +67,9 @@ Popup {
    }
 
    background: Rectangle {
-      color: Solarized.base02
+      color: Ink.panel
       border.width: 1
-      border.color: Solarized.base01
+      border.color: Ink.faint
    }
 
    ListView {
@@ -91,7 +91,7 @@ Popup {
 
          Rectangle {
             anchors.fill: parent
-            color: Solarized.base01
+            color: Ink.faint
             visible: list.currentIndex === row.index
          }
 
@@ -103,9 +103,9 @@ Popup {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: row.modelData
-            color: list.currentIndex === row.index ? Solarized.base03 : Solarized.base0
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 1
+            color: list.currentIndex === row.index ? Ink.page : Ink.text
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 1
          }
 
          MouseArea {

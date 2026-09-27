@@ -21,12 +21,12 @@ ApplicationWindow {
    height: 780
    visible: true
    title: "timelog"
-   color: Solarized.base03
+   color: Ink.page
 
    // The style paints its own background over the window colour, so the dark page is set here
    // rather than left to the style's light one.
    background: Rectangle {
-      color: Solarized.base03
+      color: Ink.page
    }
 
    Controller {
@@ -35,13 +35,13 @@ ApplicationWindow {
 
    header: Rectangle {
       height: 38
-      color: Solarized.base03
+      color: Ink.page
 
       Rectangle {
          anchors.bottom: parent.bottom
          width: parent.width
          height: 1
-         color: Solarized.base02
+         color: Ink.panel
       }
 
       Row {
@@ -52,14 +52,14 @@ ApplicationWindow {
 
          Text {
             text: " TIMELOG "
-            color: Solarized.base1
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: Ink.bright
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
             font.bold: true
 
             Rectangle {
                anchors.fill: parent
-               color: Solarized.base02
+               color: Ink.panel
                z: -1
             }
          }
@@ -85,12 +85,12 @@ ApplicationWindow {
       anchors.bottom: parent.bottom
       width: parent.width
       height: 26
-      color: Solarized.base03
+      color: Ink.page
 
       Rectangle {
          width: parent.width
          height: 1
-         color: Solarized.base02
+         color: Ink.panel
       }
 
       Text {
@@ -104,9 +104,9 @@ ApplicationWindow {
                return log.error;
             return "a add   j k move   space open   e edit   r reload   q quit";
          }
-         color: log.error.length > 0 ? Solarized.red : Solarized.base01
-         font.family: Solarized.face
-         font.pixelSize: Solarized.size - 1
+         color: log.error.length > 0 ? Ink.bad : Ink.faint
+         font.family: Ink.figures
+         font.pixelSize: Ink.size - 1
       }
 
       Text {
@@ -120,9 +120,9 @@ ApplicationWindow {
          horizontalAlignment: Text.AlignRight
          elide: Text.ElideMiddle
          text: log.directory
-         color: Solarized.base01
-         font.family: Solarized.face
-         font.pixelSize: Solarized.size - 1
+         color: Ink.faint
+         font.family: Ink.figures
+         font.pixelSize: Ink.size - 1
       }
    }
 

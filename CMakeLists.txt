@@ -81,7 +81,7 @@ target_include_directories(timelog-models PRIVATE
 target_link_libraries(timelog-models PUBLIC Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick)
 target_link_libraries(timelog-models PRIVATE timelog-sanitizers timelog-core timelog-net)
 
-set_source_files_properties(qml/Solarized.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Ink.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(timelog-models
    URI Timelog
@@ -94,7 +94,7 @@ qt_add_qml_module(timelog-models
       qml/ReportView.qml
       qml/Pills.qml
       qml/Stud.qml
-      qml/Solarized.qml
+      qml/Ink.qml
       qml/ChoiceList.qml
       qml/StackLayoutLike.qml
 )

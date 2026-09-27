@@ -35,9 +35,9 @@ Row {
          // out to match it.
          width: body.implicitWidth + 20
          height: 24
-         color: pill.held ? Solarized.base1 : "transparent"
+         color: pill.held ? Ink.bright : "transparent"
          border.width: 1
-         border.color: pill.held ? Solarized.base1 : (reach.containsMouse ? Solarized.base0 : Solarized.base00)
+         border.color: pill.held ? Ink.bright : (reach.containsMouse ? Ink.text : Ink.edge)
          antialiasing: false
 
          Row {
@@ -49,9 +49,9 @@ Row {
             Text {
                anchors.verticalCenter: parent.verticalCenter
                text: pill.modelData
-               color: pill.held ? Solarized.base03 : (reach.containsMouse ? Solarized.base1 : Solarized.base0)
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size - 1
+               color: pill.held ? Ink.page : (reach.containsMouse ? Ink.bright : Ink.text)
+               font.family: Ink.figures
+               font.pixelSize: Ink.size - 1
             }
 
             Text {
@@ -60,9 +60,9 @@ Row {
                text: pill.hint
                // On a pressed pill the ground is light, so a dimmer tone is one that moves towards
                // the fill rather than away from it.
-               color: pill.held ? Solarized.base01 : (reach.containsMouse ? Solarized.base00 : Solarized.base01)
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size - 1
+               color: pill.held ? Ink.faint : (reach.containsMouse ? Ink.edge : Ink.faint)
+               font.family: Ink.figures
+               font.pixelSize: Ink.size - 1
             }
          }
 

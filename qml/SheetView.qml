@@ -162,15 +162,15 @@ Item {
             anchors.fill: parent
             anchors.topMargin: row.isWeek ? 6 : 0
             anchors.bottomMargin: row.isWeek && !row.open ? 6 : 0
-            color: row.isWeek ? Solarized.base02 : (row.isDay ? Solarized.base03 : "transparent")
+            color: row.isWeek ? Ink.panel : (row.isDay ? Ink.page : "transparent")
             border.width: row.isDay ? 1 : 0
-            border.color: Solarized.base02
+            border.color: Ink.panel
             antialiasing: false
          }
 
          Rectangle {
             anchors.fill: parent
-            color: Solarized.blue
+            color: Ink.lit
             opacity: 0.16
             visible: page.current === row.index
          }
@@ -181,9 +181,9 @@ Item {
             x: 14
             anchors.verticalCenter: parent.verticalCenter
             text: row.open ? "▾" : "▸"
-            color: Solarized.base0
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: Ink.text
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
          }
 
          readonly property bool changing: page.editing === row.index
@@ -211,11 +211,11 @@ Item {
                const words = row.title.length > 0 ? row.title : "—";
                if (row.tag.length === 0)
                   return words;
-               return "<font color=\"" + Solarized.base01 + "\">" + row.tag + "</font>  " + words;
+               return "<font color=\"" + Ink.faint + "\">" + row.tag + "</font>  " + words;
             }
-            color: Solarized.base0
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: Ink.text
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
             font.bold: row.isDay
          }
 
@@ -228,11 +228,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             clip: true
             maximumLength: 255
-            color: Solarized.base1
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: Ink.bright
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
             selectByMouse: true
-            selectionColor: Solarized.blue
+            selectionColor: Ink.lit
 
             Keys.onPressed: function (event) {
                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -254,9 +254,9 @@ Item {
             visible: row.isWeek
             anchors.centerIn: parent
             text: row.title
-            color: Solarized.base1
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size + 1
+            color: Ink.bright
+            font.family: Ink.figures
+            font.pixelSize: Ink.size + 1
             font.bold: true
          }
 
@@ -273,9 +273,9 @@ Item {
                   return "Total: " + row.spent;
                return row.spent;
             }
-            color: row.isWeek || row.isDay ? Solarized.base1 : Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: row.isWeek || row.isDay ? Ink.bright : Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
          }
 
          MouseArea {
@@ -300,9 +300,9 @@ Item {
             Text {
                anchors.centerIn: parent
                text: "\u270e"
-               color: pencil.containsMouse ? Solarized.base1 : Solarized.base01
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size + 2
+               color: pencil.containsMouse ? Ink.bright : Ink.faint
+               font.family: Ink.figures
+               font.pixelSize: Ink.size + 2
             }
 
             MouseArea {
@@ -321,8 +321,8 @@ Item {
       anchors.centerIn: parent
       visible: rows.count === 0
       text: page.controller.error.length > 0 ? "" : "nothing logged yet"
-      color: Solarized.base01
-      font.family: Solarized.face
-      font.pixelSize: Solarized.size
+      color: Ink.faint
+      font.family: Ink.figures
+      font.pixelSize: Ink.size
    }
 }

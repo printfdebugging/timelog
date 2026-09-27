@@ -69,7 +69,7 @@ Item {
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       height: 1
-      color: Solarized.base02
+      color: Ink.panel
    }
 
    Row {
@@ -89,18 +89,18 @@ Item {
 
          Text {
             text: "Date"
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 2
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 2
          }
 
          Text {
             height: 26
             verticalAlignment: Text.AlignVCenter
             text: bar.controller.today + "  today"
-            color: Solarized.base0
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: Ink.text
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
          }
       }
 
@@ -111,9 +111,9 @@ Item {
 
          Text {
             text: "Tag"
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 2
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 2
          }
 
          TagField {
@@ -135,17 +135,17 @@ Item {
 
          Text {
             text: "Description"
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 2
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 2
          }
 
          Rectangle {
             width: Math.max(120, bar.width - 24 - when.width - named.width - length.width - button.width - 14 * 4)
             height: 26
-            color: Solarized.base03
+            color: Ink.page
             border.width: 1
-            border.color: sentence.activeFocus ? Solarized.blue : Solarized.base01
+            border.color: sentence.activeFocus ? Ink.lit : Ink.faint
             antialiasing: false
 
             TextInput {
@@ -159,11 +159,11 @@ Item {
                // A description is a line about what was done, not a document, so it stops where a
                // timesheet field stops.
                maximumLength: 255
-               color: Solarized.base1
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size
+               color: Ink.bright
+               font.family: Ink.figures
+               font.pixelSize: Ink.size
                selectByMouse: true
-               selectionColor: Solarized.blue
+               selectionColor: Ink.lit
 
                Keys.onPressed: function (event) {
                   if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -182,9 +182,9 @@ Item {
                anchors.verticalCenter: parent.verticalCenter
                visible: sentence.text.length === 0
                text: "what you did"
-               color: Solarized.base01
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size
+               color: Ink.faint
+               font.family: Ink.figures
+               font.pixelSize: Ink.size
             }
          }
       }
@@ -196,9 +196,9 @@ Item {
 
          Text {
             text: "Duration"
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 2
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 2
          }
 
          Text {
@@ -206,9 +206,9 @@ Item {
             height: 26
             verticalAlignment: Text.AlignVCenter
             text: bar.since
-            color: Solarized.base1
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: Ink.bright
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
          }
       }
 
@@ -219,9 +219,9 @@ Item {
 
          Text {
             text: " "
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 2
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 2
          }
 
          Stud {

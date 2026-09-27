@@ -209,9 +209,9 @@ Item {
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: "REPORT"
-            color: Solarized.base1
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 1
+            color: Ink.bright
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 1
             font.bold: true
          }
 
@@ -223,9 +223,9 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: page.report.periodText + "   " + page.report.category + "   " + (page.report.dayCount === 1 ? "1 day" : page.report.dayCount + " days") + "   " + page.report.totalText
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 1
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 1
          }
 
          Text {
@@ -238,9 +238,9 @@ Item {
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideMiddle
             text: page.report.address.length > 0 ? page.report.address : "nowhere to send it"
-            color: page.report.address.length > 0 ? Solarized.base01 : Solarized.yellow
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size - 2
+            color: page.report.address.length > 0 ? Ink.faint : Ink.warn
+            font.family: Ink.figures
+            font.pixelSize: Ink.size - 2
          }
       }
 
@@ -257,9 +257,9 @@ Item {
             anchors.topMargin: 6
             visible: page.report.dayCount === 0
             text: page.report.categories.length === 0 ? "the configuration names no server for any category, so there is nothing to report" : "nothing logged under " + page.report.category + " in this " + ["day", "week", "month"][page.report.span]
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
          }
 
          ListView {
@@ -286,9 +286,9 @@ Item {
 
                   x: 12
                   text: dayBlock.day
-                  color: Solarized.base1
-                  font.family: Solarized.face
-                  font.pixelSize: Solarized.size
+                  color: Ink.bright
+                  font.family: Ink.figures
+                  font.pixelSize: Ink.size
                   font.bold: true
                }
 
@@ -297,9 +297,9 @@ Item {
                   anchors.rightMargin: 12
                   y: name.y
                   text: dayBlock.spent
-                  color: Solarized.base01
-                  font.family: Solarized.face
-                  font.pixelSize: Solarized.size - 1
+                  color: Ink.faint
+                  font.family: Ink.figures
+                  font.pixelSize: Ink.size - 1
                }
 
                // The body is shown exactly as the far end is given it, one "H:MM entry" to a line,
@@ -311,9 +311,9 @@ Item {
                   y: name.height + 4
                   width: parent.width - 40
                   text: dayBlock.body
-                  color: Solarized.base0
-                  font.family: Solarized.face
-                  font.pixelSize: Solarized.size
+                  color: Ink.text
+                  font.family: Ink.figures
+                  font.pixelSize: Ink.size
                   wrapMode: Text.NoWrap
                }
             }
@@ -332,16 +332,16 @@ Item {
             width: parent.width
             height: page.report.asking ? 34 : 0
             visible: page.report.asking
-            color: Solarized.base02
+            color: Ink.panel
 
             Text {
                anchors.left: parent.left
                anchors.leftMargin: 12
                anchors.verticalCenter: parent.verticalCenter
                text: page.report.askText
-               color: Solarized.base1
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size
+               color: Ink.bright
+               font.family: Ink.figures
+               font.pixelSize: Ink.size
                font.bold: true
             }
 
@@ -378,11 +378,11 @@ Item {
                text: page.report.outcome.length > 0 ? page.report.outcome : page.report.credentials
                color: {
                   if (page.report.outcome.length > 0)
-                     return page.report.outcomeGood ? Solarized.green : Solarized.red;
-                  return page.report.credentialsInTheFile ? Solarized.yellow : Solarized.base01;
+                     return page.report.outcomeGood ? Ink.good : Ink.bad;
+                  return page.report.credentialsInTheFile ? Ink.warn : Ink.faint;
                }
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size - 1
+               font.family: Ink.figures
+               font.pixelSize: Ink.size - 1
             }
 
          }

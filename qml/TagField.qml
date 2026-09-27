@@ -22,8 +22,8 @@ Rectangle {
    // Tab with nothing left to complete, which is the way on to the next field.
    signal through
 
-   color: Solarized.base03
-   border.color: input.activeFocus ? Solarized.blue : Solarized.base01
+   color: Ink.page
+   border.color: input.activeFocus ? Ink.lit : Ink.faint
    border.width: 1
    implicitHeight: 26
    antialiasing: false
@@ -62,11 +62,11 @@ Rectangle {
       anchors.rightMargin: 8
       verticalAlignment: TextInput.AlignVCenter
       clip: true
-      color: Solarized.base1
-      font.family: Solarized.face
-      font.pixelSize: Solarized.size
+      color: Ink.bright
+      font.family: Ink.figures
+      font.pixelSize: Ink.size
       selectByMouse: true
-      selectionColor: Solarized.blue
+      selectionColor: Ink.lit
 
       onTextChanged: {
          if (input.text === field.took)
@@ -81,7 +81,7 @@ Rectangle {
          x: input.contentWidth
          anchors.verticalCenter: parent.verticalCenter
          text: field.ghost()
-         color: Solarized.base01
+         color: Ink.faint
          font: input.font
       }
 
