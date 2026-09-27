@@ -4,6 +4,9 @@
 
 #include <QtTest>
 
+#include <QDir>
+#include <QTemporaryDir>
+
 #include <string>
 #include <vector>
 
@@ -13,6 +16,7 @@
 #include "timelog/day.hpp"
 #include "timelog/log.hpp"
 #include "timelog/report.hpp"
+#include "timelog/store.hpp"
 #include "timelog/tasks.hpp"
 
 using namespace timelog;
@@ -48,6 +52,19 @@ std::vector<Entry> entriesOn(const std::vector<Entry> &entries, const std::strin
    for (const auto &entry : entries)
       if (entry.date == date) held.push_back(entry);
    return held;
+}
+
+// A directory holding a copy of the fixture, so a case that writes does not touch the one under
+// version control.
+bool layOut(const QTemporaryDir &room)
+{
+   for (const char *name : {"config.toml", "log.txt", "tasks.txt"})
+   {
+      const QString from = QString(TIMELOG_FIXTURES) + "/" + name;
+      const QString to = room.filePath(name);
+      if (!QFile::copy(from, to)) return false;
+   }
+   return true;
 }
 
 // A configuration with three boxes and nothing else, for the cases that want a shape of their own.
@@ -119,6 +136,9 @@ private slots:
 
    void theReportStripsTheCategoryAndSortsLongestFirst();
 
+   void writingAnEntryPutsItOnTheEndOfTheLog();
+   void editingAnEntryLeavesItsStampAlone();
+   void removingAnEntryGivesItsTimeToTheOneAfterIt();
 };
 
 void TimelogTests::theFixtureIsReadable()
@@ -590,6 +610,65 @@ void TimelogTests::theReportStripsTheCategoryAndSortsLongestFirst()
 
    // "officework" never reaches the report, because it is not under office.
    QVERIFY(report.days[1].body.find("officework") == std::string::npos);
+}
+
+void TimelogTests::writingAnEntryPutsItOnTheEndOfTheLog()
+{
+   QTemporaryDir room;
+   QVERIFY(layOut(room));
+
+   Store store(room.path().toStdString());
+   store.reload();
+   const int before = static_cast<int> (store.entries().size());
+
+   QVERIFY(store.write("office: cool: the tile cache", "2026-09-27 12:00 +0530"));
+
+   // The line closes what came before it, so the log gains one entry and the day gains its time.
+   QCOMPARE(static_cast<int> (store.entries().size()), before + 1);
+   const Entry &last = store.entries().back();
+   QCOMPARE(last.text, std::string("office: cool: the tile cache"));
+   QCOMPARE(last.date, std::string("2026-09-27"));
+   QCOMPARE(endedAt(last), 12 * 60);
+}
+
+void TimelogTests::editingAnEntryLeavesItsStampAlone()
+{
+   QTemporaryDir room;
+   QVERIFY(layOut(room));
+
+   Store store(room.path().toStdString());
+   store.reload();
+
+   QVERIFY(store.edit(16, "office: cool: the comment threads"));
+
+   const DayState day = readDay(store.config(), store.entries(), "2026-09-26");
+   QCOMPARE(day.boxes[2].lines.front().text, std::string("office: cool: the comment threads"));
+   // Only the words changed, so the box still has the minutes it had.
+   QCOMPARE(day.boxes[2].logged, 475);
+}
+
+void TimelogTests::removingAnEntryGivesItsTimeToTheOneAfterIt()
+{
+   QTemporaryDir room;
+   QVERIFY(layOut(room));
+
+   Store store(room.path().toStdString());
+   store.reload();
+   const DayState before = readDay(store.config(), store.entries(), "2026-09-26");
+   QCOMPARE(before.boxes[1].logged, 125);
+
+   // Line 14 is the hour and five minutes of reading. Taking it out hands that time to the line
+   // under it, which is the half hour spent on the plants.
+   QVERIFY(store.remove(14));
+
+   const DayState after = readDay(store.config(), store.entries(), "2026-09-26");
+   QCOMPARE(after.boxes[1].logged, 60);
+   QCOMPARE(static_cast<int> (after.loose.size()), 3);
+
+   int upkeep = 0;
+   for (const auto &entry : after.loose)
+      if (matches(entry.text, "upkeep: care")) upkeep += entry.minutes;
+   QCOMPARE(upkeep, 95);
 }
 
 QTEST_APPLESS_MAIN(TimelogTests)
