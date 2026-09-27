@@ -152,6 +152,32 @@ ApplicationWindow {
       }
    }
 
+   // The page behind goes quiet while a file is open over it, so the panel reads as the thing in
+   // hand rather than as a window laid on a working page.
+   Rectangle {
+      anchors.fill: parent
+      color: Solarized.base03
+      opacity: 0.93
+      visible: editor.visible
+
+      MouseArea {
+         anchors.fill: parent
+      }
+   }
+
+   FilePanel {
+      id: editor
+
+      anchors.fill: parent
+      anchors.topMargin: 8
+      anchors.bottomMargin: bar.height + 8
+      anchors.leftMargin: 40
+      anchors.rightMargin: 40
+      controller: log
+
+      onClosed: keys.forceActiveFocus()
+   }
+
    Rectangle {
       id: bar
 
@@ -176,12 +202,12 @@ ApplicationWindow {
             if (log.error.length > 0)
                return log.error;
             if (window.page === 0)
-               return "a add   return edit   x remove   p prev   n next   t today   r reload   q quit";
+               return "a add   return edit   x remove   p prev   n next   t today   r reload   e config   E plan   q quit";
             if (window.page === 3)
-               return "a add   q quit";
+               return "a add   e config   E plan   q quit";
             if (window.page === 2)
-               return "p prev   n next   t today   r reload   q quit";
-            return "a add   q quit";
+               return "p prev   n next   t today   r reload   e config   E plan   q quit";
+            return "a add   e config   E plan   q quit";
          }
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
@@ -211,7 +237,7 @@ ApplicationWindow {
       id: keys
 
       anchors.fill: parent
-      focus: !field.visible
+      focus: !field.visible && !editor.visible
 
       // A control on one of the pages may take the keyboard when it is clicked. The page takes it
       // back as soon as the view changes, so a key is never swallowed by something left focused.
@@ -280,6 +306,11 @@ ApplicationWindow {
                window.page = 3;
             else
                log.reload();
+            break;
+         case Qt.Key_E:
+            // A small e opens the configuration and a capital one the task list, which is the
+            // same pairing the report already uses for its own capital.
+            editor.begin(event.modifiers & Qt.ShiftModifier ? "tasks.txt" : "config.toml");
             break;
          case Qt.Key_A:
             field.editing = 0;

@@ -150,6 +150,22 @@ QString Controller::startOf(int boxIndex) const
    return QString::fromStdString(match.front() + ": ");
 }
 
+QString Controller::fileText(const QString &name) const
+{
+   return QString::fromStdString(theStore.fileText(name.toStdString()));
+}
+
+QString Controller::saveFile(const QString &name, const QString &text)
+{
+   std::string trouble;
+   if (!theStore.writeFile(name.toStdString(), text.toStdString(), &trouble)) return QString::fromStdString(trouble);
+
+   // Everything on every page is worked out from the file, so everything is worked out again.
+   refill(true);
+   emit changed();
+   return QString();
+}
+
 QStringList Controller::reportCategories() const
 {
    QStringList held;

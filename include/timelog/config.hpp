@@ -77,6 +77,10 @@ std::string fromEnvironment(const std::string &value);
 // configuration with no boxes in it.
 Config readConfig(const std::string &path, std::string *error);
 
+// The same from text already in hand, which is what a file is checked with before it replaces one
+// that reads. Trouble names the line it is on.
+Config parseConfig(const std::string &text, std::string *error);
+
 // The configuration written into a directory that has none, so a new log has something to judge
 // itself against.
 std::string starterConfig();

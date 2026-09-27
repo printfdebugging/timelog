@@ -102,6 +102,11 @@ class Controller : public QObject
    // with.
    Q_INVOKABLE QString startOf(int boxIndex) const;
 
+   // A file of the log directory as it stands, and putting it back. Saving answers with an empty
+   // string where it took and with what was wrong where it did not.
+   Q_INVOKABLE QString fileText(const QString &name) const;
+   Q_INVOKABLE QString saveFile(const QString &name, const QString &text);
+
    // What would be sent for the category over the month on screen.
    Q_INVOKABLE QString reportFor(const QString &category) const;
 

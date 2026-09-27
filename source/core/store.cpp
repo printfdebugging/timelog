@@ -77,6 +77,60 @@ void Store::reload()
    theTasks = readTasks(pathOf("tasks.txt"));
 }
 
+std::string Store::fileText(const std::string &name) const
+{
+   const std::string path = pathOf(name);
+   if (path.empty()) return std::string();
+   std::ifstream file(path);
+   if (!file) return std::string();
+   std::ostringstream held;
+   held << file.rdbuf();
+   return held.str();
+}
+
+bool Store::writeFile(const std::string &name, const std::string &text, std::string *error)
+{
+   const std::string path = pathOf(name);
+   if (path.empty())
+   {
+      if (error != nullptr) *error = "LOGS_HOME is not set";
+      return false;
+   }
+
+   if (name == "config.toml")
+   {
+      std::string trouble;
+      const Config held = parseConfig(text, &trouble);
+      if (!trouble.empty())
+      {
+         if (error != nullptr) *error = trouble;
+         return false;
+      }
+      if (held.boxes.empty())
+      {
+         if (error != nullptr) *error = "that names no boxes, so a day would have no shape at all";
+         return false;
+      }
+   }
+
+   std::ofstream file(path, std::ios::trunc);
+   if (!file)
+   {
+      if (error != nullptr) *error = "could not write " + path;
+      return false;
+   }
+   file << text;
+   if (!file.good())
+   {
+      if (error != nullptr) *error = "could not write the whole of " + path;
+      return false;
+   }
+   file.close();
+
+   reload();
+   return true;
+}
+
 std::string Store::stampNow()
 {
    const std::time_t now = std::time(nullptr);

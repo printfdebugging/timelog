@@ -3,6 +3,8 @@
 #include <toml++/toml.hpp>
 
 #include <cstdlib>
+#include <fstream>
+#include <sstream>
 
 namespace timelog
 {
@@ -81,17 +83,21 @@ std::vector<std::string> Config::chains() const
    return held;
 }
 
-Config readConfig(const std::string &path, std::string *error)
+Config parseConfig(const std::string &text, std::string *error)
 {
    Config held;
    toml::table root;
    try
    {
-      root = toml::parse_file(path);
+      root = toml::parse(text);
    }
    catch (const toml::parse_error &trouble)
    {
-      if (error != nullptr) *error = std::string(trouble.description()) + " in " + path;
+      if (error != nullptr)
+      {
+         const auto where = trouble.source().begin;
+         *error = "line " + std::to_string(where.line) + ", column " + std::to_string(where.column) + ": " + std::string(trouble.description());
+      }
       return held;
    }
 
@@ -152,7 +158,23 @@ Config readConfig(const std::string &path, std::string *error)
       }
    }
 
-   if (held.boxes.empty() && error != nullptr) *error = path + " names no boxes";
+   return held;
+}
+
+Config readConfig(const std::string &path, std::string *error)
+{
+   std::ifstream file(path);
+   if (!file)
+   {
+      if (error != nullptr) *error = "no " + path + " to read";
+      return Config();
+   }
+
+   std::ostringstream text;
+   text << file.rdbuf();
+   Config held = parseConfig(text.str(), error);
+   if (error != nullptr && !error->empty()) *error = path + ": " + *error;
+   if (held.boxes.empty() && error != nullptr && error->empty()) *error = path + " names no boxes";
    return held;
 }
 

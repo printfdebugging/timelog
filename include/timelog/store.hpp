@@ -68,6 +68,15 @@ class Store
    // Writes a starter config.toml where the directory has none.
    bool initialise();
 
+   // The text of one of the directory's files, for editing.
+   std::string fileText(const std::string &name) const;
+
+   // Puts the text in that file of the directory. The configuration is read before it is written,
+   // because one that cannot be read must never replace one that can, so where it does not parse
+   // the trouble is left in error and the file on disk is not touched. The task list is free text
+   // and takes whatever is typed.
+   bool writeFile(const std::string &name, const std::string &text, std::string *error);
+
    // The stamp for a moment, as the log writes it.
    static std::string stampNow();
    static std::string todayString();
