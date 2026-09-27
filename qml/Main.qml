@@ -77,51 +77,15 @@ ApplicationWindow {
          }
       }
 
-      Row {
+      Pills {
          anchors.right: parent.right
          anchors.rightMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         spacing: 10
-
-         Repeater {
-            model: [
-               {
-                  "name": "day",
-                  "key": "1"
-               },
-               {
-                  "name": "month",
-                  "key": "2"
-               },
-               {
-                  "name": "year",
-                  "key": "3"
-               },
-               {
-                  "name": "chart",
-                  "key": "4"
-               },
-               {
-                  "name": "report",
-                  "key": "5"
-               }
-            ]
-
-            delegate: Text {
-               required property int index
-               required property var modelData
-
-               text: modelData.key + " " + modelData.name
-               color: window.page === index ? Solarized.base1 : Solarized.base01
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size
-               font.bold: window.page === index
-
-               MouseArea {
-                  anchors.fill: parent
-                  onClicked: window.page = parent.index
-               }
-            }
+         names: ["day", "month", "year", "chart", "report"]
+         keys: ["1", "2", "3", "4", "5"]
+         shown: window.page
+         onPicked: function (at) {
+            window.page = at;
          }
       }
    }
