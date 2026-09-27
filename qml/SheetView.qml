@@ -208,8 +208,7 @@ Item {
                   anchors.bottomMargin: row.last ? 8 : 0
                   anchors.leftMargin: row.isDay ? 20 : 0
                   anchors.rightMargin: row.isDay ? 20 : 0
-                  anchors.topMargin: row.isDay ? 6 : 0
-                  radius: row.isDay ? 6 : 8
+                  radius: row.isDay ? 0 : 8
                   color: {
                      if (row.isWeek)
                         return row.hovered || row.marked ? Ink.raised : Ink.panel;
@@ -251,7 +250,7 @@ Item {
                   anchors.leftMargin: 20
                   anchors.rightMargin: 20
                   height: 1
-                  visible: row.isEntry && row.divides
+                  visible: (row.isEntry && row.divides) || row.isDay
                   color: Ink.edge
                }
 
