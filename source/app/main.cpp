@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
+#include <QQmlError>
 #include <QKeyEvent>
 #include <QMap>
 #include <QMouseEvent>
@@ -220,6 +221,12 @@ int main(int argc, char *argv[])
    chooseStyle();
 
    QQmlApplicationEngine engine;
+
+   // A page that will not load otherwise says nothing at all and the window simply never opens,
+   // which is a long way to walk back from a blank screen.
+   QObject::connect(&engine, &QQmlEngine::warnings, &application, [](const QList<QQmlError> &said)
+                    {
+      for (const auto &one : said) std::fprintf(stderr, "%s\n", qPrintable(one.toString())); });
    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &application, []
                     { QCoreApplication::exit(1); },
                     Qt::QueuedConnection);
