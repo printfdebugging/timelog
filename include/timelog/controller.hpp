@@ -12,6 +12,7 @@
 
 #include "timelog/reportmodel.hpp"
 #include "timelog/sheetmodel.hpp"
+#include "timelog/submission.hpp"
 #include "timelog/store.hpp"
 
 namespace timelog
@@ -28,6 +29,7 @@ class Controller : public QObject
    Q_PROPERTY(QString error READ error NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
    Q_PROPERTY(timelog::SheetModel *sheet READ sheet CONSTANT)
+   Q_PROPERTY(timelog::Submission *submission READ submission CONSTANT)
    Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
 
    public:
@@ -49,6 +51,10 @@ class Controller : public QObject
    SheetModel *sheet() const
    {
       return theSheet.get();
+   }
+   Submission *submission() const
+   {
+      return theSubmission.get();
    }
    ReportModel *report() const
    {
@@ -100,6 +106,7 @@ class Controller : public QObject
    QStringList theChains;
 
    std::unique_ptr<SheetModel> theSheet;
+   std::unique_ptr<Submission> theSubmission;
    std::unique_ptr<ReportModel> theReport;
 };
 

@@ -14,6 +14,7 @@ Controller::Controller(QObject *parent)
     : QObject(parent)
     , theStore(Store::homeFromEnvironment())
     , theSheet(std::make_unique<SheetModel>())
+    , theSubmission(std::make_unique<Submission>())
     , theReport(std::make_unique<ReportModel>())
 {
    theDate = QString::fromStdString(Store::todayString());
@@ -64,6 +65,7 @@ void Controller::refill(bool reread)
    if (reread)
    {
       theSheet->setSource(entries, config.chains());
+      theSubmission->setSource(config, entries);
       theReport->setSource(config, entries);
    }
 

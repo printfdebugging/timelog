@@ -225,4 +225,28 @@ ApplicationWindow {
          }
       }
    }
+
+   // The page behind goes quiet while the report stands over it, so the panel reads as the thing
+   // in hand rather than as a window laid on a working page.
+   Rectangle {
+      anchors.fill: parent
+      color: Ink.page
+      opacity: 0.93
+      visible: reportPanel.visible
+
+      MouseArea {
+         anchors.fill: parent
+      }
+   }
+
+   ReportPanel {
+      id: reportPanel
+
+      anchors.centerIn: parent
+      width: Math.min(parent.width - 120, 860)
+      height: Math.min(parent.height - 96, 640)
+      controller: log
+
+      onClosed: keys.forceActiveFocus()
+   }
 }

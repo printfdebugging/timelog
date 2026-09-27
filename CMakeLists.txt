@@ -65,9 +65,9 @@ target_link_libraries(timelog-net PRIVATE timelog-flags)
 
 # The models the interface reads. They hold no arithmetic of their own; every number in them comes
 # out of timelog-core.
-set(MODEL_SOURCES controller.cpp sheetmodel.cpp reportmodel.cpp)
+set(MODEL_SOURCES controller.cpp sheetmodel.cpp submission.cpp reportmodel.cpp)
 list(TRANSFORM MODEL_SOURCES PREPEND source/qml/)
-set(MODEL_HEADERS controller.hpp sheetmodel.hpp reportmodel.hpp)
+set(MODEL_HEADERS controller.hpp sheetmodel.hpp submission.hpp reportmodel.hpp)
 list(TRANSFORM MODEL_HEADERS PREPEND include/timelog/)
 qt_add_library(timelog-models STATIC "${MODEL_SOURCES}" "${MODEL_HEADERS}")
 target_include_directories(timelog-models PUBLIC
@@ -91,6 +91,7 @@ qt_add_qml_module(timelog-models
       qml/Chevron.qml
       qml/SquareText.qml
       qml/SheetView.qml
+      qml/ReportPanel.qml
       qml/EntryBar.qml
       qml/TagField.qml
       qml/ReportView.qml

@@ -39,6 +39,8 @@ Item {
          return true;
       case "edit":
          return page.edit(page.current);
+      case "report":
+         return page.report(page.current);
       case "reload":
          page.controller.reload();
          return true;
@@ -52,6 +54,8 @@ Item {
          return page.activate("write");
       case Qt.Key_E:
          return page.activate("edit");
+      case Qt.Key_S:
+         return page.activate("report");
       case Qt.Key_J:
       case Qt.Key_Down:
          page.step(1);
@@ -83,6 +87,16 @@ Item {
          return false;
       page.current = at;
       page.editing = at;
+      return true;
+   }
+
+   // What would be sent for the stretch the row covers: the week for a week, the day for a day
+   // and for an entry logged on it. It answers false where the configuration marks no server, so
+   // nothing at all happens on a machine that submits nowhere.
+   function report(at) {
+      if (!page.controller.submission.begin(page.sheet.firstOf(at), page.sheet.lastOf(at)))
+         return false;
+      page.current = at;
       return true;
    }
 
@@ -179,6 +193,14 @@ Item {
             onDoubleClicked: {
                if (row.isEntry)
                   page.edit(row.index);
+            }
+
+            // The right button asks what would be sent for the days this row covers. It accepts
+            // only that button, so the left one still reaches the row and the marks on it.
+            MouseArea {
+               anchors.fill: parent
+               acceptedButtons: Qt.RightButton
+               onClicked: page.report(row.index)
             }
 
             onChangingChanged: {
