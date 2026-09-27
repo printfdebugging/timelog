@@ -523,12 +523,24 @@ Item {
    Menu {
       id: menu
 
+      // Two short rows rather than the tall ones a menu of many items wants, and corners of the
+      // roundness the panels on the page are drawn with.
+      background: Rectangle {
+         implicitWidth: 180
+         radius: 10
+         color: Ink.raised
+         border.width: 1
+         border.color: Ink.edge
+      }
+
       // The mark stands in front of the words and takes their colour, so the two dim and light
       // together. Everything else about the row is left to the style.
       component Marked: MenuItem {
          id: item
 
          property alias mark: held.sourceComponent
+
+         implicitHeight: 30
 
          contentItem: Row {
             spacing: 10
