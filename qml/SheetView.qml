@@ -520,19 +520,58 @@ Item {
 
    // The two things that can be done with a report, and nothing else. The sheet behind it is the
    // preview, so neither of them draws the lines again.
-   // The two things that can be done with a report, and nothing else. The sheet behind it is the
-   // preview, so neither of them draws the lines again.
    Menu {
       id: menu
 
-      Action {
+      // The mark stands in front of the words and takes their colour, so the two dim and light
+      // together. Everything else about the row is left to the style.
+      component Marked: MenuItem {
+         id: item
+
+         property alias mark: held.sourceComponent
+
+         contentItem: Row {
+            spacing: 10
+
+            Loader {
+               id: held
+
+               anchors.verticalCenter: parent.verticalCenter
+               width: 15
+               height: 15
+            }
+
+            Label {
+               anchors.verticalCenter: parent.verticalCenter
+               text: item.text
+               color: item.enabled ? (item.highlighted ? Ink.bright : Ink.text) : Ink.edge
+               font: item.font
+            }
+         }
+      }
+
+      Marked {
+         id: take
+
          text: "Copy report"
+         mark: ClipboardList {
+            size: 15
+            thickness: 1.25
+            colour: take.enabled ? (take.highlighted ? Ink.bright : Ink.text) : Ink.edge
+         }
          onTriggered: page.controller.copy(page.controller.submission.text)
       }
 
-      Action {
+      Marked {
+         id: post
+
          text: "Send report"
          enabled: page.controller.submission.anythingToSend
+         mark: CloudUpload {
+            size: 15
+            thickness: 1.25
+            colour: post.enabled ? (post.highlighted ? Ink.bright : Ink.text) : Ink.edge
+         }
          onTriggered: page.controller.submission.ask()
       }
    }
