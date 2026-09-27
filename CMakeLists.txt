@@ -95,7 +95,6 @@ qt_add_qml_module(timelog-models
       qml/Meter.qml
       qml/Solarized.qml
       qml/EntryField.qml
-      qml/FilePanel.qml
       qml/ChoiceList.qml
       qml/StackLayoutLike.qml
 )

@@ -113,7 +113,6 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
     1 2        the day, the report
     d R        the day and the report
-    e E        the configuration and the task list, in a panel over the page
     j k        move the cursor, up and down
     g g / G    to the top, to the bottom
     p n        the day before, the day after
@@ -131,8 +130,7 @@ cannot come apart.
 **A page answers its own keys first.** The same letter is free to mean one thing on one page and
 another on the next, and only the page in view answers to it. What a page does not want falls
 through to the list above, which works wherever you are. So `d` opens the day view from most
-places and picks the day period on the report page. The numbers `1` and `2` reach both views. A small `e` opens `config.toml` and a capital
-`E` opens `tasks.txt`; neither displaces anything, since no page claims either.
+places and picks the day period on the report page. The numbers `1` and `2` reach both views.
 
 The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
 again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
@@ -143,26 +141,6 @@ list, `tab` or `return` takes the marked one, `escape` puts the list away, and `
 writes the line as typed. The grey text after the cursor is the rest of the marked chain, and it
 is shown only where that chain opens with what was typed, since otherwise there is no tail of it
 to show.
-
-## Editing the files
-
-`e` opens `config.toml` over the page and `E` opens `tasks.txt`. It is a text box that saves, so
-undo, redo, selection, select all and the clipboard are whatever they are everywhere else.
-`ctrl-s` writes the file and everything on every page is worked out again from it. `escape` closes
-without writing, and with unsaved changes it says so and waits for a second `escape`.
-
-`ctrl-space` in the task list offers what may go where the cursor is: the chains between the box
-and the bar, the field names inside the braces, a field's own words after its equals, and the
-whole shape of a line where there is nothing on one yet. A field that wants a date is offered
-today's. It appears only when it is asked for, never while typing. `up` and `down` move through
-it, `tab` or `return` takes the marked one, and `escape` puts it away without closing the panel.
-The chains come from the configuration held in the panel where that parses, and from the one on
-disk where it does not, so a half-edited configuration does not stop the plan completing.
-
-**A configuration that does not parse never reaches the disk.** It is read first, and where it
-does not read the panel stays open with the text as typed, the trouble names the line and the
-column it is on, and the file that was there is left alone. The task list is free text and takes
-whatever is typed.
 
 ## The report page
 

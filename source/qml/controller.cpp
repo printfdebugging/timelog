@@ -143,45 +143,6 @@ QStringList Controller::matchingChains(const QString &typed) const
    return held;
 }
 
-QVariantMap Controller::taskCompletion(const QString &line, int at, const QString &config) const
-{
-   std::vector<std::string> chains = theStore.config().chains();
-   if (!config.isEmpty())
-   {
-      std::string trouble;
-      const Config held = parseConfig(config.toStdString(), &trouble);
-      if (trouble.empty() && !held.tasks.empty()) chains = held.chains();
-   }
-
-   const Completion said = completeTask(line.toStdString(), static_cast<size_t>(std::max(0, at)), chains, Store::todayString());
-
-   QStringList choices;
-   for (const auto &one : said.choices) choices.append(QString::fromStdString(one));
-
-   QVariantMap held;
-   held["from"] = static_cast<int>(said.from);
-   held["length"] = static_cast<int>(said.length);
-   held["choices"] = choices;
-   held["skeleton"] = said.skeleton;
-   return held;
-}
-
-QString Controller::fileText(const QString &name) const
-{
-   return QString::fromStdString(theStore.fileText(name.toStdString()));
-}
-
-QString Controller::saveFile(const QString &name, const QString &text)
-{
-   std::string trouble;
-   if (!theStore.writeFile(name.toStdString(), text.toStdString(), &trouble)) return QString::fromStdString(trouble);
-
-   // Everything on every page is worked out from the file, so everything is worked out again.
-   refill(true);
-   emit changed();
-   return QString();
-}
-
 QStringList Controller::reportCategories() const
 {
    QStringList held;
