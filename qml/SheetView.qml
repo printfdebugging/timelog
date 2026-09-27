@@ -437,9 +437,15 @@ Item {
 
                   Keys.onPressed: function (event) {
                      if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        page.controller.editDescription(row.line, words.text);
+                        // Writing the line builds the model again, which takes this row and
+                        // everything standing on it away, so the page is put back in order and
+                        // the line and the words are taken in hand before the write rather than
+                        // after it.
+                        const line = row.line;
+                        const said = words.text;
                         page.editing = -1;
                         page.keyboard();
+                        page.controller.editDescription(line, said);
                         event.accepted = true;
                      } else if (event.key === Qt.Key_Escape) {
                         page.editing = -1;
