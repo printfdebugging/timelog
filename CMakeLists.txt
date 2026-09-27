@@ -84,6 +84,10 @@ qt_add_qml_module(timelog-models
       qml/DayView.qml
       qml/MonthView.qml
       qml/YearView.qml
+      qml/ChartView.qml
+      qml/Pills.qml
+      qml/Stud.qml
+      qml/Ticker.qml
       qml/Meter.qml
       qml/Solarized.qml
       qml/EntryField.qml

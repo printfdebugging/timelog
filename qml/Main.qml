@@ -9,7 +9,7 @@ ApplicationWindow {
 
    property alias controller: day.controller
 
-   // Zero is the day, one the month, two the year.
+   // Zero is the day, one the month, two the year, three the chart.
    property int page: 0
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
@@ -96,6 +96,10 @@ ApplicationWindow {
                {
                   "name": "year",
                   "key": "3"
+               },
+               {
+                  "name": "chart",
+                  "key": "4"
                }
             ]
 
@@ -136,6 +140,10 @@ ApplicationWindow {
       }
 
       YearView {
+         controller: log
+      }
+
+      ChartView {
          controller: log
       }
    }
@@ -250,6 +258,10 @@ ApplicationWindow {
          case Qt.Key_3:
          case Qt.Key_Y:
             window.page = 2;
+            break;
+         case Qt.Key_4:
+         case Qt.Key_C:
+            window.page = 3;
             break;
          case Qt.Key_P:
             log.stepDay(-1);

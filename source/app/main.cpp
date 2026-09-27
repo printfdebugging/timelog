@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
 
    if (!view.isEmpty())
    {
-      const QStringList names = { "day", "month", "year" };
+      const QStringList names = { "day", "month", "year", "chart" };
       const int at = static_cast<int>(names.indexOf(view));
       if (at >= 0) window->setProperty("page", at);
    }
