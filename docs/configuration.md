@@ -176,6 +176,7 @@ shows the value.
     timelog                          open on the log
     timelog --pointer 600 260        put the pointer there before the grab
     timelog --pointer 500 300 -400   press there, drag that far sideways, let go
+    timelog --pointer 500 300 0 1    press the right button there
     timelog --key s --key return     press those keys, in the order given
     timelog --settle 2500            wait that many milliseconds before the grab
     timelog --check                  read the files, print what came out, and stop

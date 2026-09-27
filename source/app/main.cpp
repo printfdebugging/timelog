@@ -95,9 +95,11 @@ void pressKey(QQuickWindow *window, const QString &said)
 
 // Puts the pointer on the page before it is grabbed, so the hover and the drag can be looked at on
 // a machine that has no mouse. A third number presses at the spot, drags that far sideways and
-// lets go, which is how the panning is checked.
+// lets go, which is how the panning is checked. A fourth number, where it is there and not zero,
+// says the right button rather than the left.
 void pointAt(QQuickWindow *window, const QList<qreal> &at)
 {
+   const Qt::MouseButton button = at.size() > 3 && at[3] != 0 ? Qt::RightButton : Qt::LeftButton;
    const QPointF where(at[0], at[1]);
    const auto send = [window](QEvent::Type type, const QPointF &spot, Qt::MouseButton button, Qt::MouseButtons held)
    {
@@ -109,9 +111,9 @@ void pointAt(QQuickWindow *window, const QList<qreal> &at)
    if (at.size() < 3) return;
 
    const QPointF to = where + QPointF(at[2], 0);
-   send(QEvent::MouseButtonPress, where, Qt::LeftButton, Qt::LeftButton);
-   send(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
-   send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+   send(QEvent::MouseButtonPress, where, button, button);
+   send(QEvent::MouseMove, to, Qt::NoButton, button);
+   send(QEvent::MouseButtonRelease, to, button, Qt::NoButton);
    send(QEvent::MouseMove, to, Qt::NoButton, Qt::NoButton);
 }
 
@@ -167,7 +169,7 @@ int main(int argc, char *argv[])
       if (said == "--pointer")
       {
          QList<qreal> held;
-         while (at + 1 < argc && held.size() < 3)
+         while (at + 1 < argc && held.size() < 4)
          {
             bool read = false;
             const qreal one = QString::fromLocal8Bit(argv[at + 1]).toDouble(&read);
