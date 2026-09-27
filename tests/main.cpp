@@ -12,6 +12,7 @@
 #include "timelog/config.hpp"
 #include "timelog/day.hpp"
 #include "timelog/log.hpp"
+#include "timelog/report.hpp"
 #include "timelog/tasks.hpp"
 
 using namespace timelog;
@@ -116,6 +117,7 @@ private slots:
    void theMonthSaysWhatEachBoxHadAgainstWhatItOwed();
    void theYearLeavesTheDaysAfterTodayOut();
 
+   void theReportStripsTheCategoryAndSortsLongestFirst();
 
 };
 
@@ -569,6 +571,25 @@ void TimelogTests::theYearLeavesTheDaysAfterTodayOut()
    // On the twenty-fifth every box but reading and the editor had its time.
    const double share = *grid.months[8].days[24].share;
    QVERIFY(share > 0.85 && share < 0.95);
+}
+
+void TimelogTests::theReportStripsTheCategoryAndSortsLongestFirst()
+{
+   const Report report =
+      buildReport(fixtureConfig(), fixtureEntries(), "office", "2026-09-25", "2026-09-26");
+
+   QCOMPARE(static_cast<int> (report.days.size()), 2);
+   QCOMPARE(report.url, std::string("https://example.invalid/timesheet"));
+
+   const ReportDay &first = report.days[0];
+   QCOMPARE(first.date, std::string("2026-09-25"));
+   QCOMPARE(static_cast<int> (first.lines.size()), 1);
+   QCOMPARE(first.lines[0].text, std::string("cool"));
+   QCOMPARE(first.lines[0].minutes, 565);
+   QCOMPARE(first.body, std::string("9:25 cool"));
+
+   // "officework" never reaches the report, because it is not under office.
+   QVERIFY(report.days[1].body.find("officework") == std::string::npos);
 }
 
 QTEST_APPLESS_MAIN(TimelogTests)
