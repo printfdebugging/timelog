@@ -6,6 +6,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Window
 import Timelog
 
 TextField {
@@ -116,6 +117,8 @@ TextField {
 
       x: 0
       y: field.height + 2
+      least: field.width
+      widest: Math.max(field.width, field.Window.width - field.mapToItem(null, 0, 0).x - 24)
 
       onTaken: function (said) {
          field.took = said;

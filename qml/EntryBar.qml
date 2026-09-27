@@ -95,7 +95,7 @@ Rectangle {
          Label {
             Layout.preferredHeight: tag.height
             verticalAlignment: Text.AlignVCenter
-            text: bar.controller.today + "   today"
+            text: bar.controller.today
             color: Ink.text
             font.family: Ink.figures
             font.pixelSize: Ink.size
@@ -115,7 +115,7 @@ Rectangle {
          TagField {
             id: tag
 
-            Layout.preferredWidth: 230
+            Layout.preferredWidth: 320
             controller: bar.controller
 
             onAccepted: bar.save()

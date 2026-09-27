@@ -15,7 +15,32 @@ Popup {
 
    signal taken(string said)
 
-   width: 260
+   // As wide as the field it hangs under, and wider only where a name needs it -- never wider than
+   // the room left between the field and the edge of the window.
+   property real least: 0
+   property real widest: 640
+
+   // Worked out when the names change rather than bound to them, because measuring a name means
+   // writing it into the ruler, and a width that reads the ruler it writes to is a loop.
+   property real room: 0
+
+   width: Math.max(choices.least, Math.min(choices.widest, choices.room + 24))
+
+   onNamesChanged: {
+      let held = 0;
+      for (let at = 0; at < choices.names.length; ++at) {
+         ruler.text = String(choices.names[at]);
+         held = Math.max(held, ruler.width);
+      }
+      choices.room = held;
+   }
+
+   TextMetrics {
+      id: ruler
+
+      font.family: Ink.figures
+      font.pixelSize: Ink.size
+   }
    height: Math.min(choices.most, list.count) * 22 + 10
    padding: 4
    closePolicy: Popup.NoAutoClose
