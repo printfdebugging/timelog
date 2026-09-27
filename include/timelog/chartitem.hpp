@@ -45,6 +45,12 @@ class ChartItem : public QQuickPaintedItem
    Q_PROPERTY(bool hoverBelow READ hoverBelow WRITE setHoverBelow NOTIFY hoverChanged)
 
    public:
+   // The most lines of a day a tooltip lists before it says how many it has left. Seven is the
+   // most any one day of either log to hand holds, so nothing is hidden on a day like the ones
+   // there are, and a tooltip of seven lines is under two hundred pixels in a plot of three
+   // hundred and fifty.
+   static constexpr int theMostRows = 7;
+
    explicit ChartItem(QQuickItem *parent = nullptr);
 
    ChartModel *model() const

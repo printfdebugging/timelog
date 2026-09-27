@@ -365,24 +365,52 @@ Item {
                   font.bold: true
                }
 
-               Row {
-                  spacing: 7
-                  visible: tip.held !== null && tip.held.found
+               // The whole day, longest first. The one the pointer is asking about is picked out,
+               // since that is the question, but the rest of the day is the answer worth having.
+               Repeater {
+                  model: tip.held && tip.held.rows ? tip.held.rows : []
 
-                  Rectangle {
-                     anchors.verticalCenter: parent.verticalCenter
-                     width: 8
-                     height: 8
-                     radius: 2
-                     color: tip.held && tip.held.found ? Solarized.seriesColour(tip.held.colour) : "transparent"
-                  }
+                  delegate: Row {
+                     required property var modelData
 
-                  Text {
-                     text: tip.held && tip.held.found ? tip.held.name + "   " + tip.held.spent : ""
-                     color: Solarized.base0
-                     font.family: Solarized.face
-                     font.pixelSize: Solarized.size - 1
+                     spacing: 7
+
+                     Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 8
+                        height: 8
+                        radius: 2
+                        color: Solarized.seriesColour(parent.modelData.colour)
+                     }
+
+                     Text {
+                        width: 118
+                        elide: Text.ElideRight
+                        text: parent.modelData.name
+                        color: parent.modelData.marked ? Solarized.base1 : Solarized.base0
+                        font.family: Solarized.face
+                        font.pixelSize: Solarized.size - 1
+                        font.bold: parent.modelData.marked
+                     }
+
+                     Text {
+                        width: 56
+                        horizontalAlignment: Text.AlignRight
+                        text: parent.modelData.spent
+                        color: parent.modelData.marked ? Solarized.base1 : Solarized.base01
+                        font.family: Solarized.face
+                        font.pixelSize: Solarized.size - 1
+                        font.bold: parent.modelData.marked
+                     }
                   }
+               }
+
+               Text {
+                  visible: tip.held !== null && tip.held.more > 0
+                  text: tip.held && tip.held.more > 0 ? "and " + tip.held.more + " more   " + tip.held.moreSpent : ""
+                  color: Solarized.base01
+                  font.family: Solarized.face
+                  font.pixelSize: Solarized.size - 2
                }
 
                Text {

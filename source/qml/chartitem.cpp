@@ -297,86 +297,139 @@ QVariantMap ChartItem::probe(qreal x, qreal y) const
    QVariantMap held;
    held["found"] = false;
    held["series"] = -1;
+   held["below"] = false;
+   held["more"] = 0;
 
    const int day = dayAt(x);
    if (theModel == nullptr || day < 0) return held;
 
    const ChartData &chart = theModel->chart();
-   held["day"] = QString::fromStdString(dayLabel(chart.days[static_cast<size_t>(day)]));
+   const size_t which = static_cast<size_t>(day);
+   held["day"] = QString::fromStdString(dayLabel(chart.days[which]));
    held["index"] = day;
 
    int total = 0;
-   for (const auto &one : chart.series) total += one.perDay[static_cast<size_t>(day)];
+   for (const auto &one : chart.series) total += one.perDay[which];
    held["total"] = QString::fromStdString(spanText(total));
    held["logged"] = total > 0;
 
-   const auto name = [&held, &chart](size_t at, int minutes, bool under)
-   {
-      held["found"] = true;
-      held["series"] = static_cast<int>(at);
-      held["name"] = QString::fromStdString(chart.series[at].name);
-      held["spent"] = (under ? QStringLiteral("-") : QString()) + QString::fromStdString(spanText(minutes));
-      held["colour"] = chart.series[at].colour;
-      held["below"] = under;
-   };
+   // Which series the pointer is asking about. It is the band it is inside on a stacked shape and
+   // the nearest line on one that is not, and on a day it is over nothing at all there is none.
+   size_t hit = 0;
+   bool any = false;
+   bool under = false;
 
    if (theShape == 2)
    {
-      // Nothing is stacked, so the series in hand is the one whose line runs nearest the pointer.
       // A line further off than this is not what the reader is pointing at.
       const qreal reach = 48;
       qreal nearest = reach;
-      size_t found = 0;
-      bool any = false;
       for (size_t at = 0; at < chart.series.size(); ++at)
       {
          const qreal away = std::abs(y - yOfMinutes(static_cast<int>(std::lround(betweenDays(chart.series[at], x)))));
          if (away < nearest)
          {
             nearest = away;
-            found = at;
+            hit = at;
             any = true;
          }
       }
-      if (any) name(found, chart.series[found].perDay[static_cast<size_t>(day)], false);
-      return held;
    }
-
-   const bool split = theShape == 1;
-
-   // Below the line the two sides are measured from, the stack that hangs is the one to walk.
-   if (split && y > yOfMinutes(0))
+   else if (theShape == 1 && y > yOfMinutes(0))
    {
-      int under = 0;
+      // Below the line the two sides are measured from, the stack that hangs is the one to walk.
+      int below = 0;
       for (size_t at = 0; at < chart.series.size(); ++at)
       {
-         const int minutes = chart.series[at].down[static_cast<size_t>(day)];
+         const int minutes = chart.series[at].down[which];
          if (minutes <= 0) continue;
-         if (y >= yOfMinutes(-under) && y <= yOfMinutes(-under - minutes))
+         if (y >= yOfMinutes(-below) && y <= yOfMinutes(-below - minutes))
          {
-            name(at, minutes, true);
+            hit = at;
+            any = true;
+            under = true;
             break;
          }
-         under += minutes;
+         below += minutes;
       }
-      return held;
    }
-
-   // The bands are walked from the axis up, which is the order they are stacked in, so the first
-   // one whose height covers the pointer is the one under it.
-   int above = 0;
-   for (size_t at = 0; at < chart.series.size(); ++at)
+   else
    {
-      const int minutes = split ? chart.series[at].up[static_cast<size_t>(day)] : chart.series[at].perDay[static_cast<size_t>(day)];
-      if (minutes <= 0) continue;
-      if (y >= yOfMinutes(above + minutes) && y <= yOfMinutes(above))
+      // The bands are walked from the axis up, which is the order they are stacked in, so the
+      // first one whose height covers the pointer is the one under it.
+      const bool split = theShape == 1;
+      int above = 0;
+      for (size_t at = 0; at < chart.series.size(); ++at)
       {
-         name(at, minutes, false);
-         break;
+         const int minutes = split ? chart.series[at].up[which] : chart.series[at].perDay[which];
+         if (minutes <= 0) continue;
+         if (y >= yOfMinutes(above + minutes) && y <= yOfMinutes(above))
+         {
+            hit = at;
+            any = true;
+            break;
+         }
+         above += minutes;
       }
-      above += minutes;
    }
 
+   if (any)
+   {
+      held["found"] = true;
+      held["series"] = static_cast<int>(hit);
+      held["below"] = under;
+   }
+
+   // The whole of the day, longest first, so one hover says where the day went rather than only
+   // what the band under the pointer was.
+   std::vector<std::pair<int, size_t>> order;
+   for (size_t at = 0; at < chart.series.size(); ++at)
+      if (chart.series[at].perDay[which] > 0) order.push_back({ chart.series[at].perDay[which], at });
+   std::sort(order.begin(), order.end(), [](const auto &one, const auto &other)
+             {
+      if (one.first != other.first) return one.first > other.first;
+      return one.second < other.second; });
+
+   std::vector<size_t> shown;
+   for (const auto &pair : order)
+   {
+      if (static_cast<int>(shown.size()) >= theMostRows) break;
+      shown.push_back(pair.second);
+   }
+   // The series the pointer is asking about is always one of the lines, however far down the day
+   // it comes, because it is the one the reader wants read back to them.
+   if (any && std::find(shown.begin(), shown.end(), hit) == shown.end() && !shown.empty())
+   {
+      shown.back() = hit;
+      std::sort(shown.begin(), shown.end(), [&chart, which](size_t one, size_t other)
+                {
+         if (chart.series[one].perDay[which] != chart.series[other].perDay[which])
+            return chart.series[one].perDay[which] > chart.series[other].perDay[which];
+         return one < other; });
+   }
+
+   QVariantList rows;
+   int left = 0;
+   int leftMinutes = 0;
+   for (const auto &pair : order)
+   {
+      if (std::find(shown.begin(), shown.end(), pair.second) != shown.end()) continue;
+      left += 1;
+      leftMinutes += pair.first;
+   }
+   for (const size_t at : shown)
+   {
+      QVariantMap row;
+      row["name"] = QString::fromStdString(chart.series[at].name);
+      row["spent"] = QString::fromStdString(spanText(chart.series[at].perDay[which]));
+      row["colour"] = chart.series[at].colour;
+      row["marked"] = any && at == hit;
+      rows.append(row);
+   }
+
+   held["rows"] = rows;
+   held["more"] = left;
+   held["moreSpent"] = QString::fromStdString(spanText(leftMinutes));
    return held;
 }
 
