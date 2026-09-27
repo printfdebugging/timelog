@@ -116,22 +116,25 @@ Item {
 
             // 0 nothing, 1 the corner a box opens with, 2 an entry under it, 3 the last of them.
             readonly property int state: row.isBox ? (row.opens ? 1 : 0) : (row.edge === 2 ? 3 : (row.edge === 1 ? 2 : 0))
-            readonly property int thickness: 1
+            readonly property real thickness: Math.max(1, Math.round(ratio)) / ratio
 
             x: 12
             width: 14
             height: parent.height
 
-            // The corner is rounded to a whole pixel. A line that lands on a half pixel is drawn
-            // across two rows of them and reads thinner than the rest of the bracket.
-            readonly property int middle: Math.round(height / 2)
+            // Everything here is rounded to a whole pixel of the screen rather than of the page.
+            // On a display that scales, one page pixel covers a fraction of a screen pixel, so a
+            // line laid on a whole page pixel is still blended across two rows of screen ones and
+            // reads thinner than the rest of the bracket.
+            readonly property real ratio: Screen.devicePixelRatio
+            readonly property real middle: Math.round(height * ratio / 2) / ratio
 
             Rectangle {
                // The upright, which runs the whole height except where the bracket turns a corner.
                x: 3
                y: edge.state === 1 ? edge.middle : 0
                width: edge.thickness
-               height: edge.state === 2 ? Math.round(edge.height) : edge.middle
+               height: edge.state === 2 ? Math.round(edge.height * edge.ratio) / edge.ratio : edge.middle
                color: Solarized.base01
                antialiasing: false
                visible: edge.state !== 0
