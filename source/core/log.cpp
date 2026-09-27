@@ -69,6 +69,26 @@ std::string clockText(int minute)
    return std::string(held);
 }
 
+std::vector<std::string> matching(const std::vector<std::string> &choices, const std::string &typed)
+{
+   if (typed.empty()) return choices;
+
+   std::vector<std::string> opens;
+   std::vector<std::string> holds;
+   for (const auto &one : choices)
+   {
+      const size_t at = one.find(typed);
+      if (at == std::string::npos) continue;
+      if (at == 0)
+         opens.push_back(one);
+      else
+         holds.push_back(one);
+   }
+
+   opens.insert(opens.end(), holds.begin(), holds.end());
+   return opens;
+}
+
 std::string categoryOf(const std::string &text)
 {
    const auto at = text.find(": ");

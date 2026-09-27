@@ -1,10 +1,9 @@
 # The configuration
 
 Everything the application reads lives in one directory, named by the `LOGS_HOME` environment
-variable. Three files sit in it.
+variable. Two files sit in it.
 
     log.txt       what happened
-    tasks.txt     what is meant to happen
     config.toml   what the names in the log stand for
 
 `docs/config.example.toml` is a working configuration to copy into that directory. Running the
@@ -28,19 +27,6 @@ The text is a chain of colon-separated pieces, coarse to fine. A prefix matches 
 An entry that runs through midnight is two entries, split at midnight. The evening part belongs to
 the day it began and the morning part to the day it ended. An entry ending exactly at midnight is
 the last of the day it ran in, drawn as `24:00`.
-
-## tasks.txt
-
-    - [ ] office: cool | weekly meeting { every = "thu", at = "14:00" }
-    - [3] upkeep: care | water the plants { every = "everyday" }
-    - [x] 2026-09-26 11:07 upkeep: food | breakfast
-
-A box, a chain, a bar, the words, and an optional list of fields at the end. A repeating task is
-never crossed off: its box counts the times it has been kept, and the log holds when each of them
-was.
-
-The fields are `:from`, `:to`, `:on`, `:at`, `:every`, `:deadline` and `:priority`. `:every` takes
-a day name, a list of them, or one of `"weekdays"`, `"weekends"` and `"everyday"`.
 
 ## config.toml
 

@@ -59,7 +59,6 @@ void Store::reload()
    theError.clear();
    theConfig = Config();
    theEntries.clear();
-   theTasks.clear();
 
    if (theDirectory.empty())
    {
@@ -74,7 +73,6 @@ void Store::reload()
       theConfig = readConfig(configPath, &theError);
 
    theEntries = readEntries(pathOf("log.txt"));
-   theTasks = readTasks(pathOf("tasks.txt"));
 }
 
 std::string Store::stampNow()

@@ -10,7 +10,6 @@
 
 #include "timelog/config.hpp"
 #include "timelog/log.hpp"
-#include "timelog/tasks.hpp"
 
 namespace timelog
 {
@@ -29,8 +28,8 @@ class Store
    }
    std::string pathOf(const std::string &name) const;
 
-   // Reads config.toml, log.txt and tasks.txt again. Trouble with the configuration is left in
-   // error and the rest is read regardless.
+   // Reads config.toml and log.txt again. Trouble with the configuration is left in error and
+   // the log is read regardless.
    void reload();
 
    const Config &config() const
@@ -40,10 +39,6 @@ class Store
    const std::vector<Entry> &entries() const
    {
       return theEntries;
-   }
-   const std::vector<Task> &tasks() const
-   {
-      return theTasks;
    }
    const std::string &error() const
    {
@@ -77,7 +72,6 @@ class Store
    std::string theDirectory;
    Config theConfig;
    std::vector<Entry> theEntries;
-   std::vector<Task> theTasks;
    std::string theError;
 };
 

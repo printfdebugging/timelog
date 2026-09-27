@@ -45,6 +45,11 @@ bool matchesAny(const std::string &text, const std::vector<std::string> &prefixe
 // end of its day rather than at the start of the next, so it reads as 1440 rather than as zero.
 int endedAt(const Entry &entry);
 
+// The choices that hold what was typed, wherever they hold it, with the ones that open with it
+// first since that is still the likeliest thing meant. Order is otherwise the order they came in.
+// Everything typed is matched, so a tag with a space in it is matched whole.
+std::vector<std::string> matching(const std::vector<std::string> &choices, const std::string &typed);
+
 // The first piece of a chain, which is the category the entry was filed under.
 std::string categoryOf(const std::string &text);
 

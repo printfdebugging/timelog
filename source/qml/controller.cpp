@@ -2,7 +2,6 @@
 
 #include "timelog/civil.hpp"
 #include "timelog/report.hpp"
-#include "timelog/tasks.hpp"
 
 #include <QClipboard>
 #include <QGuiApplication>

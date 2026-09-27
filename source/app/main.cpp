@@ -133,7 +133,6 @@ int check()
    const std::string today = timelog::Store::todayString();
    out << "groups     " << static_cast<int>(store.config().groups.size()) << "\n";
    out << "entries    " << static_cast<int>(store.entries().size()) << "\n";
-   out << "tasks      " << static_cast<int>(store.tasks().size()) << "\n";
 
    // The day shown is the last one the log has anything on, so a fixture that stops before today
    // still says something.

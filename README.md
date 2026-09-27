@@ -2,12 +2,12 @@
 
 One question, asked once a day: did enough of what mattered actually happen.
 
-The log is the only record. Every view is derived from it, so the same three text files produce the
+The log is the only record. Every view is derived from it, so the same two text files produce the
 same screen on another machine.
 
     LOGS_HOME=~/logs ./build/Debug/bin/timelog
 
-The report a period would submit reads the log. `docs/configuration.md` says what the three files
+The report a period would submit reads the log. `docs/configuration.md` says what the two files
 hold and which keys the window takes.
 
 ## Building
@@ -26,5 +26,5 @@ submodule under `vendor/`.
     LOGS_HOME=$PWD/tests/fixtures QT_QPA_PLATFORM=offscreen \
        ./build/Debug/bin/timelog --date 2026-09-26 --shot day.png
 
-`tests/fixtures` holds a short log, a task list and a configuration to read them against, which is
-also what the tests are measured on.
+`tests/fixtures` holds a short log and a configuration to read it against, which is also what the
+tests are measured on.
