@@ -161,7 +161,8 @@ Item {
             readonly property bool marked: page.current === row.index
 
             width: rows.width
-            height: row.isWeek ? 46 : (row.isDay ? 42 : 38)
+            // An entry is as tall as its words need, so a long one wraps rather than being cut.
+            height: row.isWeek ? 58 : (row.isDay ? 42 : Math.max(38, said.implicitHeight + 16))
             padding: 0
             hoverEnabled: true
 
@@ -256,16 +257,15 @@ Item {
             contentItem: Item {
 
                // A week opens and closes by the mark at its left, which says which way it is now.
-               Label {
+               Chevron {
                   id: chevron
 
                   visible: row.isWeek
                   x: 20
                   anchors.verticalCenter: parent.verticalCenter
-                  text: row.open ? "▼" : "▶"
-                  color: row.hovered || row.marked ? Ink.text : Ink.faint
-                  font.family: Ink.face
-                  font.pixelSize: Ink.size + 2
+                  anchors.verticalCenterOffset: -3
+                  open: row.open
+                  colour: row.hovered || row.marked ? Ink.text : Ink.faint
                }
 
                // A week names itself in the middle of its own panel, which is where a heading
@@ -275,6 +275,7 @@ Item {
 
                   visible: row.isWeek
                   anchors.centerIn: parent
+                  anchors.verticalCenterOffset: -3
                   text: row.title
                   color: Ink.bright
                   font.family: Ink.face
@@ -313,11 +314,13 @@ Item {
                }
 
                Label {
+                  id: said
+
                   visible: row.isEntry && !row.changing
                   x: filed.x + filed.width + 16
                   width: Math.max(0, number.x - x - 16)
                   anchors.verticalCenter: parent.verticalCenter
-                  elide: Text.ElideRight
+                  wrapMode: Text.WordWrap
                   text: row.title
                   color: Ink.text
                   font.family: Ink.face
@@ -357,6 +360,7 @@ Item {
                   anchors.right: parent.right
                   anchors.rightMargin: 52
                   anchors.verticalCenter: parent.verticalCenter
+                  anchors.verticalCenterOffset: row.isWeek ? -3 : 0
                   spacing: 8
 
                   Label {
