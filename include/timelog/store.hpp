@@ -60,9 +60,6 @@ class Store
    // one that follows takes that time over.
    bool remove(int line);
 
-   // Writes a starter config.toml where the directory has none.
-   bool initialise();
-
    // The stamp for a moment, as the log writes it.
    static std::string stampNow();
    static std::string todayString();

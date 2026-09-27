@@ -25,7 +25,6 @@ class Controller : public QObject
    Q_PROPERTY(QString directory READ directory NOTIFY changed)
    Q_PROPERTY(QString date READ date WRITE setDate NOTIFY changed)
    Q_PROPERTY(QString today READ today NOTIFY changed)
-   Q_PROPERTY(bool showingToday READ showingToday NOTIFY changed)
    Q_PROPERTY(QString error READ error NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
    Q_PROPERTY(timelog::SheetModel *sheet READ sheet CONSTANT)
@@ -41,7 +40,6 @@ class Controller : public QObject
    }
    void setDate(const QString &date);
    QString today() const;
-   bool showingToday() const;
    QString error() const;
    QStringList chains() const
    {
@@ -68,7 +66,6 @@ class Controller : public QObject
    // Changes the words of the entry on that line, keeping the tag it was filed under. An entry
    // that ran through midnight is two rows of one line, so either of them reaches the same line.
    Q_INVOKABLE bool editDescription(int line, const QString &description);
-   Q_INVOKABLE bool removeEntry(int line);
 
    // The gap between the last stamp of the log and now, as hours and minutes. It is what an
    // entry saved this moment would be worth.

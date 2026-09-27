@@ -146,16 +146,5 @@ bool Store::remove(int line)
    return true;
 }
 
-bool Store::initialise()
-{
-   const std::string path = pathOf("config.toml");
-   if (path.empty() || std::filesystem::exists(path)) return false;
-   std::ofstream file(path, std::ios::trunc);
-   if (!file) return false;
-   file << starterConfig();
-   if (!file.good()) return false;
-   reload();
-   return true;
-}
 
 }  // namespace timelog

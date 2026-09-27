@@ -57,8 +57,4 @@ Config readConfig(const std::string &path, std::string *error);
 // that reads. Trouble names the line it is on.
 Config parseConfig(const std::string &text, std::string *error);
 
-// The configuration written into a directory that has none, so a new log has a shape to be read
-// against.
-std::string starterConfig();
-
 }  // namespace timelog

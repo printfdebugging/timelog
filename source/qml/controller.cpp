@@ -30,11 +30,6 @@ QString Controller::today() const
    return QString::fromStdString(Store::todayString());
 }
 
-bool Controller::showingToday() const
-{
-   return theDate == today();
-}
-
 QString Controller::error() const
 {
    return QString::fromStdString(theStore.error());
@@ -111,14 +106,6 @@ bool Controller::editDescription(int line, const QString &description)
    const std::string said = description.trimmed().toStdString();
    if (tag.empty()) return editEntry(line, QString::fromStdString(said));
    return editEntry(line, QString::fromStdString(said.empty() ? tag : tag + ": " + said));
-}
-
-bool Controller::removeEntry(int line)
-{
-   if (!theStore.remove(line)) return false;
-   refill(true);
-   emit changed();
-   return true;
 }
 
 QString Controller::sinceText() const

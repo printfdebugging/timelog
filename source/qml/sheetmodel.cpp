@@ -136,16 +136,4 @@ int SheetModel::lineOf(int row) const
    return theRows[static_cast<size_t>(row)].line;
 }
 
-int SheetModel::rowOfDate(const QString &date) const
-{
-   const std::string held = date.toStdString();
-   for (size_t at = 0; at < theRows.size(); ++at)
-   {
-      if (theRows[at].kind != WeekRow) continue;
-      for (const auto &week : theWeeks)
-         if (week.first == theRows[at].week && week.first <= held && held <= week.last) return static_cast<int>(at);
-   }
-   return -1;
-}
-
 }  // namespace timelog

@@ -31,12 +31,6 @@ TextField {
       field.cursorPosition = field.text.length;
    }
 
-   function clear() {
-      field.took = "";
-      field.text = "";
-      choices.dismiss();
-   }
-
    // The one the list is on, or the only one there is when the list is holding it back.
    function marked() {
       return choices.opened ? choices.marked() : choices.only();
