@@ -60,6 +60,14 @@ class Store
    // one that follows takes that time over.
    bool remove(int line);
 
+   // The configuration as it stands on disk, for editing.
+   std::string configText() const;
+
+   // Puts the text in config.toml. It is read before it is written, because one that cannot be
+   // read must never replace one that can, so where it does not parse the trouble is left in
+   // error and the file on disk is not touched.
+   bool writeConfig(const std::string &text, std::string *error);
+
    // The stamp for a moment, as the log writes it.
    static std::string stampNow();
    static std::string todayString();

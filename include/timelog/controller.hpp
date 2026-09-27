@@ -69,6 +69,11 @@ class Controller : public QObject
    // list, matched the one way, for the entry field and the panel alike.
    Q_INVOKABLE QStringList matchingChains(const QString &typed) const;
 
+   // The configuration as it stands, and putting it back. Saving answers with an empty string
+   // where it took and with what was wrong where it did not.
+   Q_INVOKABLE QString configText() const;
+   Q_INVOKABLE QString saveConfig(const QString &text);
+
    // Puts text on the clipboard, which QML has no way of its own to reach.
    Q_INVOKABLE void copy(const QString &text) const;
 

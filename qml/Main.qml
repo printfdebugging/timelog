@@ -90,7 +90,7 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         text: log.error.length > 0 ? log.error : "a write   j k move   space open a week   e change the words   s report   r reload   q quit"
+         text: log.error.length > 0 ? log.error : "a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit"
          color: log.error.length > 0 ? Ink.bad : Ink.faint
          font.family: Ink.face
          font.pixelSize: Ink.small
@@ -142,6 +142,9 @@ ApplicationWindow {
             return;
 
          switch (event.key) {
+         case Qt.Key_C:
+            configPanel.begin();
+            break;
          case Qt.Key_R:
             log.reload();
             break;
@@ -163,11 +166,22 @@ ApplicationWindow {
       anchors.fill: parent
       color: Ink.page
       opacity: 0.93
-      visible: reportPanel.visible
+      visible: reportPanel.visible || configPanel.visible
 
       MouseArea {
          anchors.fill: parent
       }
+   }
+
+   ConfigPanel {
+      id: configPanel
+
+      anchors.centerIn: parent
+      width: Math.min(parent.width - 120, 860)
+      height: Math.min(parent.height - 96, 640)
+      controller: log
+
+      onClosed: keys.forceActiveFocus()
    }
 
    ReportPanel {

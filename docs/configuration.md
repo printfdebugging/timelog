@@ -79,12 +79,13 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
     space      open the week under the cursor, or close it
     e          change the words of the entry under the cursor
     s          what would be sent for the days the cursor's row covers
+    c          the configuration, in a panel over the page
     r          read the files again
     q          close
 
 **A panel over the page answers its own keys first**, and hands the keyboard back when it closes.
 The report panel answers `ctrl-c` to copy, `s` to send, `return` to go through with the question
-and `escape` to close.
+and `escape` to close. The configuration panel answers `ctrl-s` and `escape`.
 
 `return` in either field of the top row saves the entry, and `escape` hands the keyboard back to
 the page.
@@ -123,6 +124,17 @@ it they are listed under the field: `up` and `down` move through the list, `tab`
 the marked one. Where exactly one holds it and that one opens with what was typed, the rest of it
 is shown in grey after the cursor and `tab` takes it; where it does not, there is no tail to show,
 so the list is put up instead. `tab` with nothing left to complete moves on to the description.
+
+## Editing the configuration
+
+`c` opens `config.toml` over the page. It is a text box that saves, so undo, redo, selection,
+select all and the clipboard are whatever they are everywhere else. `ctrl-s` writes the file and
+everything on the page is worked out again from it. `escape` closes without writing, and with
+unsaved changes it says so and waits for a second `escape`.
+
+**A configuration that does not parse never reaches the disk.** It is read first, and where it
+does not read the panel stays open with the text as typed, the trouble names the line and the
+column it is on, and the file that was there is left alone.
 
 ## The report
 

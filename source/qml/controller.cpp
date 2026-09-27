@@ -105,6 +105,22 @@ QStringList Controller::matchingChains(const QString &typed) const
    return held;
 }
 
+QString Controller::configText() const
+{
+   return QString::fromStdString(theStore.configText());
+}
+
+QString Controller::saveConfig(const QString &text)
+{
+   std::string trouble;
+   if (!theStore.writeConfig(text.toStdString(), &trouble)) return QString::fromStdString(trouble);
+
+   // Everything on the page is worked out from the file, so everything is worked out again.
+   refill(true);
+   emit changed();
+   return QString();
+}
+
 void Controller::copy(const QString &text) const
 {
    if (QClipboard *board = QGuiApplication::clipboard()) board->setText(text);

@@ -75,6 +75,42 @@ void Store::reload()
    theEntries = readEntries(pathOf("log.txt"));
 }
 
+std::string Store::configText() const
+{
+   const std::string path = pathOf("config.toml");
+   if (path.empty()) return std::string();
+   std::ifstream file(path);
+   if (!file) return std::string();
+   std::ostringstream held;
+   held << file.rdbuf();
+   return held.str();
+}
+
+bool Store::writeConfig(const std::string &text, std::string *error)
+{
+   const auto say = [error](const std::string &said)
+   {
+      if (error != nullptr) *error = said;
+      return false;
+   };
+
+   const std::string path = pathOf("config.toml");
+   if (path.empty()) return say("LOGS_HOME is not set");
+
+   std::string trouble;
+   parseConfig(text, &trouble);
+   if (!trouble.empty()) return say(trouble);
+
+   std::ofstream file(path, std::ios::trunc);
+   if (!file) return say("could not write " + path);
+   file << text;
+   if (!file.good()) return say("could not write the whole of " + path);
+   file.close();
+
+   reload();
+   return true;
+}
+
 std::string Store::stampNow()
 {
    const std::time_t now = std::time(nullptr);
