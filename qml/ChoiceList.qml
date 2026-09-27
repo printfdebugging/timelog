@@ -20,13 +20,20 @@ Popup {
    padding: 4
    closePolicy: Popup.NoAutoClose
 
+   // A list of one is not a choice, so it is held rather than shown: the ghost text says what it
+   // is and tab takes it. The list opens only where there is something to pick between.
    function begin(said) {
       choices.names = said;
       list.currentIndex = said.length > 0 ? 0 : -1;
-      if (said.length > 0)
+      if (said.length > 1)
          choices.open();
       else
          choices.close();
+   }
+
+   // The one thing on offer, whether or not the list is open.
+   function only() {
+      return choices.names.length > 0 ? choices.names[0] : "";
    }
 
    function step(by) {

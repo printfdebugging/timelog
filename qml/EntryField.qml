@@ -40,9 +40,9 @@ Rectangle {
       input.text = "";
    }
 
-   // The one the list is on, which is what tab takes.
+   // The one the list is on, or the only one there is when the list is holding it back.
    function marked() {
-      return choices.opened ? choices.marked() : "";
+      return choices.opened ? choices.marked() : choices.only();
    }
 
    // Only the tail of the one marked, and only where it follows what is already typed. A match in
@@ -128,6 +128,12 @@ Rectangle {
                field.finish();
                event.accepted = true;
             } else if (event.key === Qt.Key_Tab) {
+               const one = field.marked();
+               if (one.length > 0) {
+                  field.took = one;
+                  input.text = one;
+                  input.cursorPosition = input.text.length;
+               }
                event.accepted = true;
             }
          }
