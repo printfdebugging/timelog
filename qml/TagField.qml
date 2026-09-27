@@ -56,9 +56,14 @@ TextField {
       choices.begin(said, said.length === 1 && said[0].indexOf(field.text) === 0);
    }
 
+   // The ghost is bounded by the field it sits in, so a long tag is cut off at the edge rather
+   // than drawn over whatever stands beside the box.
    Label {
       x: field.leftPadding + field.contentWidth
+      width: Math.max(0, field.width - x - field.rightPadding)
       anchors.verticalCenter: parent.verticalCenter
+      clip: true
+      elide: Text.ElideRight
       text: field.ghost()
       color: Ink.faint
       font: field.font
