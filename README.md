@@ -2,17 +2,12 @@
 
 One question, asked once a day: did enough of what mattered actually happen.
 
-A day is a run of **boxes**. A box has a size and a place in the order and no hour of its own. The
-first box is the anchor, which is sleep, and everything else follows it, so a day that starts late
-is a day that runs late rather than one that failed. Nothing is ever refused: the log takes
-anything at any time, and the mark is what says whether it belonged.
-
 The log is the only record. Every view is derived from it, so the same three text files produce the
 same screen on another machine.
 
     LOGS_HOME=~/logs ./build/Debug/bin/timelog
 
-Two tabs read the same log: the day as a timeline, and the report a period would submit. `docs/configuration.md` says what the three files
+The report a period would submit reads the log. `docs/configuration.md` says what the three files
 hold and which keys the window takes.
 
 ## Building

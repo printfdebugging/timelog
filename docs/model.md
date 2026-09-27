@@ -17,23 +17,6 @@ other entry that day and the day of its own stamp are the same, so nothing else 
 drawing half of the rule, where a start plus a length that comes to a whole number of days reads
 as 1440 rather than zero, is the same in both.
 
-## The verdict a box in hand gives
-
-Every entry is judged against the first box that still owes time. An entry belonging to that box
-is right, an entry belonging to a box further down the order is early, and an entry no box asks
-for is either allowed or wrong.
-
-A box the day never meets holds the order open. The whole of a day logged after an unfinished
-sleep therefore reads as early. That is the model working, not a fault, but it is worth knowing
-before setting a size: a sleep box of eight hours is met by one calendar day only when both halves
-of the night fall on it. The fixture under `tests/fixtures` asks for seven.
-
-## What the still-to-come layout leaves out
-
-The first box is the anchor. It is not laid out again in what is still to come, because a day that
-starts late runs late rather than failing. Every other box with time still owed is laid end to end
-from now, in order, and a task with a time of its own splits the box it falls inside.
-
 ## Where the arithmetic lives
 
 Everything that can be measured without a display is in `timelog-core`, which links no Qt beyond
@@ -45,24 +28,11 @@ so the whole of the model is measured with no window and no platform plugin.
 ## The configuration is declarative
 
 `config.el` was an ordinary Lisp file, so it could work out what it returned. `config.toml` cannot,
-and does not need to. The shape is the same: groups, an ordered list of boxes, the tasks that may
-be completed, and the servers a report goes to.
-
-## What a box holds on
-
-A box may name the days of the week it holds on, in the same words a task's `every` takes and read
-by the same function, so the two can never come to differ about what a word covers. On a day a box
-does not hold it is not one of the day's boxes at all: not owed, not drawn, not in what is still
-to come. Time logged against its group that day is still time and lands where anything unclaimed
-lands. Over a period a box is asked for its size once for each day it holds on, which is what
-keeps "office had a hundred and seventy of two hundred and sixteen hours" from being a lie about
-a month with weekends in it.
+and does not need to. The shape is the same: groups, the tasks that may be
+completed, and the servers a report goes to.
 
 ## What is not here yet
 
 Submission over the wire. `buildReport` produces the days, the lines sorted longest first, and the
 form body for each, and the server table names the address and the method. Nothing sends it, so
 `:Submit` has no counterpart; `--check` and the report text stand in for `:Report`.
-
-Ticking a task in `tasks.txt` from inside the window. The parser reads the task list, the pins
-reach the day view, and `Store` can write the log, but the window has no task page.

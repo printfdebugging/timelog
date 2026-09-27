@@ -1,7 +1,6 @@
 #include "timelog/controller.hpp"
 
 #include "timelog/civil.hpp"
-#include "timelog/day.hpp"
 #include "timelog/report.hpp"
 #include "timelog/tasks.hpp"
 
@@ -14,8 +13,6 @@ namespace timelog
 Controller::Controller(QObject *parent)
     : QObject(parent)
     , theStore(Store::homeFromEnvironment())
-    , theTimeline(std::make_unique<TimelineModel>())
-    , theAhead(std::make_unique<AheadModel>())
     , theReport(std::make_unique<ReportModel>())
 {
    theDate = QString::fromStdString(Store::todayString());
@@ -62,20 +59,6 @@ void Controller::refill(bool reread)
    const Config &config = theStore.config();
    const std::vector<Entry> &entries = theStore.entries();
    const std::string date = theDate.toStdString();
-   const std::string today = Store::todayString();
-
-   theTimeline->setRows(::timelog::timeline(config, entries, date));
-
-   // What is still to come belongs to a day that has not finished, so an older day shows none of
-   // it.
-   if (date == today)
-      theAhead->setRows(::timelog::ahead(config, entries, theStore.tasks(), date, Store::minuteNow()));
-   else
-      theAhead->setRows({});
-
-   const DayState day = readDay(config, entries, date);
-   theLoggedText = QString::fromStdString(spanText(day.logged));
-   theOwedText = QString::fromStdString(spanText(day.owed));
 
    theChains.clear();
    for (const auto &chain : config.chains()) theChains.append(QString::fromStdString(chain));
@@ -125,15 +108,6 @@ void Controller::stepDay(int by)
 void Controller::goToday()
 {
    setDate(today());
-}
-
-QString Controller::startOf(int boxIndex) const
-{
-   const Config &config = theStore.config();
-   if (boxIndex < 0 || boxIndex >= static_cast<int>(config.boxes.size())) return QString();
-   const std::vector<std::string> &match = config.matchOf(config.boxes[static_cast<size_t>(boxIndex)]);
-   if (match.empty()) return QString();
-   return QString::fromStdString(match.front() + ": ");
 }
 
 QStringList Controller::matchingChains(const QString &typed) const

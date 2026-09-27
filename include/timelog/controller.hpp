@@ -10,10 +10,8 @@
 
 #include <memory>
 
-#include "timelog/aheadmodel.hpp"
 #include "timelog/reportmodel.hpp"
 #include "timelog/store.hpp"
-#include "timelog/timelinemodel.hpp"
 
 namespace timelog
 {
@@ -28,11 +26,7 @@ class Controller : public QObject
    Q_PROPERTY(QString today READ today NOTIFY changed)
    Q_PROPERTY(bool showingToday READ showingToday NOTIFY changed)
    Q_PROPERTY(QString error READ error NOTIFY changed)
-   Q_PROPERTY(QString loggedText READ loggedText NOTIFY changed)
-   Q_PROPERTY(QString owedText READ owedText NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
-   Q_PROPERTY(timelog::TimelineModel *timeline READ timeline CONSTANT)
-   Q_PROPERTY(timelog::AheadModel *ahead READ aheadRows CONSTANT)
    Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
 
    public:
@@ -47,27 +41,11 @@ class Controller : public QObject
    QString today() const;
    bool showingToday() const;
    QString error() const;
-   QString loggedText() const
-   {
-      return theLoggedText;
-   }
-   QString owedText() const
-   {
-      return theOwedText;
-   }
    QStringList chains() const
    {
       return theChains;
    }
 
-   TimelineModel *timeline() const
-   {
-      return theTimeline.get();
-   }
-   AheadModel *aheadRows() const
-   {
-      return theAhead.get();
-   }
    ReportModel *report() const
    {
       return theReport.get();
@@ -85,10 +63,6 @@ class Controller : public QObject
    // Shows the day that many days from the one on screen.
    Q_INVOKABLE void stepDay(int by);
    Q_INVOKABLE void goToday();
-
-   // The prefixes a box asks for, so a box line can offer its own first word to start an entry
-   // with.
-   Q_INVOKABLE QString startOf(int boxIndex) const;
 
    // The chains that hold what was typed, wherever they hold it, longest-matching first. The one
    // list, matched the one way, for the entry field and the panel alike.
@@ -112,12 +86,8 @@ class Controller : public QObject
 
    Store theStore;
    QString theDate;
-   QString theLoggedText;
-   QString theOwedText;
    QStringList theChains;
 
-   std::unique_ptr<TimelineModel> theTimeline;
-   std::unique_ptr<AheadModel> theAhead;
    std::unique_ptr<ReportModel> theReport;
 };
 

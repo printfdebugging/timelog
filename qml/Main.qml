@@ -7,13 +7,12 @@ import Timelog
 ApplicationWindow {
    id: window
 
-   property alias controller: day.controller
+   property alias controller: report.controller
 
-   // Zero is the day, one the report.
    property int page: 0
 
    function pageInView() {
-      return [day, report][window.page];
+      return report;
    }
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
@@ -72,21 +71,14 @@ ApplicationWindow {
             font.pixelSize: Solarized.size
             font.bold: true
          }
-
-         Text {
-            text: log.loggedText + " logged   " + log.owedText + " owed"
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
-         }
       }
 
       Pills {
          anchors.right: parent.right
          anchors.rightMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         names: ["day", "report"]
-         keys: ["1", "2"]
+         names: ["report"]
+         keys: ["1"]
          shown: window.page
          onPicked: function (at) {
             window.page = at;
@@ -100,12 +92,6 @@ ApplicationWindow {
       anchors.fill: parent
       anchors.bottomMargin: bar.height
       shown: window.page
-
-      DayView {
-         id: day
-
-         controller: log
-      }
 
       ReportView {
          id: report
@@ -163,9 +149,7 @@ ApplicationWindow {
          text: {
             if (log.error.length > 0)
                return log.error;
-            if (window.page === 0)
-               return "a add   return edit   x remove   p prev   n next   t today   r reload   q quit";
-            return "a add   q quit";
+            return "a add   r reload   q quit";
          }
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
@@ -218,28 +202,8 @@ ApplicationWindow {
             return;
 
          switch (event.key) {
-         case Qt.Key_J:
-         case Qt.Key_Down:
-            day.step(1);
-            break;
-         case Qt.Key_K:
-         case Qt.Key_Up:
-            day.step(-1);
-            break;
-         case Qt.Key_G:
-            if (event.modifiers & Qt.ShiftModifier)
-               day.toBottom();
-            else if (go)
-               day.toTop();
-            else
-               window.pendingGo = true;
-            break;
          case Qt.Key_1:
-         case Qt.Key_D:
             window.page = 0;
-            break;
-         case Qt.Key_2:
-            window.page = 1;
             break;
          case Qt.Key_P:
             log.stepDay(-1);
@@ -252,27 +216,11 @@ ApplicationWindow {
             log.goToday();
             break;
          case Qt.Key_R:
-            // A small r reads the files again, as it does everywhere. A capital one opens the
-            // report, since the small one was already taken when the page arrived.
-            if (event.modifiers & Qt.ShiftModifier)
-               window.page = 1;
-            else
-               log.reload();
+            log.reload();
             break;
          case Qt.Key_A:
             field.editing = 0;
-            field.begin(day.currentBox >= 0 ? log.startOf(day.currentBox) : "", "entry");
-            break;
-         case Qt.Key_Return:
-         case Qt.Key_Enter:
-            if (day.currentLine > 0) {
-               field.editing = day.currentLine;
-               field.begin(day.currentText, "edit");
-            }
-            break;
-         case Qt.Key_X:
-            if (day.currentLine > 0)
-               log.removeEntry(day.currentLine);
+            field.begin("", "entry");
             break;
          case Qt.Key_Q:
             Qt.quit();

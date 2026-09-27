@@ -26,7 +26,6 @@
 #include <memory>
 
 #include "timelog/civil.hpp"
-#include "timelog/day.hpp"
 #include "timelog/store.hpp"
 
 namespace
@@ -132,12 +131,12 @@ int check()
    }
 
    const std::string today = timelog::Store::todayString();
-   out << "boxes      " << static_cast<int>(store.config().boxes.size()) << "\n";
+   out << "groups     " << static_cast<int>(store.config().groups.size()) << "\n";
    out << "entries    " << static_cast<int>(store.entries().size()) << "\n";
    out << "tasks      " << static_cast<int>(store.tasks().size()) << "\n";
 
-   // The day shown is the last one the log has anything on that is not still to come, so a
-   // fixture that stops before today still says something.
+   // The day shown is the last one the log has anything on, so a fixture that stops before today
+   // still says something.
    std::string date;
    for (const auto &entry : store.entries())
       if (entry.date <= today && entry.date > date) date = entry.date;
@@ -145,20 +144,10 @@ int check()
 
    out << "day        " << QString::fromStdString(date) << "\n";
 
-   const timelog::DayState state = timelog::readDay(store.config(), store.entries(), date);
-   for (const auto &box : state.boxes)
-   {
-      out << "  box      " << QString::fromStdString(box.label).leftJustified(10)
-          << QString::fromStdString(timelog::spanText(box.logged)) << " / "
-          << QString::fromStdString(timelog::spanText(box.wants)) << "\n";
-   }
-
-   const std::vector<timelog::TimelineRow> rows = timelog::timeline(store.config(), store.entries(), date);
-   out << "rows       " << static_cast<int>(rows.size()) << "\n";
-
-   const std::vector<timelog::AheadRow> rest =
-       timelog::ahead(store.config(), store.entries(), store.tasks(), date, timelog::Store::minuteNow());
-   out << "ahead      " << static_cast<int>(rest.size()) << "\n";
+   int logged = 0;
+   for (const auto &entry : store.entries())
+      if (entry.date == date) logged += entry.minutes;
+   out << "logged     " << QString::fromStdString(timelog::spanText(logged)) << "\n";
 
    return 0;
 }

@@ -12,8 +12,6 @@ namespace timelog
 namespace
 {
 
-const std::vector<std::string> theEmptyList;
-
 std::vector<std::string> readStrings(const toml::node *node)
 {
    std::vector<std::string> held;
@@ -32,27 +30,6 @@ std::vector<std::string> readStrings(const toml::node *node)
 }
 
 }  // namespace
-
-const std::vector<std::string> &Config::matchOf(const Box &box) const
-{
-   if (!box.match.empty()) return box.match;
-   const auto found = groups.find(box.group);
-   if (found != groups.end()) return found->second.match;
-   return theEmptyList;
-}
-
-std::string Config::labelOf(const Box &box) const
-{
-   if (!box.label.empty()) return box.label;
-   const auto found = groups.find(box.group);
-   if (found != groups.end() && !found->second.label.empty()) return found->second.label;
-   return box.group;
-}
-
-int Config::minutesOf(const Box &box)
-{
-   return box.hours * 60 + box.minutes;
-}
 
 const ServerTarget *Config::serverFor(const std::string &category) const
 {
@@ -116,27 +93,6 @@ Config parseConfig(const std::string &text, std::string *error)
       }
    }
 
-   // The boxes are an array of tables, which is the one part of the file whose order is the model
-   // rather than a convenience.
-   if (const auto *boxes = root["boxes"].as_array())
-   {
-      for (const auto &item : *boxes)
-      {
-         const auto *body = item.as_table();
-         if (body == nullptr) continue;
-         Box box;
-         if (const auto *group = (*body)["group"].as_string()) box.group = group->get();
-         if (const auto *label = (*body)["label"].as_string()) box.label = label->get();
-         box.match = readStrings((*body)["match"].node());
-         if (const auto *hours = (*body)["hours"].as_integer()) box.hours = static_cast<int>(hours->get());
-         if (const auto *minutes = (*body)["minutes"].as_integer()) box.minutes = static_cast<int>(minutes->get());
-         box.days = readStrings((*body)["days"].node());
-         held.boxes.push_back(box);
-      }
-   }
-
-   held.natural = readStrings(root["natural"].node());
-
    if (const auto *tasks = root["tasks"].as_table())
    {
       for (const auto &pair : *tasks)
@@ -174,20 +130,15 @@ Config readConfig(const std::string &path, std::string *error)
    text << file.rdbuf();
    Config held = parseConfig(text.str(), error);
    if (error != nullptr && !error->empty()) *error = path + ": " + *error;
-   if (held.boxes.empty() && error != nullptr && error->empty()) *error = path + " names no boxes";
    return held;
 }
 
 std::string starterConfig()
 {
-   return R"(# config.toml - what the day is meant to be.
+   return R"(# config.toml - what the names in the log stand for.
 #
 # A prefix matches a whole piece of an entry, so office matches "office: cool"
 # and never "officework".
-
-# What happens anyway, whichever box the day is in. It is never marked
-# wrong and never counts towards the box it happened inside.
-natural = ["upkeep: food", "upkeep: bath", "upkeep: toilet", "upkeep: interruptions"]
 
 [groups.sleep]
 label = "Sleep"
@@ -212,32 +163,6 @@ match = ["health"]
 [groups.editor]
 label = "Editor"
 match = ["editor"]
-
-# The boxes of a day, in the order they are meant to happen in. The first is the
-# anchor and the rest follow it, so a day that starts late runs late rather than
-# failing. A box asks for one thing and puts up with nothing else. A box that
-# names days holds only on those, in the same words a task's every takes.
-
-[[boxes]]
-group = "sleep"
-hours = 8
-
-[[boxes]]
-group = "reading"
-hours = 1
-
-[[boxes]]
-group = "office"
-hours = 8
-days = "weekdays"
-
-[[boxes]]
-group = "exercise"
-minutes = 30
-
-[[boxes]]
-group = "editor"
-hours = 4
 
 # What may be completed at the point of writing an entry.
 

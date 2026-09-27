@@ -5,7 +5,7 @@ variable. Three files sit in it.
 
     log.txt       what happened
     tasks.txt     what is meant to happen
-    config.toml   what the day is meant to be
+    config.toml   what the names in the log stand for
 
 `docs/config.example.toml` is a working configuration to copy into that directory. Running the
 application against a directory that has no `config.toml` reports so on the bar along the bottom
@@ -53,34 +53,6 @@ list stands for its own name.
     label = "Office"
     match = ["office", "collabora"]
 
-### boxes
-
-An ordered list. A box is a group, a size and a place in the order, and it has **no hour of its
-own**. The first box is the anchor, which is sleep, and everything else follows it, so a day that
-starts late is a day that runs late rather than one that failed.
-
-    [[boxes]]
-    group = "office"
-    hours = 8
-    days = "weekdays"
-
-`days` says which days of the week the box holds on, in the same words a task's `every` takes: a
-day name, a list of them, or one of `"weekdays"`, `"weekends"` and `"everyday"`. A box that names
-no days holds on every one of them.
-
-**On a day a box does not hold it is not there at all.** It is not owed its time, it is not drawn,
-it is not in what is still to come, and it is not counted in the day's owed total. Time logged
-against its group on such a day is still time; it just belongs to no box, so it lands where
-anything unclaimed lands and wears the cross unless the `natural` list covers it. Over a period,
-a box is asked for its size once for each day it holds on, so eight hours on weekdays over a month
-with twenty-two weekdays in it is a hundred and seventy-six hours and not two hundred and forty.
-
-`hours` and `minutes` add together, so a box of an hour and a half names both. A box asks for one
-thing and puts up with nothing else; what happens anyway whichever box the day is in belongs on
-the `natural` list above, not on the box.
-
-A box may name its own `label` and its own `match` list instead of taking the group's.
-
 ### tasks
 
 A category to the tasks under it. This is what the entry field completes against. A category
@@ -111,15 +83,7 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 
-    1 2        the day, the report
-    d R        the day and the report
-    j k        move the cursor, up and down
-    g g / G    to the top, to the bottom
-    p n        the day before, the day after
-    t .        today
     a          write an entry
-    return     change the words of the entry under the cursor
-    x          take the entry under the cursor out of the log
     r          read the files again
     q          close
 
@@ -129,8 +93,7 @@ cannot come apart.
 
 **A page answers its own keys first.** The same letter is free to mean one thing on one page and
 another on the next, and only the page in view answers to it. What a page does not want falls
-through to the list above, which works wherever you are. So `d` opens the day view from most
-places and picks the day period on the report page. The numbers `1` and `2` reach both views.
+through to the list above, which works wherever you are.
 
 The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
 again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
