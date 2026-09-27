@@ -290,7 +290,7 @@ Item {
                   x: 48
                   anchors.verticalCenter: parent.verticalCenter
                   text: parent.clock
-                  color: parent.pinned ? Solarized.yellow : Solarized.base01
+                  color: Solarized.base01
                   font.family: Solarized.face
                   font.pixelSize: Solarized.size
                }
@@ -298,8 +298,9 @@ Item {
                Text {
                   x: 102
                   anchors.verticalCenter: parent.verticalCenter
-                  text: (parent.pinned ? "◆  " : "") + parent.label
-                  color: parent.pinned ? Solarized.yellow : Solarized.base01
+                  // A thing with an hour of its own wears a clock, which is what it is about.
+                  text: (parent.pinned ? "󰥔  " : "") + parent.label
+                  color: Solarized.base01
                   font.family: Solarized.face
                   font.pixelSize: Solarized.size
                }
