@@ -151,7 +151,9 @@ class ChartItem : public QQuickPaintedItem
    void paintHover(QPainter *painter) const;
 
    ChartModel *theModel = nullptr;
-   int theShape = 0;
+   // Plain lines, which is the shape that shows one thing against another rather than the day as a
+   // whole. The names are in ChartView, in the order the pills are drawn.
+   int theShape = 2;
    qreal theFirstDay = 0;
    qreal theDaysShown = 30;
    QVariantList theColours;
