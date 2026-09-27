@@ -113,7 +113,31 @@ Item {
       return true;
    }
 
+   // A row lights under the pointer only while the pointer is the thing that is moving. Walking
+   // the sheet with the keyboard scrolls rows under a hand that is nowhere near the mouse, and a
+   // row lighting up there says the pointer is somewhere it is not.
+   property bool pointing: false
+   property real wasX: -1
+   property real wasY: -1
+
+   // The handler reports a change whenever the row under the pointer changes, which happens when
+   // the sheet scrolls under a pointer that has not moved. Only a pointer at a new place on the
+   // window counts as one that is moving.
+   HoverHandler {
+      id: pointer
+
+      onPointChanged: {
+         const at = pointer.point.scenePosition;
+         if (at.x === page.wasX && at.y === page.wasY)
+            return;
+         page.wasX = at.x;
+         page.wasY = at.y;
+         page.pointing = true;
+      }
+   }
+
    function step(by) {
+      page.pointing = false;
       page.current = Math.max(0, Math.min(rows.count - 1, page.current + by));
       rows.positionViewAtIndex(page.current, ListView.Contain);
    }
@@ -248,10 +272,10 @@ Item {
                   radius: row.isDay ? 0 : 8
                   color: {
                      if (row.isWeek)
-                        return row.hovered || row.marked ? Ink.raised : Ink.panel;
+                        return (row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel;
                      if (row.isDay)
                         return Ink.strip;
-                     return row.hovered || row.marked ? Ink.raised : Ink.panel;
+                     return (row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel;
                   }
                }
 
@@ -263,7 +287,7 @@ Item {
                   anchors.top: parent.top
                   height: 8
                   visible: !row.isWeek && !row.isDay
-                  color: row.hovered || row.marked ? Ink.raised : Ink.panel
+                  color: (row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel
                }
 
                Rectangle {
@@ -274,7 +298,7 @@ Item {
                   height: 8
                   visible: !row.last && !row.isDay
                   color: row.isWeek || !row.isDay
-                     ? (row.hovered || row.marked ? Ink.raised : Ink.panel)
+                     ? ((row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel)
                      : Ink.strip
                }
 
@@ -314,7 +338,7 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   anchors.verticalCenterOffset: -3
                   open: row.open
-                  colour: row.hovered || row.marked ? Ink.text : Ink.faint
+                  colour: (row.hovered && page.pointing) || row.marked ? Ink.text : Ink.faint
                }
 
                // A week names itself in the middle of its own panel, which is where a heading
@@ -466,7 +490,7 @@ Item {
                   width: 24
                   height: 24
                   visible: row.isEntry
-                  opacity: row.hovered || row.marked ? 1 : 0
+                  opacity: (row.hovered && page.pointing) || row.marked ? 1 : 0
 
                   Behavior on opacity {
                      NumberAnimation {
@@ -527,7 +551,7 @@ Item {
       // roundness the panels on the page are drawn with.
       background: Rectangle {
          implicitWidth: 180
-         radius: 10
+         radius: 6
          color: Ink.raised
          border.width: 1
          border.color: Ink.edge
@@ -541,6 +565,29 @@ Item {
          property alias mark: held.sourceComponent
 
          implicitHeight: 30
+
+         // The pointer fills a row. The keyboard, which lands on the first item the moment the
+         // menu opens, marks it with a fringe instead, so a menu that has only been opened does
+         // not look as though something has already been chosen.
+         background: Item {
+            Rectangle {
+               anchors.fill: parent
+               anchors.margins: 3
+               radius: 4
+               color: item.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+            }
+
+            Rectangle {
+               anchors.left: parent.left
+               anchors.leftMargin: 3
+               anchors.verticalCenter: parent.verticalCenter
+               width: 2
+               height: parent.height - 12
+               radius: 1
+               visible: item.highlighted && !item.hovered
+               color: Ink.lit
+            }
+         }
 
          contentItem: Row {
             spacing: 10
