@@ -53,6 +53,10 @@ class SheetModel : public QAbstractListModel
       // True on the last row of a week's panel, which is the week itself while it is closed.
       LastRole,
       DividesRole,
+      // The first and the last day of the stretch the row covers: the week for a week, the day
+      // itself for a day and for an entry logged on it.
+      FirstRole,
+      LastDayRole,
       // The line of log.txt an entry was read from, and zero on every other row.
       LineRole
    };
@@ -72,6 +76,11 @@ class SheetModel : public QAbstractListModel
    // The line of log.txt the row was read from, and zero on a row that is not an entry.
    Q_INVOKABLE int lineOf(int row) const;
 
+   // The stretch the row covers, as the first and the last day of it. A row of neither kind
+   // covers nothing, and both come back empty.
+   Q_INVOKABLE QString firstOf(int row) const;
+   Q_INVOKABLE QString lastOf(int row) const;
+
    signals:
    void changed();
 
@@ -84,6 +93,8 @@ class SheetModel : public QAbstractListModel
       QString spent;
       bool open = false;
       bool last = false;
+      QString first;
+      QString until;
       // Whether an entry of the same day follows, which is the only place a line between two rows
       // says anything: a day names itself, so it needs no line above it.
       bool divides = false;

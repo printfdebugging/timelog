@@ -31,6 +31,8 @@ void SheetModel::rebuild()
    {
       Row one;
       one.kind = WeekRow;
+      one.first = QString::fromStdString(week.first);
+      one.until = QString::fromStdString(week.last);
       one.title = QString::fromStdString(week.title);
       one.spent = QString::fromStdString(durationText(week.minutes));
       one.open = theOpen.count(week.first) > 0;
@@ -43,6 +45,8 @@ void SheetModel::rebuild()
       {
          Row header;
          header.kind = DayRow;
+         header.first = QString::fromStdString(day.date);
+         header.until = header.first;
          header.title = QString::fromStdString(day.label);
          header.spent = QString::fromStdString(durationText(day.minutes));
          header.week = week.first;
@@ -52,6 +56,8 @@ void SheetModel::rebuild()
          {
             Row row;
             row.kind = EntryRow;
+            row.first = QString::fromStdString(day.date);
+            row.until = row.first;
             row.title = QString::fromStdString(entry.description);
             row.tag = QString::fromStdString(entry.tag);
             row.spent = QString::fromStdString(durationText(entry.minutes));
@@ -101,6 +107,10 @@ QVariant SheetModel::data(const QModelIndex &index, int role) const
          return row.last;
       case DividesRole:
          return row.divides;
+      case FirstRole:
+         return row.first;
+      case LastDayRole:
+         return row.until;
       case LineRole:
          return row.line;
       default:
@@ -118,6 +128,8 @@ QHash<int, QByteArray> SheetModel::roleNames() const
       { OpenRole, "open" },
       { LastRole, "last" },
       { DividesRole, "divides" },
+      { FirstRole, "firstDay" },
+      { LastDayRole, "lastDay" },
       { LineRole, "line" },
    };
 }
@@ -134,6 +146,18 @@ void SheetModel::toggle(int row)
       theOpen.insert(one.week);
 
    rebuild();
+}
+
+QString SheetModel::firstOf(int row) const
+{
+   if (row < 0 || row >= static_cast<int>(theRows.size())) return QString();
+   return theRows[static_cast<size_t>(row)].first;
+}
+
+QString SheetModel::lastOf(int row) const
+{
+   if (row < 0 || row >= static_cast<int>(theRows.size())) return QString();
+   return theRows[static_cast<size_t>(row)].until;
 }
 
 int SheetModel::lineOf(int row) const
