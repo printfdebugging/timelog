@@ -24,7 +24,7 @@ void Submission::setSource(const Config &config, std::vector<Entry> entries)
 {
    theConfig = config;
    theEntries = std::move(entries);
-   if (theOpen) rebuild();
+   if (!theFirst.empty()) rebuild();
 }
 
 bool Submission::begin(const QString &first, const QString &last)
@@ -34,19 +34,10 @@ bool Submission::begin(const QString &first, const QString &last)
 
    theFirst = first.toStdString();
    theLast = last.toStdString();
-   theOpen = true;
    theAsking = false;
    theOutcome.clear();
    rebuild();
    return true;
-}
-
-void Submission::close()
-{
-   if (!theOpen) return;
-   theOpen = false;
-   theAsking = false;
-   emit changed();
 }
 
 void Submission::rebuild()
@@ -60,16 +51,6 @@ void Submission::rebuild()
       theReport.last = theLast;
    }
    emit changed();
-}
-
-QString Submission::periodText() const
-{
-   if (theFirst.empty()) return QString();
-
-   int year = 0, month = 0, day = 0;
-   splitDate(theLast, &year, &month, &day);
-   if (theFirst == theLast) return QStringLiteral("%1 %2").arg(QString::fromStdString(dayLabel(theFirst)), QString::number(year));
-   return QStringLiteral("%1 to %2 %3").arg(QString::fromStdString(dayLabel(theFirst)), QString::fromStdString(dayLabel(theLast)), QString::number(year));
 }
 
 QString Submission::text() const

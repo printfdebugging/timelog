@@ -27,11 +27,7 @@ class Submission : public QObject
    QML_ELEMENT
    QML_UNCREATABLE("The controller owns the submission.")
 
-   // True while the panel holding it stands.
-   Q_PROPERTY(bool open READ open NOTIFY changed)
    Q_PROPERTY(QString category READ category NOTIFY changed)
-   // The days the report covers, as they are read rather than as they are written.
-   Q_PROPERTY(QString periodText READ periodText NOTIFY changed)
    // The report itself, which is what would be sent and what is copied.
    Q_PROPERTY(QString text READ text NOTIFY changed)
    // Where the report goes, as the method and the address.
@@ -50,15 +46,10 @@ class Submission : public QObject
    // The configuration and the log, which change only when the files are read again.
    void setSource(const Config &config, std::vector<Entry> entries);
 
-   bool open() const
-   {
-      return theOpen;
-   }
    QString category() const
    {
       return QString::fromStdString(theReport.category);
    }
-   QString periodText() const;
    QString text() const;
    QString address() const;
    bool anythingToSend() const;
@@ -81,10 +72,9 @@ class Submission : public QObject
       return theOutcomeGood;
    }
 
-   // Builds the report for those days and opens on it. It answers false where the configuration
-   // marks no server, since then there is nothing the window could do with what it built.
+   // Builds the report for those days. It answers false where the configuration marks no server,
+   // since then there is nothing the window could do with what it built.
    Q_INVOKABLE bool begin(const QString &first, const QString &last);
-   Q_INVOKABLE void close();
 
    // Asks before anything is sent. This is the one thing here that reaches outside the machine.
    Q_INVOKABLE void ask();
@@ -103,7 +93,6 @@ class Submission : public QObject
    std::string theLast;
 
    Report theReport;
-   bool theOpen = false;
    bool theAsking = false;
    QString theOutcome;
    bool theOutcomeGood = false;
