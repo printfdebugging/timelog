@@ -1,0 +1,122 @@
+# The configuration
+
+Everything the application reads lives in one directory, named by the `LOGS_HOME` environment
+variable. Three files sit in it.
+
+    log.txt       what happened
+    tasks.txt     what is meant to happen
+    config.toml   what the day is meant to be
+
+`docs/config.example.toml` is a working configuration to copy into that directory. Running the
+application against a directory that has no `config.toml` reports so on the bar along the bottom
+and draws nothing.
+
+## log.txt
+
+A line is a timestamp, a colon, a space, and the entry.
+
+    2026-09-26 11:20 +0530: office: cool: fixed the tile cache
+
+The stamp says when the entry **ended**. An entry runs from the stamp on the line above it to its
+own stamp, so writing a line closes whatever you were doing, and the first line of the file
+measures nothing. An entry whose text holds `***` is excluded entirely. An entry holding `**` is
+slack: it is counted and it is marked.
+
+The text is a chain of colon-separated pieces, coarse to fine. A prefix matches a whole piece, so
+`office` matches `office: cool` and never `officework`.
+
+An entry that runs through midnight is two entries, split at midnight. The evening part belongs to
+the day it began and the morning part to the day it ended. An entry ending exactly at midnight is
+the last of the day it ran in, drawn as `24:00`.
+
+## tasks.txt
+
+    - [ ] office: cool | weekly meeting (:every "thu" :at "14:00")
+    - [3] upkeep: care | water the plants (:every "everyday")
+    - [x] 2026-09-26 11:07 upkeep: food | breakfast
+
+A box, a chain, a bar, the words, and an optional list of fields at the end. A repeating task is
+never crossed off: its box counts the times it has been kept, and the log holds when each of them
+was.
+
+The fields are `:from`, `:to`, `:on`, `:at`, `:every`, `:deadline` and `:priority`. `:every` takes
+a day name, a list of them, or one of `"weekdays"`, `"weekends"` and `"everyday"`.
+
+## config.toml
+
+### groups
+
+A name, the label it is drawn with, and the prefixes that stand for it. A group with no `match`
+list stands for its own name.
+
+    [groups.office]
+    label = "Office"
+    match = ["office", "collabora"]
+
+### boxes
+
+An ordered list. A box is a group, a size and a place in the order, and it has **no hour of its
+own**. The first box is the anchor, which is sleep, and everything else follows it, so a day that
+starts late is a day that runs late rather than one that failed.
+
+    [[boxes]]
+    group = "office"
+    hours = 8
+    allows = ["upkeep", "health"]
+
+`hours` and `minutes` add together, so a box of an hour and a half names both. `allows` is for the
+body, not for other work: food, coffee, a shower, a stretch, an interruption. Time inside a box
+that matches its `allows` list is not marked wrong and does not count towards the box. Never put
+another project or another kind of work on that list, because the mark exists to catch exactly
+that.
+
+A box may name its own `label` and its own `match` list instead of taking the group's.
+
+### tasks
+
+A category to the tasks under it. This is what the entry field completes against. A category
+listing nothing stands on its own as a chain.
+
+    [tasks]
+    office = ["cool"]
+    upkeep = ["food", "care"]
+
+### server
+
+Where a report is submitted, per category. The application builds the report and hands it over;
+what goes on the wire belongs here rather than in the application.
+
+    [server.office]
+    url = "https://example.invalid/timesheet"
+    method = "POST"
+
+## The keys
+
+    j k        move the cursor, up and down
+    g g / G    to the top, to the bottom
+    1 2 3      the day, the month, the year
+    d m y      the same three
+    p n        the day before, the day after
+    t .        today
+    a          write an entry
+    return     change the words of the entry under the cursor
+    x          take the entry under the cursor out of the log
+    r          read the files again
+    q          close
+
+While the entry field is open, tab takes the completion, return writes the line and escape gives
+up.
+
+## The command line
+
+    timelog                          open on today
+    timelog --date 2026-09-26        open on another day
+    timelog --view month             open on the month rather than the day
+    timelog --check                  read the files, print what came out, and stop
+    timelog --shot page.png          write the window to a file once it is drawn, and stop
+
+`--check` and `--shot` need no display, so a machine with none can still say whether the log is
+being read the way it should be. Under X11 or Wayland `--shot` needs the platform to be forced to
+one that draws off screen:
+
+    LOGS_HOME=~/logs QT_QPA_PLATFORM=offscreen timelog --shot page.png

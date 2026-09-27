@@ -1,0 +1,58 @@
+# The configuration the tests are measured against, and the log the application is started on when
+# it is run out of the tree.
+
+[groups.sleep]
+label = "Sleep"
+match = ["sleep"]
+
+[groups.upkeep]
+label = "Upkeep"
+match = ["upkeep"]
+
+[groups.reading]
+label = "Reading"
+match = ["reading"]
+
+[groups.office]
+label = "Office"
+match = ["office"]
+
+[groups.exercise]
+label = "Exercise"
+match = ["health"]
+
+[groups.editor]
+label = "Editor"
+match = ["editor"]
+
+[[boxes]]
+group = "sleep"
+hours = 8
+
+[[boxes]]
+group = "reading"
+hours = 1
+allows = ["upkeep"]
+
+[[boxes]]
+group = "office"
+hours = 8
+allows = ["upkeep", "health"]
+
+[[boxes]]
+group = "exercise"
+minutes = 30
+
+[[boxes]]
+group = "editor"
+hours = 4
+allows = ["upkeep"]
+
+[tasks]
+upkeep = ["food", "care"]
+office = ["cool"]
+reading = ["book"]
+
+[server.office]
+url = "https://example.invalid/timesheet"
+method = "POST"

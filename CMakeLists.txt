@@ -120,6 +120,12 @@ install(
 )
 
 install(
+   FILES docs/config.example.toml
+   DESTINATION ${CMAKE_INSTALL_DATADIR}/timelog
+   COMPONENT dist
+)
+
+install(
    TARGETS timelog-core timelog-models timelog-flags timelog-sanitizers
    EXPORT timelog-targets
    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT dev
