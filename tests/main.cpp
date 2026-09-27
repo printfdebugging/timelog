@@ -148,6 +148,9 @@ class TimelogTests : public QObject
    void slackCountsOnlyWhenItIsAskedFor();
    void theTaskDepthSplitsAnAreaIntoWhatWasDoneUnderIt();
    void theBusiestSingleSeriesIsKeptApartFromTheBusiestDay();
+   void aTaskSentBelowSplitsTheSeriesItBelongsTo();
+   void aSeriesWithNothingBelowItKeepsTheWholeOfItsRun();
+   void theScaleOfBothSidesCoversEachOfThem();
    void aSwatchGoesOnTheRowsTheDepthGivesASeries();
    void aBoxSwitchedOffLeavesTheColoursAndTheTreeWhereTheyWere();
 
@@ -799,6 +802,81 @@ void TimelogTests::theBusiestSingleSeriesIsKeptApartFromTheBusiestDay()
    QCOMPARE(less.seriesHigh, 480);
 }
 
+void TimelogTests::aTaskSentBelowSplitsTheSeriesItBelongsTo()
+{
+   // The side is a property of a task, so at the area depth one series can have work on both sides
+   // of the axis at once. Upkeep is food and care; only the food is sent under.
+   const ChartData chart = chartOf(fixtureEntries(), chartFirst, chartLast, Depth::Area, false, {}, { "upkeep / food" });
+
+   const ChartSeries *upkeep = seriesNamed(chart, "upkeep");
+   QVERIFY(upkeep != nullptr);
+   QCOMPARE(upkeep->perDay, std::vector<int>({ 0, 75, 120, 0 }));
+   QCOMPARE(upkeep->down, std::vector<int>({ 0, 75, 90, 0 }));
+   QCOMPARE(upkeep->up, std::vector<int>({ 0, 0, 30, 0 }));
+
+   // Whichever side a day's minutes were put on, the two add back up to the whole of it.
+   for (const auto &one : chart.series)
+      for (size_t at = 0; at < one.perDay.size(); ++at) QCOMPARE(one.up[at] + one.down[at], one.perDay[at]);
+
+   // The legend says which rows are under, and a group says so when any one of its tasks is.
+   QCOMPARE(chart.tree[3].name, std::string("upkeep"));
+   QVERIFY(chart.tree[3].below);
+   QCOMPARE(chart.tree[3].leaves[0].key, std::string("upkeep / food"));
+   QVERIFY(chart.tree[3].leaves[0].below);
+   QVERIFY(!chart.tree[3].leaves[1].below);
+   QVERIFY(!chart.tree[0].below);
+
+   // Sending every task of a group under puts the whole series there.
+   const ChartData both = chartOf(fixtureEntries(), chartFirst, chartLast, Depth::Area, false, {}, { "upkeep / food", "upkeep / care" });
+   QCOMPARE(seriesNamed(both, "upkeep")->down, std::vector<int>({ 0, 75, 120, 0 }));
+   QCOMPARE(seriesNamed(both, "upkeep")->up, std::vector<int>({ 0, 0, 0, 0 }));
+}
+
+void TimelogTests::aSeriesWithNothingBelowItKeepsTheWholeOfItsRun()
+{
+   const ChartData chart = chartOf(fixtureEntries(), chartFirst, chartLast, Depth::Area, false, {}, { "upkeep / food" });
+
+   // Sleep was not sent anywhere, so the whole of it is still above the axis.
+   const ChartSeries *sleep = seriesNamed(chart, "sleep");
+   QVERIFY(sleep != nullptr);
+   QCOMPARE(sleep->up, sleep->perDay);
+   QCOMPARE(sleep->down, std::vector<int>({ 0, 0, 0, 0 }));
+
+   // With nothing sent under at all, every series is whole and nothing is below the axis.
+   const ChartData plain = fixtureChart(Depth::Area, false);
+   for (const auto &one : plain.series)
+   {
+      QCOMPARE(one.up, one.perDay);
+      QCOMPARE(one.down, std::vector<int>(one.perDay.size(), 0));
+   }
+   QCOMPARE(plain.downHigh, 0);
+   QCOMPARE(plain.upHigh, plain.dayHigh);
+}
+
+void TimelogTests::theScaleOfBothSidesCoversEachOfThem()
+{
+   const ChartData chart = chartOf(fixtureEntries(), chartFirst, chartLast, Depth::Area, false, {}, { "upkeep / food" });
+
+   // The twenty-sixth is the busiest day either way up: twenty-two hours and ten minutes above the
+   // axis and an hour and a half under it.
+   QCOMPARE(chart.upHigh, 1330);
+   QCOMPARE(chart.downHigh, 90);
+
+   // The whole of a day is still the whole of it, whichever side its minutes were put on.
+   QCOMPARE(chart.dayHigh, 1420);
+   QCOMPARE(chart.upHigh + chart.downHigh, chart.dayHigh);
+
+   // The two are counted apart, so a day that is the deepest need not be the tallest.
+   const ChartData office = chartOf(fixtureEntries(), chartFirst, chartLast, Depth::Area, false, {}, { "office / cool" });
+   QCOMPARE(office.downHigh, 475);
+   QCOMPARE(office.upHigh, 945);
+
+   // Sending everything under leaves nothing above it.
+   const ChartData all = chartOf(fixtureEntries(), chartFirst, chartLast, Depth::Area, false, {}, { "sleep", "office / cool", "editor / roots", "upkeep / food", "upkeep / care", "reading / book", "health", "officework" });
+   QCOMPARE(all.upHigh, 0);
+   QCOMPARE(all.downHigh, all.dayHigh);
+}
+
 void TimelogTests::aSwatchGoesOnTheRowsTheDepthGivesASeries()
 {
    const ChartData area = fixtureChart(Depth::Area, false);
@@ -918,8 +996,7 @@ void TimelogTests::aReportGoesOnTheWireAsAFieldADay()
    // A day the period has nothing on is not sent as an empty field.
    QCOMPARE(static_cast<int>(fields.size()), 2);
    QCOMPARE(fields[0].name, std::string("2026-09-25"));
-   QCOMPARE(fields[0].value,
-            std::string("4:50 cool: comments rework\n2:45 cool: tile cache\n1:50 cool: review round ** interrupted"));
+   QCOMPARE(fields[0].value, std::string("4:50 cool: comments rework\n2:45 cool: tile cache\n1:50 cool: review round ** interrupted"));
    QCOMPARE(fields[1].name, std::string("2026-09-26"));
    QVERIFY(fields[1].value.find("cool: ") != std::string::npos);
 

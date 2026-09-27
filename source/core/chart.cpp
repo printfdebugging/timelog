@@ -87,7 +87,7 @@ std::string dayLabel(const std::string &date)
    return std::to_string(day) + " " + shortMonthName(month);
 }
 
-ChartData chartOf(const std::vector<Entry> &entries, const std::string &first, const std::string &last, Depth depth, bool countSlack, const std::vector<std::string> &hidden)
+ChartData chartOf(const std::vector<Entry> &entries, const std::string &first, const std::string &last, Depth depth, bool countSlack, const std::vector<std::string> &hidden, const std::vector<std::string> &below)
 {
    ChartData held;
    if (first.empty() || last.empty() || first > last) return held;
@@ -117,17 +117,38 @@ ChartData chartOf(const std::vector<Entry> &entries, const std::string &first, c
    }
 
    const std::set<std::string> gone(hidden.begin(), hidden.end());
+   const std::set<std::string> under(below.begin(), below.end());
+
+   // Three runs a series: the whole of it, and the part of it on each side of the axis. The side
+   // is a property of the task rather than of the series, so one series can have work on both.
+   struct Spent
+   {
+      std::vector<int> all;
+      std::vector<int> up;
+      std::vector<int> down;
+   };
 
    std::map<std::string, int> shown;
-   std::map<std::string, std::vector<int>> spent;
+   std::map<std::string, Spent> spent;
    for (const auto &row : rows)
    {
-      if (gone.count(chainKey(row.chain)) != 0) continue;
+      const std::string task = chainKey(row.chain);
+      if (gone.count(task) != 0) continue;
       const std::string key = keyAt(row.chain, depth);
       shown[key] += row.minutes;
+
       auto found = spent.find(key);
-      if (found == spent.end()) found = spent.emplace(key, std::vector<int>(held.days.size(), 0)).first;
-      found->second[place[row.day]] += row.minutes;
+      if (found == spent.end())
+      {
+         const std::vector<int> empty(held.days.size(), 0);
+         found = spent.emplace(key, Spent { empty, empty, empty }).first;
+      }
+      const size_t at = place[row.day];
+      found->second.all[at] += row.minutes;
+      if (under.count(task) != 0)
+         found->second.down[at] += row.minutes;
+      else
+         found->second.up[at] += row.minutes;
    }
 
    for (const auto &pair : longestFirst(shown))
@@ -137,7 +158,9 @@ ChartData chartOf(const std::vector<Entry> &entries, const std::string &first, c
       one.minutes = pair.second;
       const auto colour = colourOf.find(pair.first);
       one.colour = colour == colourOf.end() ? 0 : colour->second;
-      one.perDay = spent[pair.first];
+      one.perDay = spent[pair.first].all;
+      one.up = spent[pair.first].up;
+      one.down = spent[pair.first].down;
       held.minutes += one.minutes;
       held.series.push_back(one);
    }
@@ -145,12 +168,18 @@ ChartData chartOf(const std::vector<Entry> &entries, const std::string &first, c
    for (size_t at = 0; at < held.days.size(); ++at)
    {
       int total = 0;
+      int above = 0;
+      int beneath = 0;
       for (const auto &one : held.series)
       {
          total += one.perDay[at];
+         above += one.up[at];
+         beneath += one.down[at];
          held.seriesHigh = std::max(held.seriesHigh, one.perDay[at]);
       }
       held.dayHigh = std::max(held.dayHigh, total);
+      held.upHigh = std::max(held.upHigh, above);
+      held.downHigh = std::max(held.downHigh, beneath);
    }
 
    // The tree holds everything the period has, ticked or not, so a box keeps its place while it is
@@ -183,6 +212,8 @@ ChartData chartOf(const std::vector<Entry> &entries, const std::string &first, c
          leaf.minutes = child.second;
          const auto tint = colourOf.find(leaf.key);
          if (tint != colourOf.end()) leaf.colour = tint->second;
+         leaf.below = under.count(leaf.key) != 0;
+         if (leaf.below) group.below = true;
          group.leaves.push_back(leaf);
       }
 
