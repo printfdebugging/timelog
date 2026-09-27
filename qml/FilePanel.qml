@@ -90,6 +90,27 @@ Rectangle {
       };
    }
 
+   // Return at the end of a task line opens the next one already boxed, the way a list does in an
+   // editor. A box with nothing written after it is the end of the list, so the line is emptied
+   // instead and the next one starts bare.
+   function openLine() {
+      const line = panel.lineNow();
+      const box = /^(\s*)-\s*\[([^\]]*)\]\s?(.*)$/.exec(line.text);
+
+      if (!box || line.at < line.text.length) {
+         area.insert(area.cursorPosition, "\n");
+         return;
+      }
+
+      if (box[3].trim().length === 0) {
+         area.remove(line.opened, line.opened + line.text.length);
+         area.insert(area.cursorPosition, "\n");
+         return;
+      }
+
+      area.insert(area.cursorPosition, "\n" + box[1] + "- [ ] ");
+   }
+
    // Offered only when it is asked for, so it is never in the way of typing.
    function offer() {
       if (panel.file !== "tasks.txt")
@@ -207,6 +228,12 @@ Rectangle {
                   // it under the hand.
                   choices.close();
                }
+               return;
+            }
+
+            if (panel.file === "tasks.txt" && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+               panel.openLine();
+               event.accepted = true;
                return;
             }
 
