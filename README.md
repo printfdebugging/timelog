@@ -26,6 +26,14 @@ hold and which keys the window takes.
 Qt 6.5 or later comes from the system. The one thing vendored is the TOML reader, which is a git
 submodule under `vendor/`.
 
+## The sanitizers
+
+The debug build carries the address and undefined-behaviour sanitizers, so `make run` and
+`make test` are already checked runs. `tooling/leaks.supp` names the blocks Qt leaks by design --
+it starts FreeType on the scene graph thread and never takes it down -- and the Makefile points
+the leak checker at it, so anything the checker does report belongs to this application. To see
+the whole of what it found, run the binary with `LSAN_OPTIONS=` set to nothing.
+
 ## Looking at it without a display
 
     LOGS_HOME=$PWD/tests/fixtures ./build/Debug/bin/timelog --check

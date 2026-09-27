@@ -5,6 +5,12 @@ export CXX     := clang++
 # than left to whatever cmake would pick.
 JOBS ?= 3
 
+# The debug build carries the sanitizers, and the leak checker reports the same
+# three kilobytes of Qt's on every exit. The file names what is the toolkit's, so
+# that a leak that is reported is one of ours. Run the binary without this to see
+# the whole of what the checker found.
+export LSAN_OPTIONS := suppressions=$(CURDIR)/tooling/leaks.supp:print_suppressions=0
+
 run: debug
 	./build/Debug/bin/timelog
 

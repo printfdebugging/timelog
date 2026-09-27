@@ -1,0 +1,12 @@
+# What the leak checker is told to pass over, so that what it does report is ours.
+#
+# Qt starts FreeType on the scene graph's own thread, which is where the threaded render loop
+# draws, and nothing takes it down again before the process leaves. The whole of it is allocated
+# under FT_Init_FreeType from libQt6Gui and comes to about three kilobytes in thirty-odd blocks,
+# every one of them reported on every exit.
+#
+# Nothing here names a file of this application. Take the file away and run again the moment a
+# leak is suspected of being ours.
+
+leak:libfreetype
+leak:libQt6Gui
