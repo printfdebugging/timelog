@@ -107,6 +107,47 @@ Report buildReport(const Config &config, const std::vector<Entry> &entries, cons
    return report;
 }
 
+std::vector<ReportField> reportFields(const Report &report)
+{
+   std::vector<ReportField> held;
+   for (const auto &day : report.days) held.push_back(ReportField { day.date, day.body });
+   return held;
+}
+
+std::string percentEncoded(const std::string &text)
+{
+   static const char *digits = "0123456789ABCDEF";
+   std::string held;
+   held.reserve(text.size());
+   for (const char letter : text)
+   {
+      const unsigned char one = static_cast<unsigned char>(letter);
+      const bool plain = (one >= 'A' && one <= 'Z') || (one >= 'a' && one <= 'z') || (one >= '0' && one <= '9') || one == '-' || one == '.' || one == '_' || one == '~';
+      if (plain)
+      {
+         held.push_back(static_cast<char>(one));
+         continue;
+      }
+      held.push_back('%');
+      held.push_back(digits[one >> 4]);
+      held.push_back(digits[one & 0x0f]);
+   }
+   return held;
+}
+
+std::string formBody(const std::vector<ReportField> &fields)
+{
+   std::string held;
+   for (const auto &field : fields)
+   {
+      if (!held.empty()) held.push_back('&');
+      held += percentEncoded(field.name);
+      held.push_back('=');
+      held += percentEncoded(field.value);
+   }
+   return held;
+}
+
 std::string reportText(const Report &report)
 {
    std::ostringstream held;

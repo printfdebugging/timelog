@@ -49,4 +49,23 @@ Report buildReport(const Config &config, const std::vector<Entry> &entries, cons
 // The report as the plain text that :Report prints.
 std::string reportText(const Report &report);
 
+// One field of the form a report is sent as.
+struct ReportField
+{
+   std::string name;
+   std::string value;
+};
+
+// The report as the form the far end expects: one field per day, named by the date and holding
+// that day's body. A day the period has nothing on for the category is not a field at all, so a
+// week with two days worked sends two fields.
+std::vector<ReportField> reportFields(const Report &report);
+
+// The fields as the body of an application/x-www-form-urlencoded request.
+std::string formBody(const std::vector<ReportField> &fields);
+
+// One piece of such a body, with everything but the unreserved characters written as a percent and
+// two digits.
+std::string percentEncoded(const std::string &text);
+
 }  // namespace timelog

@@ -150,6 +150,8 @@ class TimelogTests : public QObject
    void aValueOpeningWithADollarIsReadFromTheEnvironment();
 
    void theReportStripsTheCategoryAndSortsLongestFirst();
+   void aReportGoesOnTheWireAsAFieldADay();
+   void aPeriodWithNothingInItSendsNothing();
 
    void writingAnEntryPutsItOnTheEndOfTheLog();
    void editingAnEntryLeavesItsStampAlone();
@@ -885,6 +887,44 @@ void TimelogTests::theReportStripsTheCategoryAndSortsLongestFirst()
 
    // "officework" never reaches the report, because it is not under office.
    QVERIFY(report.days[1].body.find("officework") == std::string::npos);
+}
+
+void TimelogTests::aReportGoesOnTheWireAsAFieldADay()
+{
+   const Report report = buildReport(fixtureConfig(), fixtureEntries(), "office", "2026-09-24", "2026-09-27");
+   const std::vector<ReportField> fields = reportFields(report);
+
+   // Four days were asked for and two of them have office on them, so two fields go on the wire.
+   // A day the period has nothing on is not sent as an empty field.
+   QCOMPARE(static_cast<int>(fields.size()), 2);
+   QCOMPARE(fields[0].name, std::string("2026-09-25"));
+   QCOMPARE(fields[0].value, std::string("9:25 cool"));
+   QCOMPARE(fields[1].name, std::string("2026-09-26"));
+   QCOMPARE(fields[1].value, std::string("7:55 cool"));
+
+   // A day is one field however many lines it holds, and the lines are joined with newlines.
+   QVERIFY(fields[0].value.find('\n') == std::string::npos);
+
+   // The body pairs each name with its value and joins the pairs with an ampersand. A colon, a
+   // space and a newline are none of them unreserved, so each is written out as a percent and two
+   // digits.
+   QCOMPARE(percentEncoded("9:25 cool"), std::string("9%3A25%20cool"));
+   QCOMPARE(percentEncoded("a\nb"), std::string("a%0Ab"));
+   QCOMPARE(percentEncoded("2026-09-25"), std::string("2026-09-25"));
+   QCOMPARE(formBody(fields), std::string("2026-09-25=9%3A25%20cool&2026-09-26=7%3A55%20cool"));
+}
+
+void TimelogTests::aPeriodWithNothingInItSendsNothing()
+{
+   // A week the log says nothing about for this category.
+   const Report quiet = buildReport(fixtureConfig(), fixtureEntries(), "office", "2026-08-01", "2026-08-07");
+   QCOMPARE(static_cast<int>(quiet.days.size()), 0);
+   QVERIFY(reportFields(quiet).empty());
+   QCOMPARE(formBody(reportFields(quiet)), std::string());
+
+   // A category the log holds nothing under does the same over a period that is otherwise busy.
+   const Report none = buildReport(fixtureConfig(), fixtureEntries(), "gardening", "2026-09-24", "2026-09-27");
+   QVERIFY(reportFields(none).empty());
 }
 
 void TimelogTests::writingAnEntryPutsItOnTheEndOfTheLog()
