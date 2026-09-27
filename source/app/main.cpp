@@ -4,19 +4,23 @@
 // machine with none can still say whether the log is being read the way it should be. --shot
 // writes the window to a PNG file once it has been drawn and then closes, which is how the page
 // itself is looked at on such a machine. --date opens on a day other than today, and --view on
-// the month or the year rather than the day.
+// the month, the year or the chart rather than the day. --pointer puts the pointer somewhere on
+// the page before the grab, and with a third number presses, drags that far sideways and lets go;
+// given more than once it works through them one after another, so a run of clicks can be made.
 
 #include <QDir>
 #include <QGuiApplication>
 #include <QImage>
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
+#include <QMouseEvent>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QTextStream>
 #include <QTimer>
 
 #include <cstdio>
+#include <memory>
 
 #include "timelog/calendar.hpp"
 #include "timelog/day.hpp"
@@ -33,6 +37,28 @@ void chooseStyle()
    const bool fluent = styles.exists("FluentWinUI3");
    QQuickStyle::setStyle(fluent ? "FluentWinUI3" : "Basic");
    QQuickStyle::setFallbackStyle("Basic");
+}
+
+// Puts the pointer on the page before it is grabbed, so the hover and the drag can be looked at on
+// a machine that has no mouse. A third number presses at the spot, drags that far sideways and
+// lets go, which is how the panning is checked.
+void pointAt(QQuickWindow *window, const QList<qreal> &at)
+{
+   const QPointF where(at[0], at[1]);
+   const auto send = [window](QEvent::Type type, const QPointF &spot, Qt::MouseButton button, Qt::MouseButtons held)
+   {
+      QMouseEvent event(type, spot, window->mapToGlobal(spot), button, held, Qt::NoModifier);
+      QCoreApplication::sendEvent(window, &event);
+   };
+
+   send(QEvent::MouseMove, where, Qt::NoButton, Qt::NoButton);
+   if (at.size() < 3) return;
+
+   const QPointF to = where + QPointF(at[2], 0);
+   send(QEvent::MouseButtonPress, where, Qt::LeftButton, Qt::LeftButton);
+   send(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+   send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+   send(QEvent::MouseMove, to, Qt::NoButton, Qt::NoButton);
 }
 
 int check()
@@ -95,6 +121,7 @@ int main(int argc, char *argv[])
    QString shot;
    QString date;
    QString view;
+   QList<QList<qreal>> pointers;
    for (int at = 1; at < argc; ++at)
    {
       const QString said = QString::fromLocal8Bit(argv[at]);
@@ -102,6 +129,19 @@ int main(int argc, char *argv[])
       if (said == "--shot" && at + 1 < argc) shot = QString::fromLocal8Bit(argv[at + 1]);
       if (said == "--date" && at + 1 < argc) date = QString::fromLocal8Bit(argv[at + 1]);
       if (said == "--view" && at + 1 < argc) view = QString::fromLocal8Bit(argv[at + 1]);
+      if (said == "--pointer")
+      {
+         QList<qreal> held;
+         while (at + 1 < argc && held.size() < 3)
+         {
+            bool read = false;
+            const qreal one = QString::fromLocal8Bit(argv[at + 1]).toDouble(&read);
+            if (!read) break;
+            held.append(one);
+            at += 1;
+         }
+         if (held.size() >= 2) pointers.append(held);
+      }
    }
 
    QGuiApplication application(argc, argv);
@@ -142,14 +182,31 @@ int main(int argc, char *argv[])
 
    if (!shot.isEmpty())
    {
-      // The grab has to wait for a frame to have been drawn, so it hangs off the first one the
-      // window reports rather than off a timer of its own.
-      QObject::connect(window, &QQuickWindow::afterRendering, &application, [window, shot]
-                       {
-         const QImage held = window->grabWindow();
-         if (!held.save(shot)) QCoreApplication::exit(1);
-         else QCoreApplication::quit(); },
-                       Qt::QueuedConnection);
+      // The grab has to wait for a frame to have been drawn, so it hangs off the frames the window
+      // reports rather than off a timer of its own. Each pointer is put on the page on a frame of
+      // its own, and the grab comes a frame after the last of them, once what they changed has
+      // been drawn.
+      auto frame = std::make_shared<int>(0);
+      QObject::connect(
+          window, &QQuickWindow::afterRendering, &application, [window, shot, pointers, frame]
+          {
+            const int at = (*frame)++;
+            if (at < pointers.size())
+            {
+               pointAt(window, pointers.at(at));
+               window->update();
+               return;
+            }
+            if (at == pointers.size() && !pointers.isEmpty())
+            {
+               window->update();
+               return;
+            }
+            const QImage held = window->grabWindow();
+            if (!held.save(shot)) QCoreApplication::exit(1);
+            else QCoreApplication::quit(); },
+          Qt::QueuedConnection
+      );
    }
 
    return application.exec();
