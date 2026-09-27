@@ -16,7 +16,6 @@ Controller::Controller(QObject *parent)
     , theStore(Store::homeFromEnvironment())
     , theTimeline(std::make_unique<TimelineModel>())
     , theAhead(std::make_unique<AheadModel>())
-    , theMonth(std::make_unique<MonthModel>())
     , theMonthTotals(std::make_unique<MonthTotalsModel>())
     , theChart(std::make_unique<ChartModel>())
     , theReport(std::make_unique<ReportModel>())
@@ -81,7 +80,6 @@ void Controller::refill(bool reread)
    theOwedText = QString::fromStdString(spanText(day.owed));
 
    const MonthGrid month = monthOf(config, entries, date, today);
-   theMonth->setDays(month.days);
    theMonthTotals->setTotals(month.totals);
    theMonthName = QString::fromStdString(month.name);
 

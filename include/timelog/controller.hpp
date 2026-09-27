@@ -37,7 +37,6 @@ class Controller : public QObject
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
    Q_PROPERTY(timelog::TimelineModel *timeline READ timeline CONSTANT)
    Q_PROPERTY(timelog::AheadModel *ahead READ aheadRows CONSTANT)
-   Q_PROPERTY(timelog::MonthModel *month READ month CONSTANT)
    Q_PROPERTY(timelog::MonthTotalsModel *monthTotals READ monthTotals CONSTANT)
    Q_PROPERTY(timelog::ChartModel *chart READ chart CONSTANT)
    Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
@@ -82,10 +81,6 @@ class Controller : public QObject
    AheadModel *aheadRows() const
    {
       return theAhead.get();
-   }
-   MonthModel *month() const
-   {
-      return theMonth.get();
    }
    MonthTotalsModel *monthTotals() const
    {
@@ -143,7 +138,6 @@ class Controller : public QObject
 
    std::unique_ptr<TimelineModel> theTimeline;
    std::unique_ptr<AheadModel> theAhead;
-   std::unique_ptr<MonthModel> theMonth;
    std::unique_ptr<MonthTotalsModel> theMonthTotals;
    std::unique_ptr<ChartModel> theChart;
    std::unique_ptr<ReportModel> theReport;

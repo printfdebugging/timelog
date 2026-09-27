@@ -158,7 +158,7 @@ int check()
    out << "ahead      " << static_cast<int>(rest.size()) << "\n";
 
    const timelog::MonthGrid month = timelog::monthOf(store.config(), store.entries(), date, today);
-   out << "month      " << static_cast<int>(month.days.size()) << " days, "
+   out << "month      " << month.days << " days, "
        << static_cast<int>(month.totals.size()) << " totals\n";
 
    return 0;

@@ -7,54 +7,6 @@
 namespace timelog
 {
 
-namespace
-{
-
-bool anyBoxWants(const Config &config, const std::string &text)
-{
-   for (const auto &box : config.boxes)
-   {
-      const std::vector<std::string> &match = config.matchOf(box);
-      if (!match.empty() && matchesAny(text, match)) return true;
-   }
-   return false;
-}
-
-}  // namespace
-
-std::map<std::string, std::vector<Entry>> byDate(const std::vector<Entry> &entries)
-{
-   std::map<std::string, std::vector<Entry>> held;
-   for (const auto &entry : entries) held[entry.date].push_back(entry);
-   return held;
-}
-
-std::array<HourCell, 24> hoursOfDay(const Config &config, const std::vector<Entry> &entries)
-{
-   std::array<HourCell, 24> held {};
-   std::array<int, 24> weight {};
-   held.fill(HourCell::Blank);
-   weight.fill(0);
-
-   for (const auto &entry : entries)
-   {
-      const HourCell verdict = anyBoxWants(config, entry.text) ? HourCell::Good : HourCell::Bad;
-      const int from = entry.start;
-      const int to = entry.start + entry.minutes;
-      for (int hour = 0; hour < 24; ++hour)
-      {
-         const int covered = std::min(to, 60 * (hour + 1)) - std::max(from, 60 * hour);
-         if (covered > 0 && covered > weight[static_cast<size_t>(hour)])
-         {
-            weight[static_cast<size_t>(hour)] = covered;
-            held[static_cast<size_t>(hour)] = verdict;
-         }
-      }
-   }
-
-   return held;
-}
-
 MonthGrid monthOf(const Config &config, const std::vector<Entry> &entries, const std::string &date, const std::string &today)
 {
    MonthGrid grid;
@@ -64,38 +16,23 @@ MonthGrid monthOf(const Config &config, const std::vector<Entry> &entries, const
    grid.month = month;
    grid.name = monthName(month);
 
-   const std::map<std::string, std::vector<Entry>> held = byDate(entries);
-   const int last = daysInMonth(year, month);
+   const std::string first = dateString(year, month, 1);
+   const std::string last = std::min(dateString(year, month, daysInMonth(year, month)), today);
+   if (last < first) return grid;
 
-   for (int number = 1; number <= last; ++number)
-   {
-      const std::string when = dateString(year, month, number);
-      if (when > today) continue;
-
-      MonthDay row;
-      row.date = when;
-      row.day = number;
-      row.weekday = shortWeekdayName(weekdayOf(when));
-
-      const auto found = held.find(when);
-      const std::vector<Entry> mine = found == held.end() ? std::vector<Entry>() : found->second;
-      row.hours = hoursOfDay(config, mine);
-      grid.days.push_back(row);
-   }
+   for (std::string when = first; when <= last; when = shiftDate(when, 1)) grid.days += 1;
 
    for (const auto &box : config.boxes)
    {
-      const int wants = Config::minutesOf(box) * static_cast<int>(grid.days.size());
+      const int wants = Config::minutesOf(box) * grid.days;
       if (wants <= 0) continue;
 
       const std::vector<std::string> &match = config.matchOf(box);
       int done = 0;
-      for (const auto &row : grid.days)
+      for (const auto &entry : entries)
       {
-         const auto found = held.find(row.date);
-         if (found == held.end()) continue;
-         for (const auto &entry : found->second)
-            if (!match.empty() && matchesAny(entry.text, match)) done += entry.minutes;
+         if (entry.date < first || entry.date > last) continue;
+         if (!match.empty() && matchesAny(entry.text, match)) done += entry.minutes;
       }
 
       MonthTotal total;

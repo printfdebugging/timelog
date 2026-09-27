@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <array>
-#include <map>
 #include <string>
 #include <vector>
 
@@ -12,25 +10,6 @@
 
 namespace timelog
 {
-
-enum class HourCell
-{
-   // Nothing was written over that hour.
-   Blank,
-   // The hour went to a box.
-   Good,
-   // The hour went to nothing the day asked for.
-   Bad
-};
-
-struct MonthDay
-{
-   std::string date;
-   // The day of the month, and the first two letters of its weekday name.
-   int day = 0;
-   std::string weekday;
-   std::array<HourCell, 24> hours {};
-};
 
 struct MonthTotal
 {
@@ -44,15 +23,11 @@ struct MonthGrid
    int year = 0;
    int month = 0;
    std::string name;
-   std::vector<MonthDay> days;
+   // The days of the month counted so far, which is what each box is asked for that many times
+   // over.
+   int days = 0;
    std::vector<MonthTotal> totals;
 };
-
-// The entries of the log grouped by the day they belong to.
-std::map<std::string, std::vector<Entry>> byDate(const std::vector<Entry> &entries);
-
-// The twenty-four hours of a day, each judged by the entry that covered most of it.
-std::array<HourCell, 24> hoursOfDay(const Config &config, const std::vector<Entry> &entries);
 
 // The month the date falls in, up to and including today, with one line per box saying what it had
 // against what it owed over those days.
