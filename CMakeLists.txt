@@ -18,7 +18,7 @@ if(CCACHE_PROGRAM)
    set(CMAKE_CXX_COMPILER_LAUNCHER "ccache")
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Qml Test)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Test)
 qt_standard_project_setup(REQUIRES 6.5)
 
 add_subdirectory(vendor/tomlplusplus)
@@ -72,10 +72,28 @@ target_include_directories(timelog-models PRIVATE
 target_link_libraries(timelog-models PUBLIC Qt6::Core Qt6::Qml)
 target_link_libraries(timelog-models PRIVATE timelog-sanitizers timelog-core)
 
+set_source_files_properties(qml/Solarized.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(timelog-models
    URI Timelog
    VERSION 1.0
+   QML_FILES
+      qml/Main.qml
+      qml/DayView.qml
+      qml/MonthView.qml
+      qml/YearView.qml
+      qml/Meter.qml
+      qml/Solarized.qml
+      qml/EntryField.qml
+      qml/StackLayoutLike.qml
 )
+
+qt_add_executable(timelog source/app/main.cpp)
+target_link_libraries(timelog PRIVATE
+   timelog-flags timelog-core timelog-models timelog-modelsplugin
+   Qt6::Core Qt6::Gui Qt6::Quick Qt6::QuickControls2
+)
+set_target_properties(timelog PROPERTIES WIN32_EXECUTABLE FALSE MACOSX_BUNDLE FALSE)
 
 enable_testing()
 add_executable(timelog-tests tests/main.cpp)
@@ -95,6 +113,11 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
       ${CMAKE_CURRENT_SOURCE_DIR}/.clangd @ONLY
    )
 endif()
+
+install(
+   TARGETS timelog
+   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT dist
+)
 
 install(
    TARGETS timelog-core timelog-models timelog-flags timelog-sanitizers
