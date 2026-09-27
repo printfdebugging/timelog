@@ -1,0 +1,488 @@
+#include "timelog/chartitem.hpp"
+
+#include <QFontMetricsF>
+#include <QPainter>
+#include <QPainterPath>
+
+#include <algorithm>
+#include <cmath>
+
+namespace timelog
+{
+
+namespace
+{
+
+// The room the numbers down the left and the days along the bottom take.
+constexpr qreal theGutter = 52;
+constexpr qreal theFooting = 24;
+constexpr qreal theCeiling = 12;
+constexpr qreal theMargin = 14;
+
+// A hairline is put on a whole pixel. One that lands on a half pixel is spread over two rows of
+// them and reads thinner than it is.
+QRectF hairline(qreal x, qreal y, qreal wide, qreal high)
+{
+   return QRectF(std::round(x), std::round(y), std::max(1.0, std::round(wide)), std::max(1.0, std::round(high)));
+}
+
+// The slope at each point of a run of values, held back so that the curve through them never rises
+// above the higher of two neighbours or falls below the lower. A stacked band drawn from an
+// overshooting curve crosses the band under it, which is the one thing the shape must not do.
+std::vector<qreal> slopesOf(const std::vector<qreal> &values)
+{
+   const size_t count = values.size();
+   std::vector<qreal> slope(count, 0.0);
+   if (count < 2) return slope;
+
+   std::vector<qreal> delta(count - 1, 0.0);
+   for (size_t at = 0; at + 1 < count; ++at) delta[at] = values[at + 1] - values[at];
+
+   slope[0] = delta[0];
+   slope[count - 1] = delta[count - 2];
+   for (size_t at = 1; at + 1 < count; ++at) slope[at] = (delta[at - 1] + delta[at]) / 2;
+
+   for (size_t at = 0; at + 1 < count; ++at)
+   {
+      if (delta[at] == 0)
+      {
+         slope[at] = 0;
+         slope[at + 1] = 0;
+         continue;
+      }
+      const qreal one = slope[at] / delta[at];
+      const qreal other = slope[at + 1] / delta[at];
+      const qreal reach = one * one + other * other;
+      if (reach > 9)
+      {
+         const qreal hold = 3 / std::sqrt(reach);
+         slope[at] = hold * one * delta[at];
+         slope[at + 1] = hold * other * delta[at];
+      }
+   }
+
+   return slope;
+}
+
+}  // namespace
+
+ChartItem::ChartItem(QQuickItem *parent)
+    : QQuickPaintedItem(parent)
+{
+   setAntialiasing(true);
+   setRenderTarget(QQuickPaintedItem::FramebufferObject);
+}
+
+void ChartItem::setModel(ChartModel *model)
+{
+   if (model == theModel) return;
+   if (theModel != nullptr) disconnect(theModel, nullptr, this, nullptr);
+   theModel = model;
+   if (theModel != nullptr) connect(theModel, &ChartModel::chartChanged, this, [this]
+                                    { update(); });
+   emit modelChanged();
+   update();
+}
+
+void ChartItem::setShape(int shape)
+{
+   if (shape == theShape) return;
+   theShape = shape;
+   emit shapeChanged();
+   update();
+}
+
+void ChartItem::setFirstDay(qreal first)
+{
+   if (qFuzzyCompare(first, theFirstDay)) return;
+   theFirstDay = first;
+   emit windowChanged();
+   update();
+}
+
+void ChartItem::setDaysShown(qreal shown)
+{
+   const qreal wanted = std::max(2.0, shown);
+   if (qFuzzyCompare(wanted, theDaysShown)) return;
+   theDaysShown = wanted;
+   emit windowChanged();
+   update();
+}
+
+void ChartItem::setColours(const QVariantList &colours)
+{
+   theColours = colours;
+   emit paletteChanged();
+   update();
+}
+
+void ChartItem::setPaper(const QColor &colour)
+{
+   thePaper = colour;
+   emit paletteChanged();
+   update();
+}
+
+void ChartItem::setGrid(const QColor &colour)
+{
+   theGrid = colour;
+   emit paletteChanged();
+   update();
+}
+
+void ChartItem::setAxis(const QColor &colour)
+{
+   theAxis = colour;
+   emit paletteChanged();
+   update();
+}
+
+void ChartItem::setInk(const QColor &colour)
+{
+   theInk = colour;
+   emit paletteChanged();
+   update();
+}
+
+void ChartItem::setFaint(const QColor &colour)
+{
+   theFaint = colour;
+   emit paletteChanged();
+   update();
+}
+
+void ChartItem::setFace(const QString &face)
+{
+   theFace = face;
+   emit paletteChanged();
+   update();
+}
+
+void ChartItem::setHoverDay(int day)
+{
+   if (day == theHoverDay) return;
+   theHoverDay = day;
+   emit hoverChanged();
+   update();
+}
+
+void ChartItem::setHoverSeries(int series)
+{
+   if (series == theHoverSeries) return;
+   theHoverSeries = series;
+   emit hoverChanged();
+   update();
+}
+
+QRectF ChartItem::plot() const
+{
+   const qreal wide = std::max(20.0, width() - theGutter - theMargin);
+   const qreal high = std::max(20.0, height() - theCeiling - theFooting);
+   return QRectF(theGutter, theCeiling, wide, high);
+}
+
+int ChartItem::hourStep() const
+{
+   const int high = theModel == nullptr ? 0 : theModel->chart().dayHigh;
+   const int hours = std::max(1, (high + 59) / 60);
+   for (const int step : { 1, 2, 3, 4, 6, 8, 12, 24 })
+      if (hours / step <= 5) return step;
+   return 24;
+}
+
+int ChartItem::scaleMinutes() const
+{
+   const int high = theModel == nullptr ? 0 : theModel->chart().dayHigh;
+   const int hours = std::max(1, (high + 59) / 60);
+   const int step = hourStep();
+   return ((hours + step - 1) / step) * step * 60;
+}
+
+qreal ChartItem::dayWidth() const
+{
+   return plot().width() / std::max(2.0, theDaysShown);
+}
+
+qreal ChartItem::xOfDay(qreal day) const
+{
+   return plot().left() + (day + 0.5 - theFirstDay) * dayWidth();
+}
+
+qreal ChartItem::yOfMinutes(int minutes) const
+{
+   const QRectF room = plot();
+   return room.bottom() - static_cast<qreal>(minutes) / scaleMinutes() * room.height();
+}
+
+QColor ChartItem::colourAt(int at) const
+{
+   if (at < 0 || at >= theColours.size()) return theFaint;
+   return theColours.at(at).value<QColor>();
+}
+
+int ChartItem::dayAt(qreal x) const
+{
+   if (theModel == nullptr) return -1;
+   const int count = static_cast<int>(theModel->chart().days.size());
+   if (count == 0) return -1;
+   const QRectF room = plot();
+   if (x < room.left() || x > room.right()) return -1;
+   const int at = static_cast<int>(std::floor((x - room.left()) / dayWidth() + theFirstDay));
+   if (at < 0 || at >= count) return -1;
+   return at;
+}
+
+QVariantMap ChartItem::probe(qreal x, qreal y) const
+{
+   QVariantMap held;
+   held["found"] = false;
+   held["series"] = -1;
+
+   const int day = dayAt(x);
+   if (theModel == nullptr || day < 0) return held;
+
+   const ChartData &chart = theModel->chart();
+   held["day"] = QString::fromStdString(dayLabel(chart.days[static_cast<size_t>(day)]));
+   held["index"] = day;
+
+   int total = 0;
+   for (const auto &one : chart.series) total += one.perDay[static_cast<size_t>(day)];
+   held["total"] = QString::fromStdString(spanText(total));
+   held["logged"] = total > 0;
+
+   // The bands are walked from the axis up, which is the order they are stacked in, so the first
+   // one whose height covers the pointer is the one under it.
+   int below = 0;
+   for (size_t at = 0; at < chart.series.size(); ++at)
+   {
+      const int minutes = chart.series[at].perDay[static_cast<size_t>(day)];
+      if (minutes <= 0) continue;
+      const qreal top = yOfMinutes(below + minutes);
+      const qreal bottom = yOfMinutes(below);
+      if (y >= top && y <= bottom)
+      {
+         held["found"] = true;
+         held["series"] = static_cast<int>(at);
+         held["name"] = QString::fromStdString(chart.series[at].name);
+         held["spent"] = QString::fromStdString(spanText(minutes));
+         held["colour"] = chart.series[at].colour;
+         break;
+      }
+      below += minutes;
+   }
+
+   return held;
+}
+
+void ChartItem::paintGrid(QPainter *painter) const
+{
+   const QRectF room = plot();
+   const int scale = scaleMinutes();
+   const int step = hourStep() * 60;
+
+   QFont font(theFace);
+   font.setPixelSize(11);
+   painter->setFont(font);
+
+   for (int minutes = 0; minutes <= scale; minutes += step)
+   {
+      const qreal y = yOfMinutes(minutes);
+      painter->fillRect(hairline(room.left(), y, room.width(), 1), minutes == 0 ? theAxis : theGrid);
+      painter->setPen(theFaint);
+      painter->drawText(QRectF(0, y - 9, theGutter - 10, 18), Qt::AlignRight | Qt::AlignVCenter, QString::number(minutes / 60) + "h");
+   }
+}
+
+void ChartItem::paintDays(QPainter *painter) const
+{
+   if (theModel == nullptr) return;
+   const ChartData &chart = theModel->chart();
+   const int count = static_cast<int>(chart.days.size());
+   if (count == 0) return;
+
+   const QRectF room = plot();
+   QFont font(theFace);
+   font.setPixelSize(11);
+   painter->setFont(font);
+   const QFontMetricsF metrics(font);
+
+   // A label is only drawn where there is room for it and a gap after it, so the axis thins out
+   // rather than running its days into one another.
+   const qreal wanted = metrics.horizontalAdvance(QStringLiteral("00 Sep")) + 14;
+   const int every = std::max(1, static_cast<int>(std::ceil(wanted / dayWidth())));
+
+   painter->setPen(theFaint);
+   const int from = std::max(0, static_cast<int>(std::floor(theFirstDay)));
+   const int to = std::min(count - 1, static_cast<int>(std::ceil(theFirstDay + theDaysShown)));
+   for (int at = from; at <= to; ++at)
+   {
+      if (at % every != 0) continue;
+      const qreal x = xOfDay(at);
+      if (x < room.left() - 1 || x > room.right() + 1) continue;
+      painter->drawText(QRectF(x - 40, room.bottom() + 4, 80, 16), Qt::AlignHCenter | Qt::AlignTop, QString::fromStdString(dayLabel(chart.days[static_cast<size_t>(at)])));
+   }
+}
+
+void ChartItem::paintCurves(QPainter *painter) const
+{
+   const ChartData &chart = theModel->chart();
+   const int count = static_cast<int>(chart.days.size());
+   const QRectF room = plot();
+
+   const int from = std::max(0, static_cast<int>(std::floor(theFirstDay)) - 1);
+   const int to = std::min(count - 1, static_cast<int>(std::ceil(theFirstDay + theDaysShown)) + 1);
+   if (to <= from) return;
+
+   const qreal pixelsAMinute = room.height() / scaleMinutes();
+   const qreal wide = dayWidth();
+
+   // The height of the stack under each series, which is the line the next band sits on.
+   std::vector<qreal> below(static_cast<size_t>(to - from + 1), 0.0);
+
+   painter->setRenderHint(QPainter::Antialiasing, true);
+
+   for (const auto &one : chart.series)
+   {
+      std::vector<qreal> top(below.size(), 0.0);
+      for (size_t at = 0; at < top.size(); ++at)
+         top[at] = below[at] + one.perDay[static_cast<size_t>(from + static_cast<int>(at))];
+
+      const std::vector<qreal> topSlope = slopesOf(top);
+      const std::vector<qreal> bottomSlope = slopesOf(below);
+
+      QPainterPath path;
+      path.moveTo(xOfDay(from), room.bottom() - top[0] * pixelsAMinute);
+      for (size_t at = 0; at + 1 < top.size(); ++at)
+      {
+         const qreal x0 = xOfDay(from + static_cast<int>(at));
+         const qreal x1 = xOfDay(from + static_cast<int>(at) + 1);
+         path.cubicTo(x0 + wide / 3, room.bottom() - (top[at] + topSlope[at] / 3) * pixelsAMinute, x1 - wide / 3, room.bottom() - (top[at + 1] - topSlope[at + 1] / 3) * pixelsAMinute, x1, room.bottom() - top[at + 1] * pixelsAMinute);
+      }
+
+      QPainterPath under;
+      under.moveTo(xOfDay(to), room.bottom() - below.back() * pixelsAMinute);
+      for (size_t at = below.size() - 1; at > 0; --at)
+      {
+         const qreal x0 = xOfDay(from + static_cast<int>(at));
+         const qreal x1 = xOfDay(from + static_cast<int>(at) - 1);
+         under.cubicTo(x0 - wide / 3, room.bottom() - (below[at] - bottomSlope[at] / 3) * pixelsAMinute, x1 + wide / 3, room.bottom() - (below[at - 1] + bottomSlope[at - 1] / 3) * pixelsAMinute, x1, room.bottom() - below[at - 1] * pixelsAMinute);
+      }
+
+      QPainterPath band = path;
+      band.connectPath(under);
+      band.closeSubpath();
+
+      const QColor colour = colourAt(one.colour);
+      painter->setPen(Qt::NoPen);
+      painter->setBrush(colour);
+      painter->drawPath(band);
+
+      // The top edge is drawn over the fill in the page colour, which is what keeps one band
+      // readable against the next where the two are close in tone.
+      QPen edge(thePaper);
+      edge.setWidthF(1.0);
+      painter->setPen(edge);
+      painter->setBrush(Qt::NoBrush);
+      painter->drawPath(path);
+
+      below = top;
+   }
+}
+
+void ChartItem::paintColumns(QPainter *painter) const
+{
+   const ChartData &chart = theModel->chart();
+   const int count = static_cast<int>(chart.days.size());
+   const QRectF room = plot();
+
+   const qreal wide = dayWidth();
+   const qreal column = std::max(1.0, std::min(44.0, wide * 0.72));
+
+   const int from = std::max(0, static_cast<int>(std::floor(theFirstDay)));
+   const int to = std::min(count - 1, static_cast<int>(std::ceil(theFirstDay + theDaysShown)));
+
+   painter->setRenderHint(QPainter::Antialiasing, false);
+   painter->setPen(Qt::NoPen);
+
+   for (int day = from; day <= to; ++day)
+   {
+      const qreal middle = xOfDay(day);
+      if (middle < room.left() - column || middle > room.right() + column) continue;
+
+      const qreal left = std::round(middle - column / 2);
+      const qreal span = std::max(1.0, std::round(column));
+
+      int below = 0;
+      for (const auto &one : chart.series)
+      {
+         const int minutes = one.perDay[static_cast<size_t>(day)];
+         if (minutes <= 0) continue;
+
+         const qreal top = std::round(yOfMinutes(below + minutes));
+         const qreal bottom = std::round(yOfMinutes(below));
+         const qreal high = std::max(1.0, bottom - top);
+         // A hairline of the page between one segment and the next tells them apart where two
+         // colours meet, and is left out where the segment is too thin to lose a pixel.
+         const qreal gap = high >= 4 ? 1 : 0;
+         painter->fillRect(QRectF(left, top, span, high - gap), colourAt(one.colour));
+         below += minutes;
+      }
+   }
+}
+
+void ChartItem::paintHover(QPainter *painter) const
+{
+   if (theModel == nullptr || theHoverDay < 0) return;
+   const ChartData &chart = theModel->chart();
+   if (theHoverDay >= static_cast<int>(chart.days.size())) return;
+
+   const QRectF room = plot();
+   const qreal x = xOfDay(theHoverDay);
+   if (x < room.left() || x > room.right()) return;
+
+   painter->setRenderHint(QPainter::Antialiasing, false);
+   painter->fillRect(hairline(x, room.top(), 1, room.height()), theAxis);
+
+   if (theHoverSeries < 0 || theHoverSeries >= static_cast<int>(chart.series.size())) return;
+
+   int below = 0;
+   for (int at = 0; at < theHoverSeries; ++at) below += chart.series[static_cast<size_t>(at)].perDay[static_cast<size_t>(theHoverDay)];
+   const int minutes = chart.series[static_cast<size_t>(theHoverSeries)].perDay[static_cast<size_t>(theHoverDay)];
+   if (minutes <= 0) return;
+
+   const qreal wide = std::max(4.0, std::min(44.0, dayWidth() * 0.72));
+   const qreal top = std::round(yOfMinutes(below + minutes));
+   const qreal bottom = std::round(yOfMinutes(below));
+
+   QPen mark(theInk);
+   mark.setWidth(1);
+   painter->setPen(mark);
+   painter->setBrush(Qt::NoBrush);
+   painter->drawRect(QRectF(std::round(x - wide / 2) + 0.5, top + 0.5, std::round(wide) - 1, std::max(1.0, bottom - top) - 1));
+}
+
+void ChartItem::paint(QPainter *painter)
+{
+   painter->fillRect(QRectF(0, 0, width(), height()), thePaper);
+   paintGrid(painter);
+
+   if (theModel != nullptr && !theModel->chart().series.empty())
+   {
+      painter->save();
+      painter->setClipRect(plot().adjusted(0, -theCeiling, 0, 0));
+      if (theShape == 1)
+         paintColumns(painter);
+      else
+         paintCurves(painter);
+      painter->restore();
+   }
+
+   paintDays(painter);
+
+   painter->save();
+   painter->setClipRect(plot().adjusted(0, -theCeiling, 0, 0));
+   paintHover(painter);
+   painter->restore();
+}
+
+}  // namespace timelog

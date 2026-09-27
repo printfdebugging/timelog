@@ -56,9 +56,11 @@ set_property(TARGET timelog-core PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 # The models the interface reads. They hold no arithmetic of their own; every number in them comes
 # out of timelog-core.
-set(MODEL_SOURCES controller.cpp timelinemodel.cpp aheadmodel.cpp monthmodel.cpp yearmodel.cpp)
+set(MODEL_SOURCES controller.cpp timelinemodel.cpp aheadmodel.cpp monthmodel.cpp yearmodel.cpp
+   chartmodel.cpp chartitem.cpp)
 list(TRANSFORM MODEL_SOURCES PREPEND source/qml/)
-set(MODEL_HEADERS controller.hpp timelinemodel.hpp aheadmodel.hpp monthmodel.hpp yearmodel.hpp)
+set(MODEL_HEADERS controller.hpp timelinemodel.hpp aheadmodel.hpp monthmodel.hpp yearmodel.hpp
+   chartmodel.hpp chartitem.hpp)
 list(TRANSFORM MODEL_HEADERS PREPEND include/timelog/)
 qt_add_library(timelog-models STATIC "${MODEL_SOURCES}" "${MODEL_HEADERS}")
 target_include_directories(timelog-models PUBLIC
@@ -69,7 +71,7 @@ target_include_directories(timelog-models PUBLIC
 target_include_directories(timelog-models PRIVATE
    ${CMAKE_CURRENT_SOURCE_DIR}/include/timelog
 )
-target_link_libraries(timelog-models PUBLIC Qt6::Core Qt6::Qml)
+target_link_libraries(timelog-models PUBLIC Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick)
 target_link_libraries(timelog-models PRIVATE timelog-sanitizers timelog-core)
 
 set_source_files_properties(qml/Solarized.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

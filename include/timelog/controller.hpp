@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "timelog/aheadmodel.hpp"
+#include "timelog/chartmodel.hpp"
 #include "timelog/monthmodel.hpp"
 #include "timelog/store.hpp"
 #include "timelog/timelinemodel.hpp"
@@ -39,6 +40,7 @@ class Controller : public QObject
    Q_PROPERTY(timelog::MonthModel *month READ month CONSTANT)
    Q_PROPERTY(timelog::MonthTotalsModel *monthTotals READ monthTotals CONSTANT)
    Q_PROPERTY(timelog::YearModel *yearGrid READ yearRows CONSTANT)
+   Q_PROPERTY(timelog::ChartModel *chart READ chart CONSTANT)
 
    public:
    explicit Controller(QObject *parent = nullptr);
@@ -93,6 +95,10 @@ class Controller : public QObject
    {
       return theYearModel.get();
    }
+   ChartModel *chart() const
+   {
+      return theChart.get();
+   }
 
    // Reads the three files again and fills the models.
    Q_INVOKABLE void reload();
@@ -121,7 +127,8 @@ class Controller : public QObject
    void changed();
 
    private:
-   void refill();
+   // Reread says whether the log itself changed, since only then is the chart gathered again.
+   void refill(bool reread);
 
    Store theStore;
    QString theDate;
@@ -136,6 +143,7 @@ class Controller : public QObject
    std::unique_ptr<MonthModel> theMonth;
    std::unique_ptr<MonthTotalsModel> theMonthTotals;
    std::unique_ptr<YearModel> theYearModel;
+   std::unique_ptr<ChartModel> theChart;
 };
 
 }  // namespace timelog

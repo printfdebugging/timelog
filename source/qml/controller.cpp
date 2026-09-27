@@ -16,6 +16,7 @@ Controller::Controller(QObject *parent)
     , theMonth(std::make_unique<MonthModel>())
     , theMonthTotals(std::make_unique<MonthTotalsModel>())
     , theYearModel(std::make_unique<YearModel>())
+    , theChart(std::make_unique<ChartModel>())
 {
    theDate = QString::fromStdString(Store::todayString());
    reload();
@@ -45,18 +46,18 @@ void Controller::setDate(const QString &date)
 {
    if (date == theDate) return;
    theDate = date;
-   refill();
+   refill(false);
    emit changed();
 }
 
 void Controller::reload()
 {
    theStore.reload();
-   refill();
+   refill(true);
    emit changed();
 }
 
-void Controller::refill()
+void Controller::refill(bool reread)
 {
    const Config &config = theStore.config();
    const std::vector<Entry> &entries = theStore.entries();
@@ -87,6 +88,20 @@ void Controller::refill()
 
    theChains.clear();
    for (const auto &chain : config.chains()) theChains.append(QString::fromStdString(chain));
+
+   // The chart reads the whole log rather than the day on screen, so it is only gathered again
+   // when the log itself has changed.
+   if (reread)
+   {
+      std::string firstDay;
+      std::string lastDay;
+      for (const auto &one : entries)
+      {
+         if (firstDay.empty() || one.date < firstDay) firstDay = one.date;
+         if (one.date > lastDay) lastDay = one.date;
+      }
+      theChart->setSource(entries, firstDay, lastDay);
+   }
 }
 
 bool Controller::addEntry(const QString &text)
@@ -94,7 +109,7 @@ bool Controller::addEntry(const QString &text)
    const QString said = text.trimmed();
    if (said.isEmpty()) return false;
    if (!theStore.writeNow(said.toStdString())) return false;
-   refill();
+   refill(true);
    emit changed();
    return true;
 }
@@ -104,7 +119,7 @@ bool Controller::editEntry(int line, const QString &text)
    const QString said = text.trimmed();
    if (said.isEmpty()) return false;
    if (!theStore.edit(line, said.toStdString())) return false;
-   refill();
+   refill(true);
    emit changed();
    return true;
 }
@@ -112,7 +127,7 @@ bool Controller::editEntry(int line, const QString &text)
 bool Controller::removeEntry(int line)
 {
    if (!theStore.remove(line)) return false;
-   refill();
+   refill(true);
    emit changed();
    return true;
 }
