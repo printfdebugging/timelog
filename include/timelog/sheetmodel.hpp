@@ -52,6 +52,7 @@ class SheetModel : public QAbstractListModel
       OpenRole,
       // True on the last row of a week's panel, which is the week itself while it is closed.
       LastRole,
+      DividesRole,
       // The line of log.txt an entry was read from, and zero on every other row.
       LineRole
    };
@@ -83,6 +84,9 @@ class SheetModel : public QAbstractListModel
       QString spent;
       bool open = false;
       bool last = false;
+      // Whether an entry of the same day follows, which is the only place a line between two rows
+      // says anything: a day names itself, so it needs no line above it.
+      bool divides = false;
       int line = 0;
       // The Monday of the week the row belongs to, which is what says whether it is shown.
       std::string week;

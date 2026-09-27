@@ -153,6 +153,7 @@ Item {
             required property bool last
             required property int line
 
+            required property bool divides
             readonly property bool isWeek: row.kind === 0
             readonly property bool isDay: row.kind === 1
             readonly property bool isEntry: row.kind === 2
@@ -236,7 +237,7 @@ Item {
                   anchors.leftMargin: 20
                   anchors.rightMargin: 20
                   height: 1
-                  visible: row.isEntry && !row.last
+                  visible: row.isEntry && row.divides
                   color: Ink.edge
                }
 
