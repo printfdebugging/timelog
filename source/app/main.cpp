@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -37,6 +38,19 @@ void chooseStyle()
    const bool fluent = styles.exists("FluentWinUI3");
    QQuickStyle::setStyle(fluent ? "FluentWinUI3" : "Basic");
    QQuickStyle::setFallbackStyle("Basic");
+}
+
+// Presses a key on the page before it is grabbed, so a key that has to reach the page through
+// whatever was clicked before it can be checked on a machine with no keyboard either.
+void pressKey(QQuickWindow *window, const QString &said)
+{
+   const int key = said.size() == 1 ? said.at(0).toUpper().unicode() : 0;
+   if (key == 0) return;
+
+   QKeyEvent down(QEvent::KeyPress, key, Qt::NoModifier, said);
+   QCoreApplication::sendEvent(window, &down);
+   QKeyEvent up(QEvent::KeyRelease, key, Qt::NoModifier, said);
+   QCoreApplication::sendEvent(window, &up);
 }
 
 // Puts the pointer on the page before it is grabbed, so the hover and the drag can be looked at on
@@ -122,6 +136,7 @@ int main(int argc, char *argv[])
    QString date;
    QString view;
    QList<QList<qreal>> pointers;
+   QStringList keys;
    for (int at = 1; at < argc; ++at)
    {
       const QString said = QString::fromLocal8Bit(argv[at]);
@@ -141,6 +156,12 @@ int main(int argc, char *argv[])
             at += 1;
          }
          if (held.size() >= 2) pointers.append(held);
+      }
+      if (said == "--key" && at + 1 < argc)
+      {
+         keys.append(QString::fromLocal8Bit(argv[at + 1]));
+         pointers.append(QList<qreal>{});
+         at += 1;
       }
    }
 
@@ -188,12 +209,23 @@ int main(int argc, char *argv[])
       // been drawn.
       auto frame = std::make_shared<int>(0);
       QObject::connect(
-          window, &QQuickWindow::afterRendering, &application, [window, shot, pointers, frame]
+          window, &QQuickWindow::afterRendering, &application, [window, shot, pointers, keys, frame]
           {
             const int at = (*frame)++;
             if (at < pointers.size())
             {
-               pointAt(window, pointers.at(at));
+               // An empty entry stands for a key press, in the order the flags were given.
+               if (pointers.at(at).isEmpty())
+               {
+                  int which = 0;
+                  for (int before = 0; before < at; ++before)
+                     if (pointers.at(before).isEmpty()) which += 1;
+                  if (which < keys.size()) pressKey(window, keys.at(which));
+               }
+               else
+               {
+                  pointAt(window, pointers.at(at));
+               }
                window->update();
                return;
             }
