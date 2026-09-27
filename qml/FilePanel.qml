@@ -100,9 +100,16 @@ Rectangle {
          "from": line.opened + said.from,
          "length": said.length
       };
+      // A list of one is not a choice, and the panel has no ghost text to hold it in, so the one
+      // goes where the cursor is and no list is put up at all.
+      if (said.choices.length === 1) {
+         choices.taken(said.choices[0]);
+         return;
+      }
+
       choices.x = Math.min(area.cursorRectangle.x + 8, panel.width - choices.width - 8);
       choices.y = Math.min(area.cursorRectangle.y + area.cursorRectangle.height + head.height + 4, panel.height - choices.height - 40);
-      choices.begin(said.choices);
+      choices.begin(said.choices, false);
    }
 
 

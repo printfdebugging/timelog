@@ -20,15 +20,23 @@ Popup {
    padding: 4
    closePolicy: Popup.NoAutoClose
 
-   // A list of one is not a choice, so it is held rather than shown: the ghost text says what it
-   // is and tab takes it. The list opens only where there is something to pick between.
-   function begin(said) {
+   // A list of one is not a choice, so it is held back where whoever asked says what it is on its
+   // own, which is what held means. The list opens for everything else, the one match that cannot
+   // be shown any other way included.
+   function begin(said, held) {
       choices.names = said;
       list.currentIndex = said.length > 0 ? 0 : -1;
-      if (said.length > 1)
+      if (said.length > 1 || (said.length === 1 && !held))
          choices.open();
       else
          choices.close();
+   }
+
+   // Nothing is on offer any more, whether the list was up or the one was held back.
+   function dismiss() {
+      choices.names = [];
+      list.currentIndex = -1;
+      choices.close();
    }
 
    // The one thing on offer, whether or not the list is open.

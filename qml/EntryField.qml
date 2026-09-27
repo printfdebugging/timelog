@@ -83,7 +83,10 @@ Rectangle {
          onTextChanged: {
             if (!field.visible || input.text === field.took)
                return;
-            choices.begin(input.text.length > 0 ? field.controller.matchingChains(input.text) : []);
+            const said = input.text.length > 0 ? field.controller.matchingChains(input.text) : [];
+            // The one on offer is held back only where the ghost text can show it, and the ghost
+            // shows nothing for a name matched in the middle, so that one goes in the list.
+            choices.begin(said, said.length === 1 && said[0].indexOf(input.text) === 0);
          }
 
          Text {
@@ -102,7 +105,7 @@ Rectangle {
          Keys.onPressed: function (event) {
             if (choices.opened) {
                if (event.key === Qt.Key_Escape) {
-                  choices.close();
+                  choices.dismiss();
                   event.accepted = true;
                   return;
                }
@@ -124,8 +127,14 @@ Rectangle {
             }
 
             if (event.key === Qt.Key_Escape) {
-               field.cancelled();
-               field.finish();
+               // The offer goes first where one is being shown, and the entry itself once there
+               // is nothing left on the screen to take away.
+               if (field.ghost().length > 0) {
+                  choices.dismiss();
+               } else {
+                  field.cancelled();
+                  field.finish();
+               }
                event.accepted = true;
             } else if (event.key === Qt.Key_Tab) {
                const one = field.marked();
