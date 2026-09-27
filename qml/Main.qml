@@ -64,13 +64,6 @@ ApplicationWindow {
             }
          }
 
-         Text {
-            text: log.date
-            color: Solarized.blue
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
-            font.bold: true
-         }
       }
 
       Pills {
@@ -97,38 +90,14 @@ ApplicationWindow {
          id: sheet
 
          controller: log
+
+         onKeyboard: keys.forceActiveFocus()
       }
 
       ReportView {
          id: report
 
          controller: log
-      }
-   }
-
-   EntryField {
-      id: field
-
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.bottom: bar.top
-      anchors.margins: 8
-      controller: log
-
-      property int editing: 0
-
-      onAccepted: function (text) {
-         if (editing > 0)
-            log.editEntry(editing, text);
-         else
-            log.addEntry(text);
-         editing = 0;
-         keys.forceActiveFocus();
-      }
-
-      onCancelled: {
-         editing = 0;
-         keys.forceActiveFocus();
       }
    }
 
@@ -185,7 +154,7 @@ ApplicationWindow {
       id: keys
 
       anchors.fill: parent
-      focus: !field.visible
+      focus: true
 
       // A control on one of the pages may take the keyboard when it is clicked. The page takes it
       // back as soon as the view changes, so a key is never swallowed by something left focused.
@@ -193,8 +162,7 @@ ApplicationWindow {
          target: window
 
          function onPageChanged() {
-            if (!field.visible)
-               keys.forceActiveFocus();
+            keys.forceActiveFocus();
          }
       }
 
@@ -228,8 +196,10 @@ ApplicationWindow {
             log.reload();
             break;
          case Qt.Key_A:
-            field.editing = 0;
-            field.begin("", "entry");
+            // Writing an entry is the one thing the window does from anywhere, so it brings the
+            // log page up and puts the cursor in the tag.
+            window.page = 0;
+            sheet.focusTag();
             break;
          case Qt.Key_Q:
             Qt.quit();

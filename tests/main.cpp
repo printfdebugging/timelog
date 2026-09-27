@@ -93,6 +93,7 @@ class TimelogTests : public QObject
 
    void anEntryIsFiledUnderTheLongestTagItSitsUnder();
    void aLengthIsWrittenAsHoursAndMinutes();
+   void whatAnEntryWouldBeWorthIsTheGapFromTheLastStamp();
    void aWeekBelongsToTheYearItsThursdayFallsIn();
    void theLogReadsAsWeeksAndDaysNewestFirst();
    void aDayAddsUpTheStretchesItsStampsMeasure();
@@ -282,6 +283,24 @@ void TimelogTests::aLengthIsWrittenAsHoursAndMinutes()
 
    // A week holds more than a day, so the hours run past twenty-four rather than round.
    QCOMPARE(durationText(2766), std::string("46:06"));
+}
+
+void TimelogTests::whatAnEntryWouldBeWorthIsTheGapFromTheLastStamp()
+{
+   const std::vector<Entry> entries = parseEntries(
+      "2026-09-27 09:00 +0000: office: cool: a thing\n"
+      "2026-09-27 12:00 +0000: office: cool: another\n");
+
+   QCOMPARE(sinceLast(entries, "2026-09-27", 12 * 60), 0);
+   QCOMPARE(sinceLast(entries, "2026-09-27", 19 * 60 + 48), 468);
+
+   // The gap runs across the days between, so an entry saved the next morning says how long the
+   // night was rather than starting again at midnight.
+   QCOMPARE(sinceLast(entries, "2026-09-28", 8 * 60), 1200);
+
+   // A log with nothing in it, and a clock the log has already run past, both come to nothing.
+   QCOMPARE(sinceLast({}, "2026-09-27", 600), 0);
+   QCOMPARE(sinceLast(entries, "2026-09-27", 60), 0);
 }
 
 void TimelogTests::aWeekBelongsToTheYearItsThursdayFallsIn()

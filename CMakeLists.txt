@@ -89,11 +89,12 @@ qt_add_qml_module(timelog-models
    QML_FILES
       qml/Main.qml
       qml/SheetView.qml
+      qml/EntryBar.qml
+      qml/TagField.qml
       qml/ReportView.qml
       qml/Pills.qml
       qml/Stud.qml
       qml/Solarized.qml
-      qml/EntryField.qml
       qml/ChoiceList.qml
       qml/StackLayoutLike.qml
 )

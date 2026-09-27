@@ -16,10 +16,20 @@ Item {
 
    property int current: 0
 
+   // The page hands the keyboard back to the window when a field is done with it.
+   signal keyboard
+
    // Everything the page can do, named once, so a key and the control printed with it cannot come
    // apart.
+   function focusTag() {
+      bar.take();
+   }
+
    function activate(what) {
       switch (what) {
+      case "write":
+         page.focusTag();
+         return true;
       case "open":
          page.sheet.toggle(page.current);
          return true;
@@ -32,6 +42,8 @@ Item {
 
    function pressed(key, modifiers) {
       switch (key) {
+      case Qt.Key_A:
+         return page.activate("write");
       case Qt.Key_J:
       case Qt.Key_Down:
          page.step(1);
@@ -71,10 +83,25 @@ Item {
       rows.positionViewAtEnd();
    }
 
+   EntryBar {
+      id: bar
+
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      controller: page.controller
+
+      onSaved: page.keyboard()
+      onDismissed: page.keyboard()
+   }
+
    ListView {
       id: rows
 
-      anchors.fill: parent
+      anchors.top: bar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
       anchors.leftMargin: 12
       anchors.rightMargin: 12
       anchors.topMargin: 8

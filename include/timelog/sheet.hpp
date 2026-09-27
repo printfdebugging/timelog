@@ -56,6 +56,11 @@ std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vec
 // The tag an entry sits under and what is left of it once that tag has been taken off.
 void splitEntry(const std::string &text, const std::vector<std::string> &tags, std::string *tag, std::string *description);
 
+// The minutes from the last stamp of the log to the moment given, which is what an entry saved at
+// that moment would be worth. It is nothing where the log is empty, and nothing where the log
+// already reaches past that moment.
+int sinceLast(const std::vector<Entry> &entries, const std::string &date, int minute);
+
 // "46:06", which is how a timesheet writes a length. It runs past twenty-four hours, since a week
 // holds more than a day does.
 std::string durationText(int minutes);

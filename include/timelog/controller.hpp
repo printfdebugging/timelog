@@ -66,6 +66,10 @@ class Controller : public QObject
    Q_INVOKABLE bool editEntry(int line, const QString &text);
    Q_INVOKABLE bool removeEntry(int line);
 
+   // The gap between the last stamp of the log and now, as hours and minutes. It is what an
+   // entry saved this moment would be worth.
+   Q_INVOKABLE QString sinceText() const;
+
    // Shows the day that many days from the one on screen.
    Q_INVOKABLE void stepDay(int by);
    Q_INVOKABLE void goToday();

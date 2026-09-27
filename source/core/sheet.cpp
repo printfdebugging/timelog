@@ -26,6 +26,26 @@ void splitEntry(const std::string &text, const std::vector<std::string> &tags, s
       *description = text.substr(best.size() + 2);
 }
 
+int sinceLast(const std::vector<Entry> &entries, const std::string &date, int minute)
+{
+   if (entries.empty() || !isDate(date)) return 0;
+
+   int year = 0, month = 0, day = 0;
+   splitDate(date, &year, &month, &day);
+   const long now = daysFromCivil(year, month, day) * 1440 + minute;
+
+   // The last stamp is the latest minute the log reaches, which is not always the last entry it
+   // holds: an entry that ran through midnight is two of them, and the evening half comes second.
+   long ended = 0;
+   for (const auto &entry : entries)
+   {
+      splitDate(entry.date, &year, &month, &day);
+      ended = std::max(ended, daysFromCivil(year, month, day) * 1440 + endedAt(entry));
+   }
+
+   return static_cast<int>(std::max(0L, now - ended));
+}
+
 std::string durationText(int minutes)
 {
    const int held = std::max(0, minutes);

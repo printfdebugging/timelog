@@ -2,6 +2,7 @@
 
 #include "timelog/civil.hpp"
 #include "timelog/report.hpp"
+#include "timelog/sheet.hpp"
 
 #include <QClipboard>
 #include <QGuiApplication>
@@ -102,6 +103,11 @@ bool Controller::removeEntry(int line)
    refill(true);
    emit changed();
    return true;
+}
+
+QString Controller::sinceText() const
+{
+   return QString::fromStdString(durationText(sinceLast(theStore.entries(), Store::todayString(), Store::minuteNow())));
 }
 
 void Controller::stepDay(int by)
