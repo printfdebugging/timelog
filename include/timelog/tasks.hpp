@@ -57,4 +57,23 @@ int minuteOfReading(const std::string &reading);
 // carries none.
 size_t fieldsStart(const std::string &text);
 
+// What completing at a point in a line of the task list offers. Which list applies is decided by
+// what is already on the line: the chains between the box and the bar, the field names inside the
+// braces at the end, the words a field takes after its equals, and the whole shape of a line where
+// there is nothing on it yet.
+struct Completion
+{
+   // The stretch of the line a choice replaces.
+   size_t from = 0;
+   size_t length = 0;
+   // What may go there, in the order it is offered. Empty where nothing does.
+   std::vector<std::string> choices;
+   // True where a choice is a whole task line rather than one word of one.
+   bool skeleton = false;
+};
+
+// Today is passed in rather than read from the clock, so a date a field wants is offered in the
+// form the parser takes and this stays the same function every time it is called.
+Completion completeTask(const std::string &line, size_t at, const std::vector<std::string> &chains, const std::string &today);
+
 }  // namespace timelog

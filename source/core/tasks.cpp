@@ -247,6 +247,120 @@ std::vector<Task> readTasks(const std::string &path)
    return parseTasks(held.str());
 }
 
+namespace
+{
+
+// The words a field takes, and nothing for a field that takes a number or a time of its own.
+std::vector<std::string> wordsFor(const std::string &field, const std::string &today)
+{
+   if (field == "every")
+      return { "\"weekdays\"", "\"weekends\"", "\"everyday\"", "\"mon\"", "\"tue\"", "\"wed\"", "\"thu\"", "\"fri\"", "\"sat\"", "\"sun\"" };
+   if (field == "from" || field == "to" || field == "on" || field == "deadline") return { "\"" + today + "\"" };
+   return {};
+}
+
+bool opensWith(const std::string &whole, const std::string &head)
+{
+   return whole.size() >= head.size() && whole.compare(0, head.size(), head) == 0;
+}
+
+}  // namespace
+
+Completion completeTask(const std::string &line, size_t at, const std::vector<std::string> &chains, const std::string &today)
+{
+   Completion held;
+   at = std::min(at, line.size());
+   const std::string before = line.substr(0, at);
+
+   // Nothing on the line at all, so the whole shape of one is what is offered. The line rather
+   // than the part of it in front of the cursor, since the start of a line that already says
+   // something is not a place another whole task goes.
+   if (line.find_first_not_of(" \t") == std::string::npos)
+   {
+      held.from = 0;
+      held.length = at;
+      held.skeleton = true;
+      for (const auto &chain : chains) held.choices.push_back("- [ ] " + chain + " | ");
+      return held;
+   }
+
+   // One pass along the line says whether the point is inside the fields at the end of it, which
+   // field is in hand, and whether a name or a value is wanted next.
+   int depth = 0;
+   bool quoted = false;
+   bool wantsValue = false;
+   std::string field;
+   for (const char one : before)
+   {
+      if (one == '"')
+      {
+         quoted = !quoted;
+         continue;
+      }
+      if (quoted) continue;
+
+      if (one == '{')
+      {
+         depth += 1;
+         if (depth == 1)
+         {
+            wantsValue = false;
+            field.clear();
+         }
+      }
+      else if (one == '}')
+      {
+         depth -= 1;
+      }
+      else if (one == '=' && depth == 1)
+      {
+         wantsValue = true;
+      }
+      else if (one == ',' && depth == 1)
+      {
+         wantsValue = false;
+         field.clear();
+      }
+      else if (!wantsValue && depth >= 1 && (std::isalnum(static_cast<unsigned char>(one)) || one == '_'))
+      {
+         field.push_back(one);
+      }
+   }
+
+   if (depth > 0)
+   {
+      // A word of a value runs back to whatever opened it, and a field name back over its letters.
+      const std::string stops = wantsValue ? " \t,{=" : " \t,{=\"";
+      size_t start = at;
+      while (start > 0 && stops.find(before[start - 1]) == std::string::npos) start -= 1;
+      const std::string typed = before.substr(start);
+
+      held.from = start;
+      held.length = at - start;
+      const std::vector<std::string> offers = wantsValue ? wordsFor(field, today) : std::vector<std::string> { "from", "to", "on", "at", "every", "deadline", "priority" };
+      for (const auto &one : offers)
+         if (opensWith(one, typed)) held.choices.push_back(one);
+      return held;
+   }
+
+   // Between the box and the bar, which is where a chain goes. Past the bar the words are the
+   // person's own and nothing is offered for them.
+   const size_t box = before.find(']');
+   if (box == std::string::npos) return held;
+   if (before.find('|', box) != std::string::npos) return held;
+
+   size_t start = box + 1;
+   while (start < before.size() && (before[start] == ' ' || before[start] == '\t')) start += 1;
+   if (start > at) return held;
+
+   const std::string typed = before.substr(start);
+   held.from = start;
+   held.length = at - start;
+   for (const auto &chain : chains)
+      if (opensWith(chain, typed)) held.choices.push_back(chain);
+   return held;
+}
+
 bool taskOnDay(const Task &task, const std::string &date)
 {
    if (!task.from.empty())

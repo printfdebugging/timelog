@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QVariantMap>
 #include <QtQmlIntegration>
 
 #include <memory>
@@ -101,6 +102,12 @@ class Controller : public QObject
    // The prefixes a box asks for, so a box line can offer its own first word to start an entry
    // with.
    Q_INVOKABLE QString startOf(int boxIndex) const;
+
+   // What completing at that point of a line of the task list offers, as what a choice replaces
+   // and the choices themselves. The chains come from the configuration held in the panel where
+   // that parses and from the one on disk where it does not, so a half-edited configuration does
+   // not stop the plan completing.
+   Q_INVOKABLE QVariantMap taskCompletion(const QString &line, int at, const QString &config) const;
 
    // A file of the log directory as it stands, and putting it back. Saving answers with an empty
    // string where it took and with what was wrong where it did not.

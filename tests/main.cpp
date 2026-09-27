@@ -111,6 +111,9 @@ class TimelogTests : public QObject
 
    void aTaskCarriesItsFieldsAndItsCount();
    void aTaskComesRoundOnTheDaysItNames();
+   void anEmptyLineIsCompletedIntoAWholeTask();
+   void aChainIsCompletedBetweenTheBoxAndTheBar();
+   void aFieldIsCompletedInsideTheBraces();
 
    void theTotalsRestOnThePrefixRule();
    void aBoxWithNothingLoggedHasNotStarted();
@@ -255,6 +258,90 @@ void TimelogTests::anEntryMarkedWithTwoAsterisksIsCountedAndMarked()
    QCOMPARE(static_cast<int>(entries.size()), 1);
    QVERIFY(entries[0].slack);
    QCOMPARE(entries[0].minutes, 150);
+}
+
+namespace
+{
+
+// The chains the fixture's configuration names, which is the same list the entry field on the day
+// page completes against.
+std::vector<std::string> fixtureChains()
+{
+   return fixtureConfig().chains();
+}
+
+std::vector<std::string> choicesAt(const std::string &line, size_t at)
+{
+   return completeTask(line, at, fixtureChains(), "2026-09-27").choices;
+}
+
+}  // namespace
+
+void TimelogTests::anEmptyLineIsCompletedIntoAWholeTask()
+{
+   const Completion held = completeTask("", 0, fixtureChains(), "2026-09-27");
+   QVERIFY(held.skeleton);
+   QCOMPARE(static_cast<int>(held.choices.size()), static_cast<int>(fixtureChains().size()));
+
+   // A choice is the whole shape of a line, so a new task is a keystroke rather than something to
+   // remember: the box, a chain and the bar.
+   QVERIFY(std::find(held.choices.begin(), held.choices.end(), std::string("- [ ] office: cool | ")) != held.choices.end());
+
+   // A line with only spaces on it is still an empty one, and what is taken replaces them.
+   const Completion spaced = completeTask("   ", 3, fixtureChains(), "2026-09-27");
+   QVERIFY(spaced.skeleton);
+   QCOMPARE(spaced.from, size_t(0));
+   QCOMPARE(spaced.length, size_t(3));
+}
+
+void TimelogTests::aChainIsCompletedBetweenTheBoxAndTheBar()
+{
+   // The chains come from the configuration's tasks table, which is where the entry field gets
+   // them, and a chain holds a space so the whole of what is typed is what is matched.
+   const std::vector<std::string> all = choicesAt("- [ ] ", 6);
+   QCOMPARE(all, fixtureChains());
+
+   QCOMPARE(choicesAt("- [ ] off", 9), std::vector<std::string>({ "office: cool" }));
+   // In the order the configuration lists them, not sorted behind its back.
+   QCOMPARE(choicesAt("- [ ] upkeep: ", 14), std::vector<std::string>({ "upkeep: food", "upkeep: care" }));
+   QVERIFY(choicesAt("- [ ] zz", 8).empty());
+
+   // What a choice replaces is the chain as typed, not the box in front of it.
+   const Completion held = completeTask("- [ ] off", 9, fixtureChains(), "2026-09-27");
+   QCOMPARE(held.from, size_t(6));
+   QCOMPARE(held.length, size_t(3));
+   QVERIFY(!held.skeleton);
+
+   // Past the bar the words are the person's own.
+   QVERIFY(choicesAt("- [ ] office: cool | weekly me", 29).empty());
+}
+
+void TimelogTests::aFieldIsCompletedInsideTheBraces()
+{
+   const std::string line = "- [ ] office: cool | weekly meeting { ";
+   const std::vector<std::string> names = { "from", "to", "on", "at", "every", "deadline", "priority" };
+   QCOMPARE(choicesAt(line, line.size()), names);
+   QCOMPARE(choicesAt(line + "e", line.size() + 1), std::vector<std::string>({ "every" }));
+
+   // After the equals it is the field's own words, and a list of them is still that field.
+   const std::string every = line + "every = ";
+   QCOMPARE(choicesAt(every, every.size()), std::vector<std::string>({ "\"weekdays\"", "\"weekends\"", "\"everyday\"", "\"mon\"", "\"tue\"", "\"wed\"", "\"thu\"", "\"fri\"", "\"sat\"", "\"sun\"" }));
+   QCOMPARE(choicesAt(every + "\"w", every.size() + 2), std::vector<std::string>({ "\"weekdays\"", "\"weekends\"", "\"wed\"" }));
+   const std::string listed = every + "{ \"mon\", ";
+   QCOMPARE(choicesAt(listed, listed.size()).front(), std::string("\"weekdays\""));
+
+   // A field that wants a date is offered today's, in the form the parser takes.
+   const std::string from = line + "from = ";
+   QCOMPARE(choicesAt(from, from.size()), std::vector<std::string>({ "\"2026-09-27\"" }));
+   QCOMPARE(choicesAt(line + "deadline = ", line.size() + 11), std::vector<std::string>({ "\"2026-09-27\"" }));
+
+   // A comma starts another field rather than another value.
+   const std::string after = line + "every = \"thu\", ";
+   QCOMPARE(choicesAt(after, after.size()), names);
+
+   // And a field that takes a number or a time of its own is left alone.
+   QVERIFY(choicesAt(line + "priority = ", line.size() + 11).empty());
+   QVERIFY(choicesAt(line + "at = ", line.size() + 5).empty());
 }
 
 void TimelogTests::durationsReadWithAColon()

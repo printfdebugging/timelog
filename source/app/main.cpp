@@ -56,6 +56,8 @@ void pressKey(QQuickWindow *window, const QString &said)
       { QStringLiteral("tab"), Qt::Key_Tab },
       { QStringLiteral("space"), Qt::Key_Space },
       { QStringLiteral("period"), Qt::Key_Period },
+      { QStringLiteral("home"), Qt::Key_Home },
+      { QStringLiteral("end"), Qt::Key_End },
       { QStringLiteral("up"), Qt::Key_Up },
       { QStringLiteral("down"), Qt::Key_Down },
       { QStringLiteral("left"), Qt::Key_Left },
