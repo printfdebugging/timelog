@@ -24,7 +24,7 @@ class ChartItem : public QQuickPaintedItem
    QML_ELEMENT
 
    Q_PROPERTY(timelog::ChartModel *model READ model WRITE setModel NOTIFY modelChanged)
-   // Zero draws the stacked curves, one the stacked columns.
+   // Zero draws the stacked curves, one the stacked columns, two the plain lines.
    Q_PROPERTY(int shape READ shape WRITE setShape NOTIFY shapeChanged)
    // The leftmost day on the plot, which a drag moves by a fraction of a day at a time.
    Q_PROPERTY(qreal firstDay READ firstDay WRITE setFirstDay NOTIFY windowChanged)
@@ -118,6 +118,10 @@ class ChartItem : public QQuickPaintedItem
    // What is under the pointer: the day, and the series whose band holds it where there is one.
    Q_INVOKABLE QVariantMap probe(qreal x, qreal y) const;
 
+   // The minutes a series stands at where the pointer is, read along the straight line between the
+   // two days either side of it.
+   qreal betweenDays(const ChartSeries &one, qreal x) const;
+
    void paint(QPainter *painter) override;
 
    signals:
@@ -130,7 +134,10 @@ class ChartItem : public QQuickPaintedItem
    private:
    QRectF plot() const;
    // The top of the scale in minutes, rounded up to a whole number of hours that divides evenly.
+   // A stacked shape is drawn to the busiest day and a shape of plain lines to the busiest single
+   // series, since no line there carries another on its back.
    int scaleMinutes() const;
+   int highOfShape() const;
    int hourStep() const;
    qreal xOfDay(qreal day) const;
    qreal yOfMinutes(int minutes) const;
@@ -140,6 +147,7 @@ class ChartItem : public QQuickPaintedItem
    void paintDays(QPainter *painter) const;
    void paintCurves(QPainter *painter) const;
    void paintColumns(QPainter *painter) const;
+   void paintLines(QPainter *painter) const;
    void paintHover(QPainter *painter) const;
 
    ChartModel *theModel = nullptr;

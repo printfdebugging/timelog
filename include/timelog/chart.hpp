@@ -66,8 +66,12 @@ struct ChartData
    std::vector<ChartGroup> tree;
    // Minutes over the series that are shown.
    int minutes = 0;
-   // The busiest day's total over the series that are shown, which is what the scale is drawn to.
+   // The busiest day's total over the series that are shown, which is what a stacked shape is
+   // drawn to.
    int dayHigh = 0;
+   // The most one series had on one day, which is what a shape that draws each series from the
+   // axis in its own right is drawn to.
+   int seriesHigh = 0;
 };
 
 // The pieces that name an entry: the description dropped, then the first and the last of what is

@@ -142,6 +142,7 @@ class TimelogTests : public QObject
    void aSeriesCarriesTheMinutesOfEveryDayOfThePeriod();
    void slackCountsOnlyWhenItIsAskedFor();
    void theTaskDepthSplitsAnAreaIntoWhatWasDoneUnderIt();
+   void theBusiestSingleSeriesIsKeptApartFromTheBusiestDay();
    void aSwatchGoesOnTheRowsTheDepthGivesASeries();
    void aBoxSwitchedOffLeavesTheColoursAndTheTreeWhereTheyWere();
 
@@ -755,6 +756,32 @@ void TimelogTests::theTaskDepthSplitsAnAreaIntoWhatWasDoneUnderIt()
    // The whole period holds the same time whichever depth it is cut at.
    QCOMPARE(task.minutes, area.minutes);
    QCOMPARE(task.dayHigh, area.dayHigh);
+}
+
+void TimelogTests::theBusiestSingleSeriesIsKeptApartFromTheBusiestDay()
+{
+   // A shape that stacks is drawn to the busiest day and one that does not to the most any single
+   // series had on a day, so the two are counted apart from one another.
+   const ChartData chart = fixtureChart(Depth::Area, false);
+   QCOMPARE(chart.dayHigh, 1420);
+   QCOMPARE(chart.seriesHigh, 480);
+
+   // Counting the slack puts nine hours and twenty-five minutes of office on the twenty-fifth,
+   // which is more than any one series had before it.
+   const ChartData with = fixtureChart(Depth::Area, true);
+   QCOMPARE(with.dayHigh, 1440);
+   QCOMPARE(with.seriesHigh, 565);
+
+   // Cutting the same period finer leaves the days as they were and can only make the busiest
+   // single series smaller.
+   const ChartData task = fixtureChart(Depth::Task, false);
+   QCOMPARE(task.dayHigh, chart.dayHigh);
+   QVERIFY(task.seriesHigh <= chart.seriesHigh);
+
+   // A box switched off is left out of both.
+   const ChartData less = fixtureChart(Depth::Area, false, { "upkeep / food" });
+   QVERIFY(less.dayHigh < chart.dayHigh);
+   QCOMPARE(less.seriesHigh, 480);
 }
 
 void TimelogTests::aSwatchGoesOnTheRowsTheDepthGivesASeries()

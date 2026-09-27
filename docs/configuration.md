@@ -115,10 +115,16 @@ chain with the description dropped, so `office: cool: fixed the tile cache` is c
 office and cool, and `office: cool: 1234: fix the crash` under office and 1234.
 
     area / task        one series per area, or one per task under an area
-    curves / up and down   the same days as stacked curves, or as a column a day
+    curves / up and down / lines
+                       the same days stacked as curves, stacked as a column a
+                       day, or each series drawn from the axis on its own
     count slacking     whether the entries holding a double asterisk are counted
     - slider + fit     how many days fit on the screen, and the whole period again
     drag               pans sideways
+
+The two stacked shapes are drawn to the busiest day. Lines are not stacked, so they are drawn to
+the busiest single series instead, and the hover names the series whose line runs nearest the
+pointer rather than the band it is inside.
 
 The legend is the control. Every row is a group or one of the tasks under it, with the time it
 accounts for over the period. Its box is also its swatch: the colour says which band on the chart

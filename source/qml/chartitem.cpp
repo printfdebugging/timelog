@@ -3,6 +3,7 @@
 #include <QFontMetricsF>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPolygonF>
 
 #include <algorithm>
 #include <cmath>
@@ -181,10 +182,16 @@ QRectF ChartItem::plot() const
    return QRectF(theGutter, theCeiling, wide, high);
 }
 
+int ChartItem::highOfShape() const
+{
+   if (theModel == nullptr) return 0;
+   const ChartData &chart = theModel->chart();
+   return theShape == 2 ? chart.seriesHigh : chart.dayHigh;
+}
+
 int ChartItem::hourStep() const
 {
-   const int high = theModel == nullptr ? 0 : theModel->chart().dayHigh;
-   const int hours = std::max(1, (high + 59) / 60);
+   const int hours = std::max(1, (highOfShape() + 59) / 60);
    for (const int step : { 1, 2, 3, 4, 6, 8, 12, 24 })
       if (hours / step <= 5) return step;
    return 24;
@@ -192,8 +199,7 @@ int ChartItem::hourStep() const
 
 int ChartItem::scaleMinutes() const
 {
-   const int high = theModel == nullptr ? 0 : theModel->chart().dayHigh;
-   const int hours = std::max(1, (high + 59) / 60);
+   const int hours = std::max(1, (highOfShape() + 59) / 60);
    const int step = hourStep();
    return ((hours + step - 1) / step) * step * 60;
 }
@@ -232,6 +238,20 @@ int ChartItem::dayAt(qreal x) const
    return at;
 }
 
+qreal ChartItem::betweenDays(const ChartSeries &one, qreal x) const
+{
+   const int count = static_cast<int>(one.perDay.size());
+   if (count == 0) return 0;
+
+   // A day stands at the middle of its own column, so the whole-number places of this run are the
+   // days themselves and what lies between two of them is the line joining the pair.
+   const qreal place = (x - plot().left()) / dayWidth() + theFirstDay - 0.5;
+   const int lower = std::max(0, std::min(count - 1, static_cast<int>(std::floor(place))));
+   const int upper = std::max(0, std::min(count - 1, lower + 1));
+   const qreal along = std::max(0.0, std::min(1.0, place - lower));
+   return one.perDay[static_cast<size_t>(lower)] * (1 - along) + one.perDay[static_cast<size_t>(upper)] * along;
+}
+
 QVariantMap ChartItem::probe(qreal x, qreal y) const
 {
    QVariantMap held;
@@ -250,6 +270,37 @@ QVariantMap ChartItem::probe(qreal x, qreal y) const
    held["total"] = QString::fromStdString(spanText(total));
    held["logged"] = total > 0;
 
+   const auto name = [&held, &chart, day](size_t at)
+   {
+      held["found"] = true;
+      held["series"] = static_cast<int>(at);
+      held["name"] = QString::fromStdString(chart.series[at].name);
+      held["spent"] = QString::fromStdString(spanText(chart.series[at].perDay[static_cast<size_t>(day)]));
+      held["colour"] = chart.series[at].colour;
+   };
+
+   if (theShape == 2)
+   {
+      // Nothing is stacked, so the series in hand is the one whose line runs nearest the pointer.
+      // A line further off than this is not what the reader is pointing at.
+      const qreal reach = 48;
+      qreal nearest = reach;
+      size_t found = 0;
+      bool any = false;
+      for (size_t at = 0; at < chart.series.size(); ++at)
+      {
+         const qreal away = std::abs(y - yOfMinutes(static_cast<int>(std::lround(betweenDays(chart.series[at], x)))));
+         if (away < nearest)
+         {
+            nearest = away;
+            found = at;
+            any = true;
+         }
+      }
+      if (any) name(found);
+      return held;
+   }
+
    // The bands are walked from the axis up, which is the order they are stacked in, so the first
    // one whose height covers the pointer is the one under it.
    int below = 0;
@@ -261,11 +312,7 @@ QVariantMap ChartItem::probe(qreal x, qreal y) const
       const qreal bottom = yOfMinutes(below);
       if (y >= top && y <= bottom)
       {
-         held["found"] = true;
-         held["series"] = static_cast<int>(at);
-         held["name"] = QString::fromStdString(chart.series[at].name);
-         held["spent"] = QString::fromStdString(spanText(minutes));
-         held["colour"] = chart.series[at].colour;
+         name(at);
          break;
       }
       below += minutes;
@@ -430,6 +477,48 @@ void ChartItem::paintColumns(QPainter *painter) const
    }
 }
 
+void ChartItem::paintLines(QPainter *painter) const
+{
+   const ChartData &chart = theModel->chart();
+   const int count = static_cast<int>(chart.days.size());
+
+   const int from = std::max(0, static_cast<int>(std::floor(theFirstDay)) - 1);
+   const int to = std::min(count - 1, static_cast<int>(std::ceil(theFirstDay + theDaysShown)) + 1);
+   if (to < from) return;
+
+   painter->setRenderHint(QPainter::Antialiasing, true);
+
+   // Nothing here is stacked, so a series is drawn from the axis in its own right and a day it
+   // had nothing on sits on the axis.
+   for (const auto &one : chart.series)
+   {
+      QPolygonF run;
+      for (int day = from; day <= to; ++day)
+         run.append(QPointF(xOfDay(day), yOfMinutes(one.perDay[static_cast<size_t>(day)])));
+
+      QPen stroke(colourAt(one.colour));
+      stroke.setWidthF(2.2);
+      stroke.setCapStyle(Qt::RoundCap);
+      stroke.setJoinStyle(Qt::RoundJoin);
+      painter->setPen(stroke);
+      painter->setBrush(Qt::NoBrush);
+      painter->drawPolyline(run);
+   }
+
+   // Every ring is drawn after every line, so a point that falls on another series' line still
+   // reads as a point rather than as a break in that line.
+   const qreal radius = std::min(4.0, std::max(2.0, dayWidth() * 0.3));
+   for (const auto &one : chart.series)
+   {
+      QPen ring(colourAt(one.colour));
+      ring.setWidthF(1.6);
+      painter->setPen(ring);
+      painter->setBrush(thePaper);
+      for (int day = from; day <= to; ++day)
+         painter->drawEllipse(QPointF(xOfDay(day), yOfMinutes(one.perDay[static_cast<size_t>(day)])), radius, radius);
+   }
+}
+
 void ChartItem::paintHover(QPainter *painter) const
 {
    if (theModel == nullptr || theHoverDay < 0) return;
@@ -448,6 +537,22 @@ void ChartItem::paintHover(QPainter *painter) const
    int below = 0;
    for (int at = 0; at < theHoverSeries; ++at) below += chart.series[static_cast<size_t>(at)].perDay[static_cast<size_t>(theHoverDay)];
    const int minutes = chart.series[static_cast<size_t>(theHoverSeries)].perDay[static_cast<size_t>(theHoverDay)];
+
+   if (theShape == 2)
+   {
+      // A line has no band to outline, so the point in hand is marked by widening its own ring.
+      painter->setRenderHint(QPainter::Antialiasing, true);
+      const qreal radius = std::min(4.0, std::max(2.0, dayWidth() * 0.3)) + 2;
+      QPen ring(theInk);
+      ring.setWidthF(1.8);
+      painter->setPen(ring);
+      painter->setBrush(colourAt(chart.series[static_cast<size_t>(theHoverSeries)].colour));
+      painter->drawEllipse(QPointF(x, yOfMinutes(minutes)), radius, radius);
+      return;
+   }
+
+   // A band of nothing has no height to outline, which a point on the axis does not have to worry
+   // about.
    if (minutes <= 0) return;
 
    const qreal wide = std::max(4.0, std::min(44.0, dayWidth() * 0.72));
@@ -472,6 +577,8 @@ void ChartItem::paint(QPainter *painter)
       painter->setClipRect(plot().adjusted(0, -theCeiling, 0, 0));
       if (theShape == 1)
          paintColumns(painter);
+      else if (theShape == 2)
+         paintLines(painter);
       else
          paintCurves(painter);
       painter->restore();

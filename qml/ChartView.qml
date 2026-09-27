@@ -190,7 +190,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            names: ["curves", "up and down"]
+            names: ["curves", "up and down", "lines"]
             shown: plot.shape
             onPicked: function (at) {
                plot.shape = at;

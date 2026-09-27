@@ -145,7 +145,11 @@ ChartData chartOf(const std::vector<Entry> &entries, const std::string &first, c
    for (size_t at = 0; at < held.days.size(); ++at)
    {
       int total = 0;
-      for (const auto &one : held.series) total += one.perDay[at];
+      for (const auto &one : held.series)
+      {
+         total += one.perDay[at];
+         held.seriesHigh = std::max(held.seriesHigh, one.perDay[at]);
+      }
       held.dayHigh = std::max(held.dayHigh, total);
    }
 
