@@ -1,13 +1,16 @@
 # timelog
 
-One question, asked once a day: did enough of what mattered actually happen.
+A timesheet over a log of stamps.
 
-The log is the only record. Every view is derived from it, so the same two text files produce the
-same screen on another machine.
+Every line of `log.txt` is the moment something finished, so an entry is the stretch from the line
+above it to its own stamp and a duration is never stored. The window reads that log back as weeks,
+each holding its days and each day the entries logged on it, and writes to it from one row along
+the top: a tag, a sentence, and a button that stamps the moment it is pressed.
 
     LOGS_HOME=~/logs ./build/Debug/bin/timelog
 
-The report a period would submit reads the log. `docs/configuration.md` says what the two files
+The log is the only record. Every total on the page is worked out from it, so the same two text
+files produce the same screen on another machine. `docs/configuration.md` says what those files
 hold and which keys the window takes.
 
 ## Building
@@ -24,7 +27,7 @@ submodule under `vendor/`.
 
     LOGS_HOME=$PWD/tests/fixtures ./build/Debug/bin/timelog --check
     LOGS_HOME=$PWD/tests/fixtures QT_QPA_PLATFORM=offscreen \
-       ./build/Debug/bin/timelog --date 2026-09-26 --shot day.png
+       ./build/Debug/bin/timelog --key space --shot week.png
 
 `tests/fixtures` holds a short log and a configuration to read it against, which is also what the
 tests are measured on.

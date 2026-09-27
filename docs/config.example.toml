@@ -1,10 +1,6 @@
 # The configuration the tests are measured against, and the log the application is started on when
 # it is run out of the tree.
 
-# What happens anyway, whichever box the day is in. It is never marked wrong and never counts
-# towards the box it happened inside. The body, not other work.
-natural = ["upkeep: food", "upkeep: bath", "upkeep: toilet", "upkeep: interruptions"]
-
 [groups.sleep]
 label = "Sleep"
 match = ["sleep"]
@@ -29,26 +25,7 @@ match = ["health"]
 label = "Editor"
 match = ["editor"]
 
-[[boxes]]
-group = "sleep"
-hours = 8
-
-[[boxes]]
-group = "reading"
-hours = 1
-
-[[boxes]]
-group = "office"
-hours = 8
-days = "weekdays"
-
-[[boxes]]
-group = "exercise"
-minutes = 30
-
-[[boxes]]
-group = "editor"
-hours = 4
+# What may be completed when a tag is typed.
 
 [tasks]
 upkeep = ["food", "care"]

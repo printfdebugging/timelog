@@ -41,8 +41,9 @@ list stands for its own name.
 
 ### tasks
 
-A category to the tasks under it. This is what the entry field completes against. A category
-listing nothing stands on its own as a chain.
+A category to the tasks under it. This is what the tag field completes against, and it is also
+what a written entry is read back against: the longest tag an entry sits under is its tag, and the
+rest of the line is the description. A category listing nothing stands on its own as a tag.
 
     [tasks]
     office = ["cool"]
@@ -69,13 +70,14 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 
-    a          write an entry
+    1 2        the log, the report
+    a          write an entry: the cursor goes to the tag
+    j k        move the cursor, up and down
+    g / G      to the top, to the bottom
+    space      open the week under the cursor, or close it
+    e          change the words of the entry under the cursor
     r          read the files again
     q          close
-
-**Every button prints the key that works it**, at the end of its label in a dimmer tone, so a page
-says what it can do without this being read first. The two are the same thing underneath, so they
-cannot come apart.
 
 **A page answers its own keys first.** The same letter is free to mean one thing on one page and
 another on the next, and only the page in view answers to it. What a page does not want falls
@@ -84,25 +86,55 @@ through to the list above, which works wherever you are.
 The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
 again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
 
-While the entry field is open the chains that hold what has been typed are listed under it,
-wherever in them it sits, with the ones that open with it first. `up` and `down` move through the
-list, `tab` or `return` takes the marked one, `escape` puts the list away, and `return` after that
-writes the line as typed. The grey text after the cursor is the rest of the marked chain, and it
-is shown only where that chain opens with what was typed, since otherwise there is no tail of it
-to show.
+`return` in either field of the top row saves the entry, and `escape` hands the keyboard back to
+the page.
+
+## The timesheet
+
+One panel for each week the log has anything in, newest first, closed until it is opened. The
+panel says which days it covers and what they came to. Opening one shows a section for each day
+something was logged on, with that day's own total, and under it the entries of that day.
+
+An entry shows what it was filed under, what was done, and how long it took. **No duration is
+stored anywhere.** It is the stretch from the stamp on the line above to the entry's own stamp,
+which is why an entry that is edited keeps the time it measured and one that is removed hands its
+time to the entry after it.
+
+The pencil on a row opens the words of that entry, and nothing else: the tag, the day and the hour
+are what the log was written with. `return` writes the line again with its stamp untouched and
+`escape` leaves it alone.
+
+## Writing an entry
+
+The row along the top is the whole of it: the tag, a description of at most 255 characters, and
+`Save`.
+
+**There is no date to pick.** A line of the log is a stamp, and the only stamp the application can
+write honestly is the moment it saves, so today is the only day an entry can land on. The date
+stands in the row as plain text to say which day that is.
+
+**There is no length to type either.** `Duration` is a reading rather than a field: the gap
+between the last stamp of the log and now, counting up while the row sits there, which is what the
+entry is about to be worth.
+
+The tag completes against the `[tasks]` table. What is typed is matched anywhere in a tag rather
+than only at its start, and the ones that open with it come first. Where more than one tag holds
+it they are listed under the field: `up` and `down` move through the list, `tab` or `return` takes
+the marked one. Where exactly one holds it and that one opens with what was typed, the rest of it
+is shown in grey after the cursor and `tab` takes it; where it does not, there is no tail to show,
+so the list is put up instead. `tab` with nothing left to complete moves on to the description.
 
 ## The report page
 
-The fifth tab is what would be sent, for a period around the day the rest of the window is on.
-`day`, `week` or `month` picks the period and `p`, `n` and `t` step it, the same keys the day view
-steps days with. A week runs Monday to Sunday.
+The other page is what would be sent, for a period around the day it is standing on. `day`, `week`
+or `month` picks the period and `p`, `n` and `t` step it. A week runs Monday to Sunday.
 
 Under the heading are the days the period holds, each with its `H:MM entry` lines exactly as the
 far end is given them. A day the period holds nothing on for the category is not shown, because it
 is not sent either. A period with nothing in it says so.
 
 A category is on this page only where the configuration names a `[server.<category>]` for it.
-Where it names more than one, a row of pills picks which is in view, and that is the one that is
+Where it names more than one, a row of tabs picks which is in view, and that is the one that is
 sent.
 
 ## Submitting
@@ -129,8 +161,8 @@ configuration. It never shows the value.
 ## The command line
 
     timelog                          open on today
-    timelog --date 2026-09-26        open on another day
-    timelog --view report            open on the report rather than the day
+    timelog --date 2026-09-26        take the report around another day
+    timelog --view report            open on the report rather than the timesheet
     timelog --pointer 600 260        put the pointer there before the grab
     timelog --pointer 500 300 -400   press there, drag that far sideways, let go
     timelog --key s --key return     press those keys, in the order given
