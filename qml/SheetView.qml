@@ -315,7 +315,9 @@ Item {
                   id: again
 
                   visible: row.isEntry && !row.changing
-                  x: 12
+                  x: 20
+                  size: 15
+                  thickness: 1.25
                   anchors.verticalCenter: parent.verticalCenter
                   anchors.verticalCenterOffset: -row.closing / 2
                   colour: repeat.containsMouse ? Ink.lit : Ink.edge
@@ -335,8 +337,8 @@ Item {
                   id: filed
 
                   visible: row.isEntry && !row.changing
-                  x: 34
-                  width: 150
+                  x: 44
+                  width: 200
                   anchors.verticalCenter: parent.verticalCenter
                   anchors.verticalCenterOffset: -row.closing / 2
                   elide: Text.ElideRight
