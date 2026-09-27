@@ -161,8 +161,12 @@ Item {
             readonly property bool marked: page.current === row.index
 
             width: rows.width
-            // An entry is as tall as its words need, so a long one wraps rather than being cut.
-            height: row.isWeek ? 58 : (row.isDay ? 42 : Math.max(38, said.implicitHeight + 16))
+            // An entry is as tall as its words need, so a long one wraps rather than being cut. The
+            // row that closes a panel carries the eight pixels its rounded end is inset by, so what
+            // stands on it has the same room as any other row.
+            readonly property int closing: row.last && !row.isWeek ? 8 : 0
+
+            height: (row.isWeek ? 58 : (row.isDay ? 42 : Math.max(38, said.implicitHeight + 16))) + row.closing
             padding: 0
             hoverEnabled: true
 
@@ -306,6 +310,7 @@ Item {
                   x: 34
                   width: 150
                   anchors.verticalCenter: parent.verticalCenter
+                  anchors.verticalCenterOffset: -row.closing / 2
                   elide: Text.ElideRight
                   text: row.tag
                   color: Ink.faint
@@ -320,6 +325,7 @@ Item {
                   x: filed.x + filed.width + 16
                   width: Math.max(0, number.x - x - 16)
                   anchors.verticalCenter: parent.verticalCenter
+                  anchors.verticalCenterOffset: -row.closing / 2
                   wrapMode: Text.WordWrap
                   text: row.title
                   color: Ink.text
@@ -360,7 +366,7 @@ Item {
                   anchors.right: parent.right
                   anchors.rightMargin: 52
                   anchors.verticalCenter: parent.verticalCenter
-                  anchors.verticalCenterOffset: row.isWeek ? -3 : 0
+                  anchors.verticalCenterOffset: row.isWeek ? -3 : -row.closing / 2
                   spacing: 8
 
                   Label {
