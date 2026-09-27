@@ -1,0 +1,158 @@
+#include "timelog/controller.hpp"
+
+#include "timelog/calendar.hpp"
+#include "timelog/civil.hpp"
+#include "timelog/day.hpp"
+#include "timelog/report.hpp"
+
+namespace timelog
+{
+
+Controller::Controller(QObject *parent)
+    : QObject(parent)
+    , theStore(Store::homeFromEnvironment())
+    , theTimeline(std::make_unique<TimelineModel>())
+    , theAhead(std::make_unique<AheadModel>())
+    , theMonth(std::make_unique<MonthModel>())
+    , theMonthTotals(std::make_unique<MonthTotalsModel>())
+    , theYearModel(std::make_unique<YearModel>())
+{
+   theDate = QString::fromStdString(Store::todayString());
+   reload();
+}
+
+QString Controller::directory() const
+{
+   return QString::fromStdString(theStore.directory());
+}
+
+QString Controller::today() const
+{
+   return QString::fromStdString(Store::todayString());
+}
+
+bool Controller::showingToday() const
+{
+   return theDate == today();
+}
+
+QString Controller::error() const
+{
+   return QString::fromStdString(theStore.error());
+}
+
+void Controller::setDate(const QString &date)
+{
+   if (date == theDate) return;
+   theDate = date;
+   refill();
+   emit changed();
+}
+
+void Controller::reload()
+{
+   theStore.reload();
+   refill();
+   emit changed();
+}
+
+void Controller::refill()
+{
+   const Config &config = theStore.config();
+   const std::vector<Entry> &entries = theStore.entries();
+   const std::string date = theDate.toStdString();
+   const std::string today = Store::todayString();
+
+   theTimeline->setRows(::timelog::timeline(config, entries, date));
+
+   // What is still to come belongs to a day that has not finished, so an older day shows none of
+   // it.
+   if (date == today)
+      theAhead->setRows(::timelog::ahead(config, entries, theStore.tasks(), date, Store::minuteNow()));
+   else
+      theAhead->setRows({});
+
+   const DayState day = readDay(config, entries, date);
+   theLoggedText = QString::fromStdString(spanText(day.logged));
+   theOwedText = QString::fromStdString(spanText(day.owed));
+
+   const MonthGrid month = monthOf(config, entries, date, today);
+   theMonth->setDays(month.days);
+   theMonthTotals->setTotals(month.totals);
+   theMonthName = QString::fromStdString(month.name);
+
+   const YearGrid grid = yearOf(config, entries, date, today);
+   theYearModel->setMonths(grid.months);
+   theYearNumber = grid.year;
+
+   theChains.clear();
+   for (const auto &chain : config.chains()) theChains.append(QString::fromStdString(chain));
+}
+
+bool Controller::addEntry(const QString &text)
+{
+   const QString said = text.trimmed();
+   if (said.isEmpty()) return false;
+   if (!theStore.writeNow(said.toStdString())) return false;
+   refill();
+   emit changed();
+   return true;
+}
+
+bool Controller::editEntry(int line, const QString &text)
+{
+   const QString said = text.trimmed();
+   if (said.isEmpty()) return false;
+   if (!theStore.edit(line, said.toStdString())) return false;
+   refill();
+   emit changed();
+   return true;
+}
+
+bool Controller::removeEntry(int line)
+{
+   if (!theStore.remove(line)) return false;
+   refill();
+   emit changed();
+   return true;
+}
+
+void Controller::stepDay(int by)
+{
+   setDate(QString::fromStdString(shiftDate(theDate.toStdString(), by)));
+}
+
+void Controller::goToday()
+{
+   setDate(today());
+}
+
+QString Controller::startOf(int boxIndex) const
+{
+   const Config &config = theStore.config();
+   if (boxIndex < 0 || boxIndex >= static_cast<int>(config.boxes.size())) return QString();
+   const std::vector<std::string> &match = config.matchOf(config.boxes[static_cast<size_t>(boxIndex)]);
+   if (match.empty()) return QString();
+   return QString::fromStdString(match.front() + ": ");
+}
+
+QStringList Controller::reportCategories() const
+{
+   QStringList held;
+   for (const auto &target : theStore.config().servers) held.append(QString::fromStdString(target.category));
+   return held;
+}
+
+QString Controller::reportFor(const QString &category) const
+{
+   int onYear = 0, onMonth = 0, onDay = 0;
+   const std::string date = theDate.toStdString();
+   splitDate(date, &onYear, &onMonth, &onDay);
+   const std::string first = dateString(onYear, onMonth, 1);
+   const std::string last = dateString(onYear, onMonth, daysInMonth(onYear, onMonth));
+
+   const Report report = buildReport(theStore.config(), theStore.entries(), category.toStdString(), first, last);
+   return QString::fromStdString(reportText(report));
+}
+
+}  // namespace timelog
