@@ -74,8 +74,7 @@ std::vector<std::string> readValue(const std::string &text, size_t *at)
    }
 
    std::string one;
-   while (*at < text.size() && !std::isspace(static_cast<unsigned char>(text[*at])) && text[*at] != '}'
-          && text[*at] != '{' && text[*at] != ',')
+   while (*at < text.size() && !std::isspace(static_cast<unsigned char>(text[*at])) && text[*at] != '}' && text[*at] != '{' && text[*at] != ',')
    {
       one.push_back(text[*at]);
       *at += 1;

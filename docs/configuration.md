@@ -83,12 +83,22 @@ listing nothing stands on its own as a chain.
 
 ### server
 
-Where a report is submitted, per category. The application builds the report and hands it over;
-what goes on the wire belongs here rather than in the application.
+Where a report is submitted, per category.
 
     [server.office]
     url = "https://example.invalid/timesheet"
     method = "POST"
+    auth_header = "$TIMELOG_OFFICE_TOKEN"
+
+`auth_header` is whatever goes in the `Authorization` header of the request. A category with no
+`[server.<name>]` table has nowhere to send a report and is left off the report page.
+
+**A value opening with a dollar names an environment variable and stands for whatever that holds.**
+It works on any of the three, and it is how a token stays out of this file. Writing the token out
+in the file instead puts it in every backup of the directory, in whatever syncs it between
+machines, and in front of anyone you ever show the configuration to. A name the environment does
+not hold stands for nothing, so a missing variable is a request with no credentials rather than
+one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 

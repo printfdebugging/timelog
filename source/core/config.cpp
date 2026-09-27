@@ -2,6 +2,8 @@
 
 #include <toml++/toml.hpp>
 
+#include <cstdlib>
+
 namespace timelog
 {
 
@@ -48,6 +50,20 @@ std::string Config::labelOf(const Box &box) const
 int Config::minutesOf(const Box &box)
 {
    return box.hours * 60 + box.minutes;
+}
+
+const ServerTarget *Config::serverFor(const std::string &category) const
+{
+   for (const auto &target : servers)
+      if (target.category == category) return &target;
+   return nullptr;
+}
+
+std::string fromEnvironment(const std::string &value)
+{
+   if (value.size() < 2 || value.front() != '$') return value;
+   const char *held = std::getenv(value.c_str() + 1);
+   return held == nullptr ? std::string() : std::string(held);
 }
 
 std::vector<std::string> Config::chains() const
@@ -130,6 +146,7 @@ Config readConfig(const std::string &path, std::string *error)
          target.category = std::string(pair.first.str());
          if (const auto *url = (*body)["url"].as_string()) target.url = url->get();
          if (const auto *method = (*body)["method"].as_string()) target.method = method->get();
+         if (const auto *auth = (*body)["auth_header"].as_string()) target.authHeader = auth->get();
          held.servers.push_back(target);
       }
    }
@@ -203,6 +220,15 @@ hours = 4
 upkeep = ["food", "care"]
 office = ["cool"]
 reading = ["book"]
+
+# Where a report is submitted. A value opening with a dollar names an
+# environment variable to read instead of being the value itself, which is
+# how a token stays out of this file.
+#
+# [server.office]
+# url = "https://example.invalid/timesheet"
+# method = "POST"
+# auth_header = "$TIMELOG_OFFICE_TOKEN"
 )";
 }
 

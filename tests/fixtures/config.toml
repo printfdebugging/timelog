@@ -57,6 +57,9 @@ upkeep = ["food", "care"]
 office = ["cool"]
 reading = ["book"]
 
+# A value opening with a dollar names an environment variable to read instead of being the value
+# itself, which is how a token stays out of this file.
 [server.office]
 url = "https://example.invalid/timesheet"
 method = "POST"
+auth_header = "$TIMELOG_OFFICE_TOKEN"

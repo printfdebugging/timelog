@@ -160,7 +160,7 @@ int main(int argc, char *argv[])
       if (said == "--key" && at + 1 < argc)
       {
          keys.append(QString::fromLocal8Bit(argv[at + 1]));
-         pointers.append(QList<qreal>{});
+         pointers.append(QList<qreal> {});
          at += 1;
       }
    }

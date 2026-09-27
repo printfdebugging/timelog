@@ -35,6 +35,9 @@ struct ServerTarget
    std::string category;
    std::string url;
    std::string method = "POST";
+   // Whatever goes in the Authorization header of the request, and empty where the far end wants
+   // none.
+   std::string authHeader;
 };
 
 struct Config
@@ -56,7 +59,15 @@ struct Config
    // Every chain that may be completed, as "category: task", with a category that lists nothing
    // standing on its own.
    std::vector<std::string> chains() const;
+
+   // The server named for a category, and nothing where the configuration names none.
+   const ServerTarget *serverFor(const std::string &category) const;
 };
+
+// What a value out of the configuration stands for. A value opening with a dollar names an
+// environment variable and stands for what that holds, so a token never has to sit in the file in
+// plain text. A name the environment does not hold stands for nothing.
+std::string fromEnvironment(const std::string &value);
 
 // The configuration as read from a TOML file. Trouble is reported by filling error and returning a
 // configuration with no boxes in it.

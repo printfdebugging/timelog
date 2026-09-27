@@ -146,6 +146,9 @@ class TimelogTests : public QObject
    void aSwatchGoesOnTheRowsTheDepthGivesASeries();
    void aBoxSwitchedOffLeavesTheColoursAndTheTreeWhereTheyWere();
 
+   void aServerIsNamedForACategory();
+   void aValueOpeningWithADollarIsReadFromTheEnvironment();
+
    void theReportStripsTheCategoryAndSortsLongestFirst();
 
    void writingAnEntryPutsItOnTheEndOfTheLog();
@@ -831,6 +834,38 @@ void TimelogTests::aBoxSwitchedOffLeavesTheColoursAndTheTreeWhereTheyWere()
    QCOMPARE(chart.tree[3].name, std::string("upkeep"));
    QCOMPARE(chart.tree[3].minutes, 195);
    QCOMPARE(static_cast<int>(chart.tree[3].leaves.size()), 2);
+}
+
+void TimelogTests::aServerIsNamedForACategory()
+{
+   const ServerTarget *office = fixtureConfig().serverFor("office");
+   QVERIFY(office != nullptr);
+   QCOMPARE(office->url, std::string("https://example.invalid/timesheet"));
+   QCOMPARE(office->method, std::string("POST"));
+   QCOMPARE(office->authHeader, std::string("$TIMELOG_OFFICE_TOKEN"));
+
+   // A category the configuration says nothing about has nowhere to send a report.
+   QVERIFY(fixtureConfig().serverFor("reading") == nullptr);
+}
+
+void TimelogTests::aValueOpeningWithADollarIsReadFromTheEnvironment()
+{
+   qputenv("TIMELOG_TEST_TOKEN", "Bearer a-secret");
+
+   // An ordinary value stands for itself.
+   QCOMPARE(fromEnvironment("Bearer written-out"), std::string("Bearer written-out"));
+   QCOMPARE(fromEnvironment(""), std::string());
+   QCOMPARE(fromEnvironment("$"), std::string("$"));
+
+   // A value opening with a dollar stands for what the environment holds under that name, so the
+   // token itself never has to sit in the file.
+   QCOMPARE(fromEnvironment("$TIMELOG_TEST_TOKEN"), std::string("Bearer a-secret"));
+
+   // A name the environment does not hold stands for nothing, rather than for its own text.
+   qunsetenv("TIMELOG_TEST_MISSING");
+   QCOMPARE(fromEnvironment("$TIMELOG_TEST_MISSING"), std::string());
+
+   qunsetenv("TIMELOG_TEST_TOKEN");
 }
 
 void TimelogTests::theReportStripsTheCategoryAndSortsLongestFirst()
