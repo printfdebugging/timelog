@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+#
+# Build the tmux view for the timelog. The timelog fills the top of the
+# window. Below it the pane is split in two, with the planner on the
+# left and the notes on the right. Each pane is its own editor.
+#
+# The view is one window named after the argument, or "timelog" when
+# there is none. Run from inside tmux it is a window of the session in
+# front of you, and a window of that name already in that session is
+# selected rather than built again. Run from a terminal with no tmux
+# around it, it opens there as a session of its own.
+
+set -euo pipefail
+
+GTIMELOG_HOME="${GTIMELOG_HOME:-$HOME/repos/git/logs/timelog}"
+export GTIMELOG_HOME
+
+NAME="${1:-timelog}"
+EDITOR_COMMAND="${EDITOR:-nvim}"
+
+# Split the window holding the given pane into the three of the view and
+# leave the cursor on the timelog. Panes are addressed by the id tmux
+# hands back rather than by an index. Window and pane numbering starts
+# wherever base-index and pane-base-index say it does, so a written out
+# "session:0.0" names nothing on a configuration that starts counting at
+# one.
+build_panes() {
+   local top="$1" bottom
+   bottom="$(tmux split-window -d -v -l 60% -P -F '#{pane_id}' -t "$top" \
+      -c "$GTIMELOG_HOME" "$EDITOR_COMMAND plans.txt")"
+   tmux split-window -d -h -l 50% -t "$bottom" \
+      -c "$GTIMELOG_HOME" "$EDITOR_COMMAND notes.txt"
+   tmux select-pane -t "$top"
+}
+
+if [ -n "${TMUX:-}" ]; then
+   # The search covers the session in front of you and no other, so a
+   # second session builds a view of its own instead of taking you away
+   # to the session that already holds one.
+   window="$(tmux list-windows -f "#{==:#{window_name},$NAME}" \
+      -F '#{window_id}' | head -n 1 || true)"
+
+   if [ -z "$window" ]; then
+      read -r window top < <(tmux new-window -d -P \
+         -F '#{window_id} #{pane_id}' -n "$NAME" \
+         -c "$GTIMELOG_HOME" "$EDITOR_COMMAND timelog.txt")
+      build_panes "$top"
+   fi
+
+   exec tmux select-window -t "$window"
+fi
+
+# With no tmux around it the view opens in the terminal it was started
+# from. A session of that name that is already running is attached to
+# rather than built again.
+if ! tmux has-session -t "=$NAME" 2>/dev/null; then
+   top="$(tmux new-session -d -P -F '#{pane_id}' -s "$NAME" -n "$NAME" \
+      -c "$GTIMELOG_HOME" "$EDITOR_COMMAND timelog.txt")"
+   build_panes "$top"
+fi
+
+exec tmux attach-session -t "=$NAME"

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+#
+# Pick a gtl command out of dmenu and show what it printed as a desktop
+# notification.
+#
+# A menu line is the argument list of gtl, split on spaces and passed on
+# word for word, so a new entry in OPTIONS needs nothing else to work.
+#
+# Both output streams are captured together, because a failure explains
+# itself on standard error and the notification is the only place either
+# stream is seen.
+
+set -uo pipefail
+
+GTIMELOG_HOME="${GTIMELOG_HOME:-$HOME/repos/git/logs}"
+export GTIMELOG_HOME
+
+GTL="${GTL:-$GTIMELOG_HOME/gtl}"
+
+# How many lines of output the notification carries. A report of a month
+# runs longer than a notification can show, so the rest is left out and
+# the number of dropped lines is named instead.
+BODY_LINES=20
+
+OPTIONS=(
+   "fetch office"
+   "tail 5"
+   "report day"
+   "report week"
+   "report month"
+   "chart week"
+   "chart month"
+   "submit day"
+   "submit week"
+   "submit month"
+)
+
+# Turn the three characters that a notification daemon reads as markup
+# into entities, so an entry such as "r&d" arrives whole rather than
+# breaking the parse.
+escape_markup() {
+   sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
+choice="$(printf '%s\n' "${OPTIONS[@]}" | dmenu -i -l 15 -p 'gtl >')" || exit 0
+[ -n "$choice" ] || exit 0
+
+read -r -a arguments <<<"$choice"
+
+[ -x "$GTL" ] || {
+   notify-send --app-name=gtl --urgency=critical -- \
+      "gtl not found" "$(escape_markup <<<"no runnable gtl at $GTL")"
+   exit 1
+}
+
+# The exit status is kept rather than acted on here. Errors travel to the
+# notification, which is why this script does not run under set -e.
+output="$("$GTL" "${arguments[@]}" 2>&1)"
+status=$?
+
+if [ -z "$output" ]; then
+   body="nothing printed"
+else
+   body="$(head -n "$BODY_LINES" <<<"$output")"
+   total="$(wc -l <<<"$output")"
+   if [ "$total" -gt "$BODY_LINES" ]; then
+      body="$body
+and $((total - BODY_LINES)) more lines"
+   fi
+fi
+
+if [ "$status" -eq 0 ]; then
+   notify-send --app-name=gtl --urgency=normal -- \
+      "gtl $choice" "$(escape_markup <<<"$body")"
+else
+   notify-send --app-name=gtl --urgency=critical -- \
+      "gtl $choice failed" "$(escape_markup <<<"$body")"
+fi
+
+exit "$status"
