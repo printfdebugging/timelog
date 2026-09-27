@@ -1,0 +1,63 @@
+// The log as a timesheet: a week holds the days it covers and a day holds what was logged on it.
+//
+// Nothing here is stored. Every duration is the gap between two stamps of the log, so an entry
+// that was edited keeps the stretch it measured and an entry that was removed hands its time to
+// the one after it.
+
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "timelog/log.hpp"
+
+namespace timelog
+{
+
+struct SheetEntry
+{
+   // The line of log.txt the entry was read from. An entry that ran through midnight is two rows
+   // on two days, and both carry the line the whole of it was written on.
+   int line = 0;
+   // The tag the entry was filed under, which is the longest configured one the entry sits under,
+   // and empty on an entry no configured tag covers.
+   std::string tag;
+   // What is left once the tag has been taken off, which is the whole of the entry where there is
+   // no tag.
+   std::string description;
+   int minutes = 0;
+};
+
+struct SheetDay
+{
+   std::string date;
+   // "Sep 26, 2026".
+   std::string label;
+   int minutes = 0;
+   std::vector<SheetEntry> entries;
+};
+
+struct SheetWeek
+{
+   // The Monday and the Sunday of the week.
+   std::string first;
+   std::string last;
+   // "Week 39 - September 21, 2026 to September 27, 2026".
+   std::string title;
+   int minutes = 0;
+   // Newest first, and only the days something was logged on.
+   std::vector<SheetDay> days;
+};
+
+// The whole log as weeks, newest first, and only the weeks something was logged in. Tags are the
+// configured ones, longest match first, which is the same list the tag field completes against.
+std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vector<std::string> &tags);
+
+// The tag an entry sits under and what is left of it once that tag has been taken off.
+void splitEntry(const std::string &text, const std::vector<std::string> &tags, std::string *tag, std::string *description);
+
+// "46:06", which is how a timesheet writes a length. It runs past twenty-four hours, since a week
+// holds more than a day does.
+std::string durationText(int minutes);
+
+}  // namespace timelog

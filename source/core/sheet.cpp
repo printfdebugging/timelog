@@ -1,0 +1,84 @@
+#include "timelog/sheet.hpp"
+
+#include "timelog/civil.hpp"
+
+#include <algorithm>
+#include <cstdio>
+#include <map>
+
+namespace timelog
+{
+
+void splitEntry(const std::string &text, const std::vector<std::string> &tags, std::string *tag, std::string *description)
+{
+   // The longest tag wins, so an entry under "office: cool" is not filed under "office" because
+   // that was listed first.
+   std::string best;
+   for (const auto &one : tags)
+      if (one.size() > best.size() && matches(text, one)) best = one;
+
+   if (tag != nullptr) *tag = best;
+   if (description == nullptr) return;
+
+   if (best.empty() || best.size() == text.size())
+      *description = best.empty() ? text : std::string();
+   else
+      *description = text.substr(best.size() + 2);
+}
+
+std::string durationText(int minutes)
+{
+   const int held = std::max(0, minutes);
+   char text[32];
+   std::snprintf(text, sizeof(text), "%02d:%02d", held / 60, held % 60);
+   return std::string(text);
+}
+
+std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vector<std::string> &tags)
+{
+   std::map<std::string, SheetDay> days;
+   for (const auto &entry : entries)
+   {
+      SheetDay &day = days[entry.date];
+      day.date = entry.date;
+      day.minutes += entry.minutes;
+
+      SheetEntry row;
+      row.line = entry.line;
+      row.minutes = entry.minutes;
+      splitEntry(entry.text, tags, &row.tag, &row.description);
+      day.entries.push_back(row);
+   }
+
+   std::map<std::string, SheetWeek> weeks;
+   for (auto &pair : days)
+   {
+      SheetDay &day = pair.second;
+      int year = 0, month = 0, number = 0;
+      splitDate(day.date, &year, &month, &number);
+      day.label = shortMonthName(month) + " " + std::to_string(number) + ", " + std::to_string(year);
+
+      std::string first;
+      std::string last;
+      periodOf(day.date, Period::Week, &first, &last);
+
+      SheetWeek &week = weeks[first];
+      week.first = first;
+      week.last = last;
+      week.minutes += day.minutes;
+      week.days.push_back(day);
+   }
+
+   std::vector<SheetWeek> found;
+   for (auto &pair : weeks)
+   {
+      SheetWeek &week = pair.second;
+      week.title = "Week " + std::to_string(weekNumber(week.first)) + " - " + longDayLabel(week.first) + " to " + longDayLabel(week.last);
+      std::reverse(week.days.begin(), week.days.end());
+      found.push_back(week);
+   }
+   std::reverse(found.begin(), found.end());
+   return found;
+}
+
+}  // namespace timelog

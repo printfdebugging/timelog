@@ -156,6 +156,30 @@ std::string dayLabel(const std::string &date)
    return std::to_string(day) + " " + shortMonthName(month);
 }
 
+std::string longDayLabel(const std::string &date)
+{
+   if (!isDate(date)) return date;
+   int year = 0, month = 0, day = 0;
+   splitDate(date, &year, &month, &day);
+   return monthName(month) + " " + std::to_string(day) + ", " + std::to_string(year);
+}
+
+int weekNumber(const std::string &date)
+{
+   if (!isDate(date)) return 0;
+   int year = 0, month = 0, day = 0;
+   splitDate(date, &year, &month, &day);
+
+   // The Thursday of this week says which year the week belongs to, and the count runs from the
+   // first Thursday of that year.
+   const long here = daysFromCivil(year, month, day);
+   const long thursday = here - ((weekdayOf(date) + 6) % 7) + 3;
+
+   int onYear = 0, onMonth = 0, onDay = 0;
+   civilFromDays(thursday, &onYear, &onMonth, &onDay);
+   return static_cast<int>((thursday - daysFromCivil(onYear, 1, 1)) / 7 + 1);
+}
+
 std::string shortWeekdayName(int weekday)
 {
    static const std::array<const char *, 7> names = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };

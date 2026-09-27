@@ -18,6 +18,7 @@
 #include "timelog/config.hpp"
 #include "timelog/log.hpp"
 #include "timelog/report.hpp"
+#include "timelog/sheet.hpp"
 #include "timelog/store.hpp"
 #include "timelog/submitter.hpp"
 
@@ -89,6 +90,12 @@ class TimelogTests : public QObject
 
 
 
+
+   void anEntryIsFiledUnderTheLongestTagItSitsUnder();
+   void aLengthIsWrittenAsHoursAndMinutes();
+   void aWeekBelongsToTheYearItsThursdayFallsIn();
+   void theLogReadsAsWeeksAndDaysNewestFirst();
+   void aDayAddsUpTheStretchesItsStampsMeasure();
 
    void aServerIsNamedForACategory();
    void aValueOpeningWithADollarIsReadFromTheEnvironment();
@@ -239,6 +246,110 @@ void TimelogTests::midnightAtTheEndOfADayReadsAsTwentyFour()
    QCOMPARE(clockText(0), std::string("00:00"));
    QCOMPARE(clockText(9 * 60 + 5), std::string("09:05"));
    QCOMPARE(clockText(1440), std::string("24:00"));
+}
+
+void TimelogTests::anEntryIsFiledUnderTheLongestTagItSitsUnder()
+{
+   const std::vector<std::string> tags = { "office", "office: cool", "upkeep: food" };
+   std::string tag;
+   std::string description;
+
+   splitEntry("office: cool: tile cache", tags, &tag, &description);
+   QCOMPARE(tag, std::string("office: cool"));
+   QCOMPARE(description, std::string("tile cache"));
+
+   // An entry that is the tag itself has nothing left to describe it.
+   splitEntry("office: cool", tags, &tag, &description);
+   QCOMPARE(tag, std::string("office: cool"));
+   QCOMPARE(description, std::string());
+
+   // The shorter tag still covers what the longer one does not.
+   splitEntry("office: other: a thing", tags, &tag, &description);
+   QCOMPARE(tag, std::string("office"));
+   QCOMPARE(description, std::string("other: a thing"));
+
+   // A tag matches whole pieces, so this one is covered by none of them and stands as it was
+   // written.
+   splitEntry("officework: a name that only looks like office", tags, &tag, &description);
+   QCOMPARE(tag, std::string());
+   QCOMPARE(description, std::string("officework: a name that only looks like office"));
+}
+
+void TimelogTests::aLengthIsWrittenAsHoursAndMinutes()
+{
+   QCOMPARE(durationText(0), std::string("00:00"));
+   QCOMPARE(durationText(95), std::string("01:35"));
+
+   // A week holds more than a day, so the hours run past twenty-four rather than round.
+   QCOMPARE(durationText(2766), std::string("46:06"));
+}
+
+void TimelogTests::aWeekBelongsToTheYearItsThursdayFallsIn()
+{
+   QCOMPARE(weekNumber("2026-09-21"), 39);
+   QCOMPARE(weekNumber("2026-09-27"), 39);
+
+   // 1 January 2026 is a Thursday, so its week is the first of that year and the Monday before it
+   // belongs to 2026 as well.
+   QCOMPARE(weekNumber("2026-01-01"), 1);
+   QCOMPARE(weekNumber("2025-12-29"), 1);
+
+   // 1 January 2027 is a Friday, so the Thursday of its week is still in 2026.
+   QCOMPARE(weekNumber("2027-01-01"), 53);
+}
+
+void TimelogTests::theLogReadsAsWeeksAndDaysNewestFirst()
+{
+   const std::vector<SheetWeek> sheet = sheetOf(fixtureEntries(), fixtureConfig().chains());
+
+   // The fixture runs from Thursday to Sunday of one week, so there is one panel.
+   QCOMPARE(static_cast<int>(sheet.size()), 1);
+   QCOMPARE(sheet.front().title, std::string("Week 39 - September 21, 2026 to September 27, 2026"));
+   QCOMPARE(sheet.front().first, std::string("2026-09-21"));
+   QCOMPARE(sheet.front().last, std::string("2026-09-27"));
+
+   const std::vector<SheetDay> &days = sheet.front().days;
+   QCOMPARE(static_cast<int>(days.size()), 3);
+   QCOMPARE(days[0].date, std::string("2026-09-26"));
+   QCOMPARE(days[0].label, std::string("Sep 26, 2026"));
+   QCOMPARE(days[1].date, std::string("2026-09-25"));
+   QCOMPARE(days[2].date, std::string("2026-09-24"));
+
+   // The last entry of the log ended exactly at midnight, so it is the last of the day it ran in
+   // and the twenty-seventh holds nothing at all.
+   const SheetEntry &last = days[0].entries.back();
+   QCOMPARE(last.description, std::string("the mythical man month"));
+   QCOMPARE(last.minutes, 60);
+}
+
+void TimelogTests::aDayAddsUpTheStretchesItsStampsMeasure()
+{
+   const std::vector<SheetWeek> sheet = sheetOf(fixtureEntries(), fixtureConfig().chains());
+   const SheetWeek &week = sheet.front();
+
+   // The night before the twenty-sixth is split at midnight: half an hour of it is the last of
+   // the twenty-fifth and seven hours of it are the first of the twenty-sixth.
+   QCOMPARE(week.days[0].entries.front().minutes, 420);
+   QCOMPARE(week.days[1].entries.back().minutes, 30);
+
+   // An entry marked with three asterisks is left out, and the entry after it measures from the
+   // stamp of the line above it regardless.
+   QCOMPARE(static_cast<int>(week.days[0].entries.size()), 11);
+
+   QCOMPARE(week.days[0].minutes, 1420);
+   QCOMPARE(week.days[1].minutes, 1440);
+   QCOMPARE(week.days[2].minutes, 50);
+   QCOMPARE(week.minutes, 2910);
+   QCOMPARE(durationText(week.minutes), std::string("48:30"));
+
+   // A tag is taken off the front of what is drawn, and an entry no configured tag covers keeps
+   // the whole of its text.
+   const SheetEntry &cache = week.days[0].entries[4];
+   QCOMPARE(cache.tag, std::string("office: cool"));
+   QCOMPARE(cache.description, std::string("tile cache"));
+   const SheetEntry &walk = week.days[1].entries[7];
+   QCOMPARE(walk.tag, std::string());
+   QCOMPARE(walk.description, std::string("health: a walk"));
 }
 
 void TimelogTests::aServerIsNamedForACategory()

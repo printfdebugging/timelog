@@ -52,6 +52,14 @@ std::string periodStep(const std::string &date, Period span, int by);
 // "25 Sep", which is how a day is named on a page rather than in the log.
 std::string dayLabel(const std::string &date);
 
+// "September 21, 2026", the long way a week says which days it covers.
+std::string longDayLabel(const std::string &date);
+
+// The week of the year the date falls in, counted the way the calendar counts it: a week runs
+// Monday to Sunday and belongs to the year its Thursday falls in, so the first days of January
+// may still be the last week of the year before.
+int weekNumber(const std::string &date);
+
 // "Mon", "Tue" and so on for the weekday number, and "January" for the month number.
 std::string shortWeekdayName(int weekday);
 std::string shortMonthName(int month);
