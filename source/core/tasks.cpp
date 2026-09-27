@@ -259,12 +259,27 @@ std::vector<std::string> wordsFor(const std::string &field, const std::string &t
    return {};
 }
 
-bool opensWith(const std::string &whole, const std::string &head)
-{
-   return whole.size() >= head.size() && whole.compare(0, head.size(), head) == 0;
-}
-
 }  // namespace
+
+std::vector<std::string> matching(const std::vector<std::string> &choices, const std::string &typed)
+{
+   if (typed.empty()) return choices;
+
+   std::vector<std::string> opens;
+   std::vector<std::string> holds;
+   for (const auto &one : choices)
+   {
+      const size_t at = one.find(typed);
+      if (at == std::string::npos) continue;
+      if (at == 0)
+         opens.push_back(one);
+      else
+         holds.push_back(one);
+   }
+
+   opens.insert(opens.end(), holds.begin(), holds.end());
+   return opens;
+}
 
 Completion completeTask(const std::string &line, size_t at, const std::vector<std::string> &chains, const std::string &today)
 {
@@ -338,8 +353,7 @@ Completion completeTask(const std::string &line, size_t at, const std::vector<st
       held.from = start;
       held.length = at - start;
       const std::vector<std::string> offers = wantsValue ? wordsFor(field, today) : std::vector<std::string> { "from", "to", "on", "at", "every", "deadline", "priority" };
-      for (const auto &one : offers)
-         if (opensWith(one, typed)) held.choices.push_back(one);
+      held.choices = matching(offers, typed);
       return held;
    }
 
@@ -356,8 +370,7 @@ Completion completeTask(const std::string &line, size_t at, const std::vector<st
    const std::string typed = before.substr(start);
    held.from = start;
    held.length = at - start;
-   for (const auto &chain : chains)
-      if (opensWith(chain, typed)) held.choices.push_back(chain);
+   held.choices = matching(chains, typed);
    return held;
 }
 

@@ -144,8 +144,12 @@ read the files again.
 The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
 again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
 
-While the entry field is open, tab takes the completion, return writes the line and escape gives
-up.
+While the entry field is open the chains that hold what has been typed are listed under it,
+wherever in them it sits, with the ones that open with it first. `up` and `down` move through the
+list, `tab` or `return` takes the marked one, `escape` puts the list away, and `return` after that
+writes the line as typed. The grey text after the cursor is the rest of the marked chain, and it
+is shown only where that chain opens with what was typed, since otherwise there is no tail of it
+to show.
 
 ## Where the time went
 
@@ -170,6 +174,14 @@ day; the number beside it is the share of the period.
 undo, redo, selection, select all and the clipboard are whatever they are everywhere else.
 `ctrl-s` writes the file and everything on every page is worked out again from it. `escape` closes
 without writing, and with unsaved changes it says so and waits for a second `escape`.
+
+`ctrl-space` in the task list offers what may go where the cursor is: the chains between the box
+and the bar, the field names inside the braces, a field's own words after its equals, and the
+whole shape of a line where there is nothing on one yet. A field that wants a date is offered
+today's. It appears only when it is asked for, never while typing. `up` and `down` move through
+it, `tab` or `return` takes the marked one, and `escape` puts it away without closing the panel.
+The chains come from the configuration held in the panel where that parses, and from the one on
+disk where it does not, so a half-edited configuration does not stop the plan completing.
 
 **A configuration that does not parse never reaches the disk.** It is read first, and where it
 does not read the panel stays open with the text as typed, the trouble names the line and the
@@ -256,8 +268,8 @@ configuration. It never shows the value.
     timelog --shot page.png          write the window to a file once it is drawn, and stop
 
 `--key` takes a letter, a capital for the shifted key, a caret in front for the control modifier
-(`^c`), or the name of one that has no letter of its own: `return`, `enter`, `escape`, `tab`,
-`space`, `period`, `up`, `down`, `left`, `right`.
+(`^c`, `^ ` for ctrl-space), or the name of one that has no letter of its own: `return`, `enter`, `escape`, `tab`,
+`space`, `period`, `home`, `end`, `up`, `down`, `left`, `right`.
 `--settle` is for a page that has set something going, such as a request, and has nothing to show
 until the answer comes back.
 

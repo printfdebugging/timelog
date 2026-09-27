@@ -96,30 +96,16 @@ Rectangle {
          return;
       const line = panel.lineNow();
       const said = panel.controller.taskCompletion(line.text, line.at, panel.held["config.toml"] !== undefined ? panel.held["config.toml"] : "");
-      if (said.choices.length === 0) {
-         choices.close();
-         return;
-      }
       choices.replaces = {
          "from": line.opened + said.from,
          "length": said.length
       };
-      choices.model = said.choices;
-      list.currentIndex = 0;
-      choices.x = Math.min(area.cursorRectangle.x + 8, panel.width - 260);
-      choices.y = Math.min(area.cursorRectangle.y + area.cursorRectangle.height + head.height + 4, panel.height - 180);
-      choices.open();
+      choices.x = Math.min(area.cursorRectangle.x + 8, panel.width - choices.width - 8);
+      choices.y = Math.min(area.cursorRectangle.y + area.cursorRectangle.height + head.height + 4, panel.height - choices.height - 40);
+      choices.begin(said.choices);
    }
 
-   function take() {
-      if (!choices.opened || list.currentIndex < 0)
-         return;
-      const said = choices.model[list.currentIndex];
-      area.remove(choices.replaces.from, choices.replaces.from + choices.replaces.length);
-      area.insert(choices.replaces.from, said);
-      choices.close();
-      area.forceActiveFocus();
-   }
+
 
    Item {
       id: head
@@ -201,13 +187,13 @@ Rectangle {
                   choices.close();
                   event.accepted = true;
                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab) {
-                  panel.take();
+                  choices.take();
                   event.accepted = true;
                } else if (event.key === Qt.Key_Down) {
-                  list.currentIndex = Math.min(list.currentIndex + 1, choices.model.length - 1);
+                  choices.step(1);
                   event.accepted = true;
                } else if (event.key === Qt.Key_Up) {
-                  list.currentIndex = Math.max(list.currentIndex - 1, 0);
+                  choices.step(-1);
                   event.accepted = true;
                } else {
                   // Anything else is typing, and typing puts the list away rather than filtering
@@ -226,68 +212,18 @@ Rectangle {
    }
 
    // The choices, over the text and never in front of the line being typed on.
-   Popup {
+   ChoiceList {
       id: choices
 
-      property var model: []
       property var replaces: ({
             "from": 0,
             "length": 0
          })
 
-      width: 252
-      height: Math.min(180, list.count * 22 + 10)
-      padding: 4
-      closePolicy: Popup.NoAutoClose
-
-      background: Rectangle {
-         color: Solarized.base02
-         border.width: 1
-         border.color: Solarized.base01
-      }
-
-      ListView {
-         id: list
-
-         anchors.fill: parent
-         clip: true
-         model: choices.model
-         boundsBehavior: Flickable.StopAtBounds
-
-         delegate: Item {
-            required property int index
-            required property string modelData
-
-            width: list.width
-            height: 22
-
-            Rectangle {
-               anchors.fill: parent
-               color: Solarized.base01
-               visible: list.currentIndex === parent.index
-            }
-
-            Text {
-               anchors.left: parent.left
-               anchors.leftMargin: 6
-               anchors.right: parent.right
-               anchors.rightMargin: 6
-               anchors.verticalCenter: parent.verticalCenter
-               elide: Text.ElideRight
-               text: parent.modelData
-               color: list.currentIndex === parent.index ? Solarized.base03 : Solarized.base0
-               font.family: Solarized.face
-               font.pixelSize: Solarized.size - 1
-            }
-
-            MouseArea {
-               anchors.fill: parent
-               onClicked: {
-                  list.currentIndex = parent.index;
-                  panel.take();
-               }
-            }
-         }
+      onTaken: function (said) {
+         area.remove(choices.replaces.from, choices.replaces.from + choices.replaces.length);
+         area.insert(choices.replaces.from, said);
+         area.forceActiveFocus();
       }
    }
 

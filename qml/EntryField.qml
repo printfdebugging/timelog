@@ -3,13 +3,17 @@
 
 import QtQuick
 import QtQuick.Controls
+import Timelog
 
 Rectangle {
    id: field
 
+   required property Controller controller
+
    property alias text: input.text
    property string prompt: "entry"
-   property var chains: []
+   // What was last taken from the list, so taking it does not put the list straight back up.
+   property string took: ""
 
    signal accepted(string text)
    signal cancelled
@@ -21,27 +25,34 @@ Rectangle {
    visible: false
 
    function begin(withText, withPrompt) {
-      prompt = withPrompt;
+      field.prompt = withPrompt;
+      field.took = "";
       input.text = withText;
-      visible = true;
+      field.visible = true;
       input.forceActiveFocus();
       input.cursorPosition = input.text.length;
+      choices.close();
    }
 
    function finish() {
-      visible = false;
+      choices.close();
+      field.visible = false;
       input.text = "";
    }
 
-   // The longest chain that starts with what has been typed, and nothing where none does.
-   function completion() {
-      const typed = input.text;
-      if (typed.length === 0)
+   // The one the list is on, which is what tab takes.
+   function marked() {
+      return choices.opened ? choices.marked() : "";
+   }
+
+   // Only the tail of the one marked, and only where it follows what is already typed. A match in
+   // the middle of a chain has no tail to show, so nothing is shown rather than something that
+   // does not follow from what is on the screen.
+   function ghost() {
+      const said = field.marked();
+      if (said.length <= input.text.length)
          return "";
-      for (let at = 0; at < chains.length; ++at)
-         if (chains[at].length > typed.length && chains[at].indexOf(typed) === 0)
-            return chains[at];
-      return "";
+      return said.indexOf(input.text) === 0 ? said.substring(input.text.length) : "";
    }
 
    Row {
@@ -69,12 +80,16 @@ Rectangle {
          selectByMouse: true
          selectionColor: Solarized.blue
 
+         onTextChanged: {
+            if (!field.visible || input.text === field.took)
+               return;
+            choices.begin(input.text.length > 0 ? field.controller.matchingChains(input.text) : []);
+         }
+
          Text {
-            // The rest of the matching chain sits behind the cursor as grey text, so the tab key
-            // has something visible to take.
             x: input.contentWidth
             anchors.verticalCenter: parent.verticalCenter
-            text: field.completion().substring(input.text.length)
+            text: field.ghost()
             color: Solarized.base01
             font: input.font
          }
@@ -85,19 +100,50 @@ Rectangle {
          }
 
          Keys.onPressed: function (event) {
+            if (choices.opened) {
+               if (event.key === Qt.Key_Escape) {
+                  choices.close();
+                  event.accepted = true;
+                  return;
+               }
+               if (event.key === Qt.Key_Tab || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                  choices.take();
+                  event.accepted = true;
+                  return;
+               }
+               if (event.key === Qt.Key_Down) {
+                  choices.step(1);
+                  event.accepted = true;
+                  return;
+               }
+               if (event.key === Qt.Key_Up) {
+                  choices.step(-1);
+                  event.accepted = true;
+                  return;
+               }
+            }
+
             if (event.key === Qt.Key_Escape) {
                field.cancelled();
                field.finish();
                event.accepted = true;
             } else if (event.key === Qt.Key_Tab) {
-               const held = field.completion();
-               if (held.length > 0) {
-                  input.text = held;
-                  input.cursorPosition = held.length;
-               }
                event.accepted = true;
             }
          }
+      }
+   }
+
+   ChoiceList {
+      id: choices
+
+      x: 10
+      y: -height - 4
+
+      onTaken: function (said) {
+         field.took = said;
+         input.text = said;
+         input.cursorPosition = said.length;
       }
    }
 }

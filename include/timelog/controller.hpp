@@ -103,6 +103,10 @@ class Controller : public QObject
    // with.
    Q_INVOKABLE QString startOf(int boxIndex) const;
 
+   // The chains that hold what was typed, wherever they hold it, longest-matching first. The one
+   // list, matched the one way, for the entry field and the panel alike.
+   Q_INVOKABLE QStringList matchingChains(const QString &typed) const;
+
    // What completing at that point of a line of the task list offers, as what a choice replaces
    // and the choices themselves. The chains come from the configuration held in the panel where
    // that parses and from the one on disk where it does not, so a half-edited configuration does

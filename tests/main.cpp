@@ -111,6 +111,7 @@ class TimelogTests : public QObject
 
    void aTaskCarriesItsFieldsAndItsCount();
    void aTaskComesRoundOnTheDaysItNames();
+   void aChoiceMatchesAnywhereAndTheOpeningOnesComeFirst();
    void anEmptyLineIsCompletedIntoAWholeTask();
    void aChainIsCompletedBetweenTheBoxAndTheBar();
    void aFieldIsCompletedInsideTheBraces();
@@ -277,6 +278,26 @@ std::vector<std::string> choicesAt(const std::string &line, size_t at)
 
 }  // namespace
 
+void TimelogTests::aChoiceMatchesAnywhereAndTheOpeningOnesComeFirst()
+{
+   const std::vector<std::string> all = { "office: cool", "reading: book", "upkeep: food", "upkeep: care" };
+
+   // What was typed may sit anywhere in a choice, so the second half of a chain finds it.
+   QCOMPARE(matching(all, "cool"), std::vector<std::string>({ "office: cool" }));
+   // None of these opens with it, so they keep the order they came in.
+   QCOMPARE(matching(all, "oo"), std::vector<std::string>({ "office: cool", "reading: book", "upkeep: food" }));
+
+   // The ones that open with it come first, and the rest keep the order they came in.
+   QCOMPARE(matching(all, "o"), std::vector<std::string>({ "office: cool", "reading: book", "upkeep: food" }));
+
+   // Nothing typed is everything, and nothing matching is nothing.
+   QCOMPARE(matching(all, ""), all);
+   QVERIFY(matching(all, "zz").empty());
+
+   // A chain holds a space, so the whole of what is typed is matched rather than a word of it.
+   QCOMPARE(matching(all, "keep: ca"), std::vector<std::string>({ "upkeep: care" }));
+}
+
 void TimelogTests::anEmptyLineIsCompletedIntoAWholeTask()
 {
    const Completion held = completeTask("", 0, fixtureChains(), "2026-09-27");
@@ -302,6 +323,8 @@ void TimelogTests::aChainIsCompletedBetweenTheBoxAndTheBar()
    QCOMPARE(all, fixtureChains());
 
    QCOMPARE(choicesAt("- [ ] off", 9), std::vector<std::string>({ "office: cool" }));
+   // And what was typed may sit in the middle of a chain rather than at its start.
+   QCOMPARE(choicesAt("- [ ] cool", 10), std::vector<std::string>({ "office: cool" }));
    // In the order the configuration lists them, not sorted behind its back.
    QCOMPARE(choicesAt("- [ ] upkeep: ", 14), std::vector<std::string>({ "upkeep: food", "upkeep: care" }));
    QVERIFY(choicesAt("- [ ] zz", 8).empty());
@@ -321,7 +344,8 @@ void TimelogTests::aFieldIsCompletedInsideTheBraces()
    const std::string line = "- [ ] office: cool | weekly meeting { ";
    const std::vector<std::string> names = { "from", "to", "on", "at", "every", "deadline", "priority" };
    QCOMPARE(choicesAt(line, line.size()), names);
-   QCOMPARE(choicesAt(line + "e", line.size() + 1), std::vector<std::string>({ "every" }));
+   // Every opens with it and deadline merely holds it, so every comes first.
+   QCOMPARE(choicesAt(line + "e", line.size() + 1), std::vector<std::string>({ "every", "deadline" }));
 
    // After the equals it is the field's own words, and a list of them is still that field.
    const std::string every = line + "every = ";

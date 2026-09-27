@@ -3,6 +3,7 @@
 #include "timelog/civil.hpp"
 #include "timelog/day.hpp"
 #include "timelog/report.hpp"
+#include "timelog/tasks.hpp"
 
 #include <QClipboard>
 #include <QGuiApplication>
@@ -148,6 +149,13 @@ QString Controller::startOf(int boxIndex) const
    const std::vector<std::string> &match = config.matchOf(config.boxes[static_cast<size_t>(boxIndex)]);
    if (match.empty()) return QString();
    return QString::fromStdString(match.front() + ": ");
+}
+
+QStringList Controller::matchingChains(const QString &typed) const
+{
+   QStringList held;
+   for (const auto &one : matching(theStore.config().chains(), typed.toStdString())) held.append(QString::fromStdString(one));
+   return held;
 }
 
 QVariantMap Controller::taskCompletion(const QString &line, int at, const QString &config) const

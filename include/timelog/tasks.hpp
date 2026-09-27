@@ -57,6 +57,11 @@ int minuteOfReading(const std::string &reading);
 // carries none.
 size_t fieldsStart(const std::string &text);
 
+// The choices that hold what was typed, wherever they hold it, with the ones that open with it
+// first since that is still the likeliest thing meant. Order is otherwise the order they came in.
+// Everything typed is matched, so a chain with a space in it is matched whole.
+std::vector<std::string> matching(const std::vector<std::string> &choices, const std::string &typed);
+
 // What completing at a point in a line of the task list offers. Which list applies is decided by
 // what is already on the line: the chains between the box and the bar, the field names inside the
 // braces at the end, the words a field takes after its equals, and the whole shape of a line where

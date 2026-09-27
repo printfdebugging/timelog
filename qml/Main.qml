@@ -133,7 +133,7 @@ ApplicationWindow {
       anchors.right: parent.right
       anchors.bottom: bar.top
       anchors.margins: 8
-      chains: log.chains
+      controller: log
 
       property int editing: 0
 
