@@ -225,6 +225,17 @@ ApplicationWindow {
       anchors.fill: parent
       focus: !field.visible
 
+      // A control on one of the pages may take the keyboard when it is clicked. The page takes it
+      // back as soon as the view changes, so a key is never swallowed by something left focused.
+      Connections {
+         target: window
+
+         function onPageChanged() {
+            if (!field.visible)
+               keys.forceActiveFocus();
+         }
+      }
+
       Keys.onPressed: function (event) {
          const go = window.pendingGo;
          window.pendingGo = false;

@@ -113,6 +113,9 @@ Item {
             Slider {
                id: slider
 
+               // The keyboard belongs to the page, not to the slider, so the keys that change the
+               // view keep working after it has been dragged.
+               focusPolicy: Qt.NoFocus
                anchors.verticalCenter: parent.verticalCenter
                width: Math.max(40, Math.min(140, zoom.room))
                from: 0
