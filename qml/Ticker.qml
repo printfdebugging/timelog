@@ -48,7 +48,7 @@ Item {
       anchors.leftMargin: 7
       anchors.verticalCenter: parent.verticalCenter
       visible: ticker.key.length > 0
-      text: ticker.key
+      text: ticker.key.toUpperCase()
       color: reach.containsMouse ? Solarized.base00 : Solarized.base01
       font.family: Solarized.face
       font.pixelSize: Solarized.size - 1

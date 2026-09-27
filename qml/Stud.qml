@@ -16,7 +16,7 @@ Rectangle {
    signal tapped
 
    // A button whose whole name is its key would print it twice, so it prints it once.
-   readonly property string hint: stud.key === label.text ? "" : stud.key
+   readonly property string hint: stud.key === label.text ? "" : stud.key.toUpperCase()
 
    width: Math.max(stud.least, body.implicitWidth + 16)
    height: 24

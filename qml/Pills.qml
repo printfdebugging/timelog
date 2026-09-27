@@ -29,7 +29,7 @@ Row {
          required property string modelData
 
          readonly property bool held: pills.shown === pill.index
-         readonly property string hint: pill.index < pills.keys.length ? pills.keys[pill.index] : ""
+         readonly property string hint: pill.index < pills.keys.length ? pills.keys[pill.index].toUpperCase() : ""
 
          // Sized from its own label, so a long name is never cut and a short one is never padded
          // out to match it.
