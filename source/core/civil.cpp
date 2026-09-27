@@ -148,6 +148,14 @@ std::string periodStep(const std::string &date, Period span, int by)
    return date;
 }
 
+std::string dayLabel(const std::string &date)
+{
+   if (!isDate(date)) return date;
+   int year = 0, month = 0, day = 0;
+   splitDate(date, &year, &month, &day);
+   return std::to_string(day) + " " + shortMonthName(month);
+}
+
 std::string shortWeekdayName(int weekday)
 {
    static const std::array<const char *, 7> names = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };

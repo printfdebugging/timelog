@@ -16,7 +16,6 @@ Controller::Controller(QObject *parent)
     , theStore(Store::homeFromEnvironment())
     , theTimeline(std::make_unique<TimelineModel>())
     , theAhead(std::make_unique<AheadModel>())
-    , theChart(std::make_unique<ChartModel>())
     , theReport(std::make_unique<ReportModel>())
 {
    theDate = QString::fromStdString(Store::todayString());
@@ -81,20 +80,9 @@ void Controller::refill(bool reread)
    theChains.clear();
    for (const auto &chain : config.chains()) theChains.append(QString::fromStdString(chain));
 
-   // The chart reads the whole log rather than the day on screen, so it is only gathered again
+   // The report reads the whole log rather than the day on screen, so it is only gathered again
    // when the log itself has changed.
-   if (reread)
-   {
-      std::string firstDay;
-      std::string lastDay;
-      for (const auto &one : entries)
-      {
-         if (firstDay.empty() || one.date < firstDay) firstDay = one.date;
-         if (one.date > lastDay) lastDay = one.date;
-      }
-      theChart->setSource(entries, firstDay, lastDay);
-      theReport->setSource(config, entries);
-   }
+   if (reread) theReport->setSource(config, entries);
 
    // The report follows the day on screen, so it is moved on every fill rather than only when the
    // log itself has changed.

@@ -111,7 +111,7 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 
-    1 2 3      the day, the chart, the report
+    1 2        the day, the report
     d R        the day and the report
     e E        the configuration and the task list, in a panel over the page
     j k        move the cursor, up and down
@@ -128,15 +128,11 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 says what it can do without this being read first. The two are the same thing underneath, so they
 cannot come apart.
 
-**A page answers its own keys first.** The same letter is free to mean one thing on the chart and
-another on the report, and only the page in view answers to it. What a page does not want falls
+**A page answers its own keys first.** The same letter is free to mean one thing on one page and
+another on the next, and only the page in view answers to it. What a page does not want falls
 through to the list above, which works wherever you are. So `d` opens the day view from most
-places and picks the day period on the report page, and `a` writes an entry from most places and
-picks the area depth on the chart. The numbers `1` to `3` always reach the three views. A small `e` opens `config.toml` and a capital
+places and picks the day period on the report page. The numbers `1` and `2` reach both views. A small `e` opens `config.toml` and a capital
 `E` opens `tasks.txt`; neither displaces anything, since no page claims either.
-
-The chart page answers `a` area, `t` task, `s` count slacking, `c` curves, `u` up and down,
-`l` lines, `-` and `+` the zoom, `f` fit, and `h` hide or show everything.
 
 The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
 again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
@@ -167,38 +163,6 @@ disk where it does not, so a half-edited configuration does not stop the plan co
 does not read the panel stays open with the text as typed, the trouble names the line and the
 column it is on, and the file that was there is left alone. The task list is free text and takes
 whatever is typed.
-
-## The chart
-
-The fourth tab is the time a day went on each thing, over the whole log. Nothing about it is
-configured: the series are the entries themselves, named by the first and the last piece of a
-chain with the description dropped, so `office: cool: fixed the tile cache` is counted under
-office and cool, and `office: cool: 1234: fix the crash` under office and 1234.
-
-    area / task        one series per area, or one per task under an area
-    curves / up and down / lines
-                       the same days stacked as curves, stacked as a column a
-                       day above and below the axis, or each series drawn from
-                       the axis on its own
-    count slacking     whether the entries holding a double asterisk are counted
-    - slider + fit     how many days fit on the screen, and the whole period again
-    drag               pans sideways
-
-The two stacked shapes are drawn to the busiest day. Lines are not stacked, so they are drawn to
-the busiest single series instead, and the hover names the series whose line runs nearest the
-pointer rather than the band it is inside.
-
-The legend is the control. Every row is a group or one of the tasks under it, with the time it
-accounts for over the period. Its box is also its swatch: the colour says which band on the chart
-the row is, and whether the box is filled says whether that band is being drawn. A row the depth
-in hand gives no band of its own takes a grey that is none of the series colours. Ticking a group
-carries the tasks under it, and a group whose tasks are all off reads as off.
-
-The button at the end of a row says which side of the axis that row is drawn on in the up and down
-shape: a plus is above the line and a minus below it, and pressing it moves the row across. A group
-shows a minus when any one of the tasks under it is below. The other two shapes pay no attention to
-the split. "hide all" at the top of the legend takes the whole period off the chart, and pressing
-it again brings it back; that plus one ticked box is how a series is seen on its own.
 
 ## The report page
 
@@ -239,7 +203,7 @@ configuration. It never shows the value.
 
     timelog                          open on today
     timelog --date 2026-09-26        open on another day
-    timelog --view chart             open on the chart or the report
+    timelog --view report            open on the report rather than the day
     timelog --pointer 600 260        put the pointer there before the grab
     timelog --pointer 500 300 -400   press there, drag that far sideways, let go
     timelog --key s --key return     press those keys, in the order given

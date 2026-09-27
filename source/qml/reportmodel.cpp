@@ -1,6 +1,5 @@
 #include "timelog/reportmodel.hpp"
 
-#include "timelog/chart.hpp"
 #include "timelog/civil.hpp"
 
 #include <algorithm>

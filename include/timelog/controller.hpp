@@ -12,7 +12,6 @@
 #include <memory>
 
 #include "timelog/aheadmodel.hpp"
-#include "timelog/chartmodel.hpp"
 #include "timelog/reportmodel.hpp"
 #include "timelog/store.hpp"
 #include "timelog/timelinemodel.hpp"
@@ -35,7 +34,6 @@ class Controller : public QObject
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
    Q_PROPERTY(timelog::TimelineModel *timeline READ timeline CONSTANT)
    Q_PROPERTY(timelog::AheadModel *ahead READ aheadRows CONSTANT)
-   Q_PROPERTY(timelog::ChartModel *chart READ chart CONSTANT)
    Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
 
    public:
@@ -70,10 +68,6 @@ class Controller : public QObject
    AheadModel *aheadRows() const
    {
       return theAhead.get();
-   }
-   ChartModel *chart() const
-   {
-      return theChart.get();
    }
    ReportModel *report() const
    {
@@ -136,7 +130,6 @@ class Controller : public QObject
 
    std::unique_ptr<TimelineModel> theTimeline;
    std::unique_ptr<AheadModel> theAhead;
-   std::unique_ptr<ChartModel> theChart;
    std::unique_ptr<ReportModel> theReport;
 };
 

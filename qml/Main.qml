@@ -9,11 +9,11 @@ ApplicationWindow {
 
    property alias controller: day.controller
 
-   // Zero is the day, one the chart, two the report.
+   // Zero is the day, one the report.
    property int page: 0
 
    function pageInView() {
-      return [day, chart, report][window.page];
+      return [day, report][window.page];
    }
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
@@ -85,8 +85,8 @@ ApplicationWindow {
          anchors.right: parent.right
          anchors.rightMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         names: ["day", "chart", "report"]
-         keys: ["1", "2", "3"]
+         names: ["day", "report"]
+         keys: ["1", "2"]
          shown: window.page
          onPicked: function (at) {
             window.page = at;
@@ -103,12 +103,6 @@ ApplicationWindow {
 
       DayView {
          id: day
-
-         controller: log
-      }
-
-      ChartView {
-         id: chart
 
          controller: log
       }
@@ -197,8 +191,6 @@ ApplicationWindow {
                return log.error;
             if (window.page === 0)
                return "a add   return edit   x remove   p prev   n next   t today   r reload   e config   E plan   q quit";
-            if (window.page === 1)
-               return "p prev   n next   t today   r reload   e config   E plan   q quit";
             return "a add   e config   E plan   q quit";
          }
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
@@ -275,9 +267,6 @@ ApplicationWindow {
          case Qt.Key_2:
             window.page = 1;
             break;
-         case Qt.Key_3:
-            window.page = 2;
-            break;
          case Qt.Key_P:
             log.stepDay(-1);
             break;
@@ -292,7 +281,7 @@ ApplicationWindow {
             // A small r reads the files again, as it does everywhere. A capital one opens the
             // report, since the small one was already taken when the page arrived.
             if (event.modifiers & Qt.ShiftModifier)
-               window.page = 2;
+               window.page = 1;
             else
                log.reload();
             break;

@@ -49,6 +49,9 @@ void periodOf(const std::string &date, Period span, std::string *first, std::str
 // The day the period that many periods away is taken around, which is what steps a page.
 std::string periodStep(const std::string &date, Period span, int by);
 
+// "25 Sep", which is how a day is named on a page rather than in the log.
+std::string dayLabel(const std::string &date);
+
 // "Mon", "Tue" and so on for the weekday number, and "January" for the month number.
 std::string shortWeekdayName(int weekday);
 std::string shortMonthName(int month);

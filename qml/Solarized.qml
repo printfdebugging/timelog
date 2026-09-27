@@ -35,25 +35,6 @@ QtObject {
 
    readonly property int size: 13
 
-   // The accents above, in the order that keeps one series next to another apart. Past the eighth
-   // the same eight come round darkened, and past the sixteenth lifted, so every colour a chart
-   // draws is one of the accents this file already holds rather than a new value of its own.
-   readonly property var ring: [orange, blue, yellow, magenta, cyan, red, green, violet]
-
-   // A row the depth in hand gives no band of its own takes a grey that is none of the accents,
-   // so a filled box still reads as switched on without claiming a colour on the chart.
-   function seriesColour(at) {
-      if (at < 0)
-         return base00;
-      const base = ring[at % ring.length];
-      const round = Math.floor(at / ring.length) % 3;
-      if (round === 0)
-         return base;
-      if (round === 1)
-         return Qt.darker(base, 1.35);
-      return Qt.hsva(base.hsvHue, base.hsvSaturation * 0.5, Math.min(1, base.hsvValue * 1.15), 1);
-   }
-
    // Green exists only to make the red legible, so a box that has had its time is the one thing
    // drawn in it and everything unremarkable stays grey.
    function levelColour(share) {
