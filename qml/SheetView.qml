@@ -40,7 +40,7 @@ Item {
       case "edit":
          return page.edit(page.current);
       case "report":
-         return page.report(page.current);
+         return page.report(page.current, null);
       case "reload":
          page.controller.reload();
          return true;
@@ -93,10 +93,23 @@ Item {
    // What would be sent for the stretch the row covers: the week for a week, the day for a day
    // and for an entry logged on it. It answers false where the configuration marks no server, so
    // nothing at all happens on a machine that submits nowhere.
-   function report(at) {
+   //
+   // Where it comes from is what says where the menu stands: a right click puts it under the
+   // pointer, and the key puts it against the row the cursor is on.
+   function report(at, where) {
       if (!page.controller.submission.begin(page.sheet.firstOf(at), page.sheet.lastOf(at)))
          return false;
       page.current = at;
+
+      if (where !== null) {
+         menu.popup(where);
+         return true;
+      }
+
+      // Asked for by the key rather than by the pointer, so it stands against the row the cursor
+      // is on rather than wherever the pointer was left.
+      const row = rows.itemAtIndex(at);
+      menu.popup(row === null ? Qt.point(40, 40) : page.mapFromItem(row, 40, row.height - 6));
       return true;
    }
 
@@ -200,7 +213,9 @@ Item {
             MouseArea {
                anchors.fill: parent
                acceptedButtons: Qt.RightButton
-               onClicked: page.report(row.index)
+               onClicked: function (mouse) {
+                  page.report(row.index, page.mapFromItem(row, mouse.x, mouse.y));
+               }
             }
 
             onChangingChanged: {
@@ -500,6 +515,25 @@ Item {
                }
             }
          }
+      }
+   }
+
+   // The two things that can be done with a report, and nothing else. The sheet behind it is the
+   // preview, so neither of them draws the lines again.
+   // The two things that can be done with a report, and nothing else. The sheet behind it is the
+   // preview, so neither of them draws the lines again.
+   Menu {
+      id: menu
+
+      Action {
+         text: "Copy report"
+         onTriggered: page.controller.copy(page.controller.submission.text)
+      }
+
+      Action {
+         text: "Send report"
+         enabled: page.controller.submission.anythingToSend
+         onTriggered: page.controller.submission.ask()
       }
    }
 

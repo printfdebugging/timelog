@@ -78,14 +78,13 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
     g / G      to the top, to the bottom
     space      open the week under the cursor, or close it
     e          change the words of the entry under the cursor
-    s          what would be sent for the days the cursor's row covers
+    s          the report menu for the days the cursor's row covers
     c          the configuration, in a panel over the page
     r          read the files again
     q          close
 
 **A panel over the page answers its own keys first**, and hands the keyboard back when it closes.
-The report panel answers `ctrl-c` to copy, `s` to send, `return` to go through with the question
-and `escape` to close. The configuration panel answers `ctrl-s` and `escape`.
+The question answers `return` and `escape`, and the configuration panel `ctrl-s` and `escape`.
 
 `return` in either field of the top row saves the entry, and `escape` hands the keyboard back to
 the page.
@@ -138,38 +137,36 @@ column it is on, and the file that was there is left alone.
 
 ## The report
 
-**Right-click a week or a day**, or press `s` on the row the cursor is standing on, and a panel
-opens holding what would be sent for the days that row covers. An entry row stands for the day it
-was logged on, so the same key on one of those opens that day.
+**Right-click a week or a day** for the menu, or press `s` on the row the cursor is standing on.
+An entry row stands for the day it was logged on, so the same key on one of those asks about that
+day. The menu holds two things and nothing else: **Copy report** puts on the clipboard what would
+be sent for those days, and **Send report** sends it. Where the configuration marks no server
+there is no menu at all.
 
-The panel holds the report itself: the category, the days, the address it would go to, and then
-each day with its `H:MM entry` lines exactly as the far end is given them. A day the period holds
-nothing on for the category is not there, because it is not sent either.
-
-`Copy` puts that text on the clipboard, `ctrl-c` does the same, and `escape` closes the panel.
-Where the configuration marks no server the panel does not open at all.
+Nothing shows the lines a second time. The sheet under the menu is the report: the same days, the
+same entries, the same times.
 
 ## Submitting
 
-`Send`, or `s` while the panel stands, asks before anything leaves the machine. The question is
-asked along the bottom of the panel, under the report it is about: it names the category, how many
-days and the first and last of them. `return` or "send it" goes through with it and `escape` or
-"stop" gives up. It asks every time.
+**Send report** asks before anything leaves the machine. The question names the category, how
+many days and the first and last of them. `return` or "send it" goes through with it and `escape`
+or "stop" gives up. It asks every time.
 
 What goes on the wire is one `POST` (or whatever `method` says) to `url`, with the body as
 `application/x-www-form-urlencoded`: one field per day, named by the date and holding that day's
 lines. `auth_header` goes in the `Authorization` header. That is what the editor plugins send.
 
-The outcome takes the same line: what was sent and where, or what went wrong and the HTTP status
-where the far end gave one. **Nothing is called sent unless the reply said so.** A
+The outcome goes along the bottom bar, where the window says everything else it has to say: what
+was sent and where, or what went wrong and the HTTP status where the far end gave one. It stands
+until the next report is asked for. **Nothing is called sent unless the reply said so.** A
 reply that never arrives is not a success, and neither is a 500.
-
-A request gives up after four seconds if nothing answers at all, and after sixty for the whole of
-it, so an unreachable host cannot hold the window.
 
 That line otherwise says where the credentials are coming from -- the name of the environment
 variable, or that it is not set, or that the header is written out in the configuration. It never
 shows the value.
+
+A request gives up after four seconds if nothing answers at all, and after sixty for the whole of
+it, so an unreachable host cannot hold the window.
 
 ## The command line
 

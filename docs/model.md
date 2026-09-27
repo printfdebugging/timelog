@@ -40,7 +40,8 @@ the line, the new words are put after it, and the stamp is never touched.
 
 The sheet already draws the days and the lines a report holds, so a page that gathered them again
 under a period picked by hand was the same fact drawn twice. The period now comes from the row:
-the week for a week row, the day for a day row and for an entry logged on it.
+the week for a week row, the day for a day row and for an entry logged on it. Nothing draws the
+lines a second time, which is what a preview would have been.
 
 That leaves nowhere to pick a category, so the configuration says which one the window submits:
 `submit = true` on a server table. A configuration that marks none submits nothing, and the panel

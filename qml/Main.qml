@@ -90,8 +90,22 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         text: log.error.length > 0 ? log.error : "a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit"
-         color: log.error.length > 0 ? Ink.bad : Ink.faint
+         text: {
+            if (log.error.length > 0)
+               return log.error;
+            // What came back from a submission is said here, where the window says everything
+            // else it has to say, and stands until the next one is asked for.
+            if (log.submission.outcome.length > 0)
+               return log.submission.outcome;
+            return "a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
+         }
+         color: {
+            if (log.error.length > 0)
+               return Ink.bad;
+            if (log.submission.outcome.length > 0)
+               return log.submission.outcomeGood ? Ink.good : Ink.bad;
+            return Ink.faint;
+         }
          font.family: Ink.face
          font.pixelSize: Ink.small
       }
@@ -160,16 +174,120 @@ ApplicationWindow {
       }
    }
 
-   // The page behind goes quiet while the report stands over it, so the panel reads as the thing
-   // in hand rather than as a window laid on a working page.
+   // The page behind goes quiet while the configuration stands over it, so the panel reads as
+   // the thing in hand rather than as a window laid on a working page.
    Rectangle {
       anchors.fill: parent
       color: Ink.page
       opacity: 0.93
-      visible: reportPanel.visible || configPanel.visible
+      visible: configPanel.visible
 
       MouseArea {
          anchors.fill: parent
+      }
+   }
+
+   // Nothing leaves the machine without this being answered, and it is asked every time.
+   Dialog {
+      id: ask
+
+      anchors.centerIn: parent
+      width: Math.min(parent.width - 160, 520)
+      modal: true
+      closePolicy: Popup.NoAutoClose
+      visible: log.submission.asking
+      // The question holds the keyboard while it stands, because the one key that answers it must
+      // not also be a key that does something else.
+      focus: true
+
+      background: Rectangle {
+         color: Ink.panel
+         radius: 8
+         border.width: 1
+         border.color: Ink.edge
+      }
+
+      header: Label {
+         text: log.submission.askText
+         color: Ink.bright
+         wrapMode: Text.WordWrap
+         padding: 20
+         font.family: Ink.face
+         font.pixelSize: Ink.size
+      }
+
+      footer: Item {
+         implicitHeight: 64
+
+         Row {
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
+
+            Button {
+               id: go
+
+               text: "Send it"
+               font.family: Ink.face
+               font.pixelSize: Ink.size
+               font.weight: Font.DemiBold
+
+               background: Rectangle {
+                  radius: 4
+                  color: go.down ? Qt.darker(Ink.accent, 1.3) : (go.hovered ? Qt.lighter(Ink.accent, 1.25) : Ink.accent)
+               }
+
+               palette.buttonText: Ink.bright
+
+               onClicked: log.submission.confirm()
+
+               ToolTip.visible: go.hovered
+               ToolTip.text: "return"
+               ToolTip.delay: 600
+            }
+
+            Button {
+               id: stop
+
+               text: "Stop"
+               font.family: Ink.face
+               font.pixelSize: Ink.size
+
+               background: Rectangle {
+                  radius: 4
+                  color: stop.down ? Ink.strip : (stop.hovered ? Ink.raised : "transparent")
+                  border.width: 1
+                  border.color: stop.hovered ? Ink.faint : Ink.edge
+               }
+
+               palette.buttonText: Ink.text
+
+               onClicked: log.submission.cancel()
+
+               ToolTip.visible: stop.hovered
+               ToolTip.text: "escape"
+               ToolTip.delay: 600
+            }
+         }
+      }
+
+      contentItem: Item {
+         implicitHeight: 1
+         focus: true
+
+         Keys.onPressed: function (event) {
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+               log.submission.confirm();
+            else if (event.key === Qt.Key_Escape)
+               log.submission.cancel();
+            event.accepted = true;
+         }
+      }
+
+      onVisibleChanged: {
+         if (!ask.visible)
+            keys.forceActiveFocus();
       }
    }
 
@@ -184,14 +302,4 @@ ApplicationWindow {
       onClosed: keys.forceActiveFocus()
    }
 
-   ReportPanel {
-      id: reportPanel
-
-      anchors.centerIn: parent
-      width: Math.min(parent.width - 120, 860)
-      height: Math.min(parent.height - 96, 640)
-      controller: log
-
-      onClosed: keys.forceActiveFocus()
-   }
 }
