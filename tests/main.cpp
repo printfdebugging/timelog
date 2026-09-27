@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "timelog/calendar.hpp"
+#include "timelog/chart.hpp"
 #include "timelog/civil.hpp"
 #include "timelog/config.hpp"
 #include "timelog/day.hpp"
@@ -31,7 +32,8 @@ std::string fixture(const char *name)
 
 const Config &fixtureConfig()
 {
-   static Config held = [] {
+   static Config held = []
+   {
       std::string trouble;
       Config one = readConfig(fixture("config.toml"), &trouble);
       if (!trouble.empty()) qWarning("config: %s", trouble.c_str());
@@ -58,7 +60,7 @@ std::vector<Entry> entriesOn(const std::vector<Entry> &entries, const std::strin
 // version control.
 bool layOut(const QTemporaryDir &room)
 {
-   for (const char *name : {"config.toml", "log.txt", "tasks.txt"})
+   for (const char *name : { "config.toml", "log.txt", "tasks.txt" })
    {
       const QString from = QString(TIMELOG_FIXTURES) + "/" + name;
       const QString to = room.filePath(name);
@@ -71,9 +73,9 @@ bool layOut(const QTemporaryDir &room)
 Config plainConfig()
 {
    Config held;
-   held.groups["sleep"] = Group{"sleep", "Sleep", {"sleep"}};
-   held.groups["office"] = Group{"office", "Office", {"office"}};
-   held.groups["reading"] = Group{"reading", "Reading", {"reading"}};
+   held.groups["sleep"] = Group { "sleep", "Sleep", { "sleep" } };
+   held.groups["office"] = Group { "office", "Office", { "office" } };
+   held.groups["reading"] = Group { "reading", "Reading", { "reading" } };
 
    Box sleep;
    sleep.group = "sleep";
@@ -85,18 +87,18 @@ Config plainConfig()
    reading.group = "reading";
    reading.hours = 1;
 
-   held.boxes = {sleep, office, reading};
-   held.natural = {"upkeep"};
+   held.boxes = { sleep, office, reading };
+   held.natural = { "upkeep" };
    return held;
 }
 
-} // namespace
+}  // namespace
 
 class TimelogTests : public QObject
 {
    Q_OBJECT
 
-private slots:
+   private slots:
    void theFixtureIsReadable();
 
    void aPrefixMatchesAWholePiece();
@@ -135,6 +137,14 @@ private slots:
    void theMonthSaysWhatEachBoxHadAgainstWhatItOwed();
    void theYearLeavesTheDaysAfterTodayOut();
 
+   void anEntryIsNamedByTheFirstAndTheLastOfItsChain();
+   void theSeriesAreTheAreasOfThePeriodLongestFirst();
+   void aSeriesCarriesTheMinutesOfEveryDayOfThePeriod();
+   void slackCountsOnlyWhenItIsAskedFor();
+   void theTaskDepthSplitsAnAreaIntoWhatWasDoneUnderIt();
+   void aSwatchGoesOnTheRowsTheDepthGivesASeries();
+   void aBoxSwitchedOffLeavesTheColoursAndTheTreeWhereTheyWere();
+
    void theReportStripsTheCategoryAndSortsLongestFirst();
 
    void writingAnEntryPutsItOnTheEndOfTheLog();
@@ -144,7 +154,7 @@ private slots:
 
 void TimelogTests::theFixtureIsReadable()
 {
-   QCOMPARE(static_cast<int> (fixtureConfig().boxes.size()), 5);
+   QCOMPARE(static_cast<int>(fixtureConfig().boxes.size()), 5);
    QVERIFY(!fixtureEntries().empty());
 }
 
@@ -162,16 +172,17 @@ void TimelogTests::aPrefixNeverMatchesAcrossAWordBoundary()
    QVERIFY(!matches("officework: a name that only looks like office", "office"));
    QVERIFY(!matches("office:cool", "office"));
    QVERIFY(!matches("off", "office"));
-   QVERIFY(!matchesAny("officework: a name that only looks like office", {"office", "sleep"}));
+   QVERIFY(!matchesAny("officework: a name that only looks like office", { "office", "sleep" }));
 }
 
 void TimelogTests::anEntryThroughMidnightBecomesTwo()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-24 23:10 +0530: editor: roots: text shaping\n"
-      "2026-09-25 07:30 +0530: sleep\n");
+       "2026-09-24 23:10 +0530: editor: roots: text shaping\n"
+       "2026-09-25 07:30 +0530: sleep\n"
+   );
 
-   QCOMPARE(static_cast<int> (entries.size()), 2);
+   QCOMPARE(static_cast<int>(entries.size()), 2);
 
    // The evening part belongs to the day it began on and runs to midnight.
    QCOMPARE(entries[0].date, std::string("2026-09-24"));
@@ -192,10 +203,11 @@ void TimelogTests::anEntryThroughMidnightBecomesTwo()
 void TimelogTests::anEntryEndingAtMidnightStaysWithTheDayItRanIn()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-26 23:00 +0530: editor: roots: the line cache\n"
-      "2026-09-27 00:00 +0530: reading: book: the mythical man month\n");
+       "2026-09-26 23:00 +0530: editor: roots: the line cache\n"
+       "2026-09-27 00:00 +0530: reading: book: the mythical man month\n"
+   );
 
-   QCOMPARE(static_cast<int> (entries.size()), 1);
+   QCOMPARE(static_cast<int>(entries.size()), 1);
    QCOMPARE(entries[0].date, std::string("2026-09-26"));
    QCOMPARE(entries[0].start, 23 * 60);
    QCOMPARE(entries[0].minutes, 60);
@@ -206,11 +218,12 @@ void TimelogTests::anEntryEndingAtMidnightStaysWithTheDayItRanIn()
 void TimelogTests::anEntryMarkedWithThreeAsterisksIsLeftOut()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-26 18:40 +0530: health: a run\n"
-      "2026-09-26 19:00 +0530: *** stepped away from the desk\n"
-      "2026-09-26 23:00 +0530: editor: roots: the line cache\n");
+       "2026-09-26 18:40 +0530: health: a run\n"
+       "2026-09-26 19:00 +0530: *** stepped away from the desk\n"
+       "2026-09-26 23:00 +0530: editor: roots: the line cache\n"
+   );
 
-   QCOMPARE(static_cast<int> (entries.size()), 1);
+   QCOMPARE(static_cast<int>(entries.size()), 1);
    QCOMPARE(entries[0].text, std::string("editor: roots: the line cache"));
    // The excluded entry still closed what came before it, so the one after it starts where the
    // excluded one was stamped rather than where the run ended.
@@ -221,10 +234,11 @@ void TimelogTests::anEntryMarkedWithThreeAsterisksIsLeftOut()
 void TimelogTests::anEntryMarkedWithTwoAsterisksIsCountedAndMarked()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 18:30 +0530: office: cool: comments rework\n"
-      "2026-09-25 21:00 +0530: office: cool: review round ** interrupted\n");
+       "2026-09-25 18:30 +0530: office: cool: comments rework\n"
+       "2026-09-25 21:00 +0530: office: cool: review round ** interrupted\n"
+   );
 
-   QCOMPARE(static_cast<int> (entries.size()), 1);
+   QCOMPARE(static_cast<int>(entries.size()), 1);
    QVERIFY(entries[0].slack);
    QCOMPARE(entries[0].minutes, 150);
 }
@@ -248,17 +262,17 @@ void TimelogTests::midnightAtTheEndOfADayReadsAsTwentyFour()
 void TimelogTests::aTaskCarriesItsFieldsAndItsCount()
 {
    const std::vector<Task> tasks = readTasks(fixture("tasks.txt"));
-   QCOMPARE(static_cast<int> (tasks.size()), 6);
+   QCOMPARE(static_cast<int>(tasks.size()), 6);
 
    QCOMPARE(tasks[0].chain, std::string("office: cool"));
    QCOMPARE(tasks[0].text, std::string("weekly meeting"));
-   QCOMPARE(static_cast<int> (tasks[0].every.size()), 1);
+   QCOMPARE(static_cast<int>(tasks[0].every.size()), 1);
    QCOMPARE(tasks[0].every[0], std::string("thu"));
    QCOMPARE(tasks[0].at, std::string("14:00"));
    QVERIFY(!tasks[0].done);
 
    // A list of days is read as a list.
-   QCOMPARE(static_cast<int> (tasks[1].every.size()), 3);
+   QCOMPARE(static_cast<int>(tasks[1].every.size()), 3);
    QCOMPARE(tasks[1].every[2], std::string("fri"));
 
    // A task that comes round is never crossed off: its box counts the times it has been kept.
@@ -302,7 +316,7 @@ void TimelogTests::theTotalsRestOnThePrefixRule()
 {
    // The seventy-five minutes under "officework" on the twenty-fifth belong to no box at all.
    const DayState day = readDay(fixtureConfig(), fixtureEntries(), "2026-09-25");
-   QCOMPARE(static_cast<int> (day.loose.size()), 3);
+   QCOMPARE(static_cast<int>(day.loose.size()), 3);
    QCOMPARE(day.boxes[2].label, std::string("Office"));
    QCOMPARE(day.boxes[2].logged, 565);
 }
@@ -310,8 +324,9 @@ void TimelogTests::theTotalsRestOnThePrefixRule()
 void TimelogTests::aBoxWithNothingLoggedHasNotStarted()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 08:00 +0530: sleep\n"
-      "2026-09-25 09:00 +0530: office: cool: the tile cache\n");
+       "2026-09-25 08:00 +0530: sleep\n"
+       "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
+   );
 
    const DayState day = readDay(plainConfig(), entries, "2026-09-25");
    QCOMPARE(day.boxes[2].label, std::string("Reading"));
@@ -322,8 +337,9 @@ void TimelogTests::aBoxWithNothingLoggedHasNotStarted()
 void TimelogTests::aBoxWithSomeOfItsTimeIsRunning()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 08:00 +0530: sleep\n"
-      "2026-09-25 09:00 +0530: office: cool: the tile cache\n");
+       "2026-09-25 08:00 +0530: sleep\n"
+       "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
+   );
 
    const DayState day = readDay(plainConfig(), entries, "2026-09-25");
    QCOMPARE(day.boxes[1].label, std::string("Office"));
@@ -335,8 +351,9 @@ void TimelogTests::aBoxWithSomeOfItsTimeIsRunning()
 void TimelogTests::aBoxWithAllOfItsTimeIsDone()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 08:00 +0530: sleep\n"
-      "2026-09-25 11:00 +0530: office: cool: the tile cache\n");
+       "2026-09-25 08:00 +0530: sleep\n"
+       "2026-09-25 11:00 +0530: office: cool: the tile cache\n"
+   );
 
    const DayState day = readDay(plainConfig(), entries, "2026-09-25");
    QCOMPARE(day.boxes[1].logged, 180);
@@ -349,8 +366,9 @@ void TimelogTests::aBoxWithAllOfItsTimeIsDone()
 void TimelogTests::theDayNamesTheBoxThatHoldsItAndTheOneThatComesNext()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 08:00 +0530: sleep\n"
-      "2026-09-25 09:00 +0530: office: cool: the tile cache\n");
+       "2026-09-25 08:00 +0530: sleep\n"
+       "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
+   );
 
    const DayState day = readDay(plainConfig(), entries, "2026-09-25");
    QVERIFY(day.running.has_value());
@@ -365,9 +383,10 @@ void TimelogTests::aBoxOutOfOrderIsStillTheBoxThatIsHappening()
    // Office written in the middle of the night is office all the same. The order says what is
    // left to do, not what was allowed to happen, so nothing here is marked wrong.
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 01:00 +0530: sleep\n"
-      "2026-09-25 02:00 +0530: office: cool: the tile cache\n"
-      "2026-09-25 03:00 +0530: sleep\n");
+       "2026-09-25 01:00 +0530: sleep\n"
+       "2026-09-25 02:00 +0530: office: cool: the tile cache\n"
+       "2026-09-25 03:00 +0530: sleep\n"
+   );
 
    const std::map<int, bool> verdicts = judge(plainConfig(), entries, "2026-09-25");
    QCOMPARE(verdicts.at(2), true);
@@ -378,8 +397,9 @@ void TimelogTests::whatNoBoxAsksForWearsTheCross()
 {
    // Streaming is not a box of this day, so it is drawn inside whatever it interrupted and marked.
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 01:00 +0530: sleep\n"
-      "2026-09-25 02:00 +0530: wasted: streaming: a video\n");
+       "2026-09-25 01:00 +0530: sleep\n"
+       "2026-09-25 02:00 +0530: wasted: streaming: a video\n"
+   );
 
    const std::map<int, bool> verdicts = judge(plainConfig(), entries, "2026-09-25");
    QCOMPARE(verdicts.at(2), false);
@@ -393,10 +413,11 @@ void TimelogTests::whatTheDayCountsAsNaturalIsNotMarkedAndCountsTowardsNothing()
 
    // The first line of a log closes nothing, so the hour of office is the second line.
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 08:00 +0530: office: cool: sitting down\n"
-      "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
-      "2026-09-25 09:30 +0530: upkeep: food: lunch\n"
-      "2026-09-25 10:00 +0530: health: a walk\n");
+       "2026-09-25 08:00 +0530: office: cool: sitting down\n"
+       "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
+       "2026-09-25 09:30 +0530: upkeep: food: lunch\n"
+       "2026-09-25 10:00 +0530: health: a walk\n"
+   );
 
    const std::map<int, bool> verdicts = judge(config, entries, "2026-09-25");
    QCOMPARE(verdicts.at(2), true);
@@ -414,14 +435,15 @@ void TimelogTests::whatIsStillToComeIsLaidEndToEndFromNow()
 {
    Config config = plainConfig();
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 08:00 +0530: sleep\n"
-      "2026-09-25 09:00 +0530: office: cool: the tile cache\n");
+       "2026-09-25 08:00 +0530: sleep\n"
+       "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
+   );
 
    // Nine in the morning, with one hour of office and the whole hour of reading still owed. The
    // first box is the anchor the rest of the day follows, so sleep is not laid out again.
    const std::vector<AheadRow> rest = ahead(config, entries, {}, "2026-09-25", 9 * 60);
 
-   QCOMPARE(static_cast<int> (rest.size()), 2);
+   QCOMPARE(static_cast<int>(rest.size()), 2);
    QCOMPARE(rest[0].label, std::string("Office"));
    QCOMPARE(rest[0].at, 9 * 60);
    QCOMPARE(rest[0].minutes, 60);
@@ -435,12 +457,12 @@ void TimelogTests::aPinnedMeetingSplitsTheBoxItFallsInside()
    Config config = plainConfig();
    const std::vector<Entry> entries = parseEntries("2026-09-25 08:00 +0530: sleep\n");
    const std::vector<Task> tasks =
-      parseTasks("- [ ] office: cool | weekly meeting (:every \"fri\" :at \"10:00\")\n");
+       parseTasks("- [ ] office: cool | weekly meeting (:every \"fri\" :at \"10:00\")\n");
 
    // Nine in the morning with two hours of office owed. The meeting at ten falls inside them.
    const std::vector<AheadRow> rest = ahead(config, entries, tasks, "2026-09-25", 9 * 60);
 
-   QCOMPARE(static_cast<int> (rest.size()), 4);
+   QCOMPARE(static_cast<int>(rest.size()), 4);
 
    QCOMPARE(rest[0].label, std::string("Office"));
    QCOMPARE(rest[0].at, 9 * 60);
@@ -466,11 +488,11 @@ void TimelogTests::aPinnedMeetingAfterEverythingStillShows()
    Config config = plainConfig();
    const std::vector<Entry> entries = parseEntries("2026-09-25 08:00 +0530: sleep\n");
    const std::vector<Task> tasks =
-      parseTasks("- [ ] office: cool | evening call (:every \"fri\" :at \"20:00\")\n");
+       parseTasks("- [ ] office: cool | evening call (:every \"fri\" :at \"20:00\")\n");
 
    const std::vector<AheadRow> rest = ahead(config, entries, tasks, "2026-09-25", 9 * 60);
 
-   QCOMPARE(static_cast<int> (rest.size()), 3);
+   QCOMPARE(static_cast<int>(rest.size()), 3);
    QVERIFY(!rest[0].pinned);
    QVERIFY(!rest[1].pinned);
    QVERIFY(rest[2].pinned);
@@ -522,10 +544,11 @@ void TimelogTests::aBoxCloseItsBracketOnItsLastEntry()
    config.boxes.erase(config.boxes.begin());
 
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-25 08:00 +0530: office: cool: sitting down\n"
-      "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
-      "2026-09-25 10:00 +0530: office: cool: the comments\n"
-      "2026-09-25 11:00 +0530: errand: the post office\n");
+       "2026-09-25 08:00 +0530: office: cool: sitting down\n"
+       "2026-09-25 09:00 +0530: office: cool: the tile cache\n"
+       "2026-09-25 10:00 +0530: office: cool: the comments\n"
+       "2026-09-25 11:00 +0530: errand: the post office\n"
+   );
 
    const std::vector<TimelineRow> rows = timeline(config, entries, "2026-09-25");
 
@@ -535,7 +558,7 @@ void TimelogTests::aBoxCloseItsBracketOnItsLastEntry()
    QVERIFY(rows[2].edge == TimelineRow::Edge::Close);
    QCOMPARE(rows[3].text, std::string("errand: the post office"));
    QVERIFY(rows[3].edge == TimelineRow::Edge::None);
-   QCOMPARE(static_cast<int> (rows.size()), 5);
+   QCOMPARE(static_cast<int>(rows.size()), 5);
 }
 
 void TimelogTests::theMonthGridJudgesEachHourByWhatCoveredMostOfIt()
@@ -555,7 +578,7 @@ void TimelogTests::theMonthGridJudgesEachHourByWhatCoveredMostOfIt()
    for (int hour = 0; hour < 24; ++hour)
    {
       if (hour == 9 || hour == 13) continue;
-      QVERIFY2(hours[static_cast<size_t> (hour)] == HourCell::Good, qPrintable(QString::number(hour)));
+      QVERIFY2(hours[static_cast<size_t>(hour)] == HourCell::Good, qPrintable(QString::number(hour)));
    }
 
    // A day nothing was written on is blank rather than bad.
@@ -567,7 +590,7 @@ void TimelogTests::theMonthStopsAtToday()
 {
    const MonthGrid grid = monthOf(fixtureConfig(), fixtureEntries(), "2026-09-25", "2026-09-26");
    QCOMPARE(grid.name, std::string("September"));
-   QCOMPARE(static_cast<int> (grid.days.size()), 26);
+   QCOMPARE(static_cast<int>(grid.days.size()), 26);
    QCOMPARE(grid.days.front().date, std::string("2026-09-01"));
    QCOMPARE(grid.days.back().date, std::string("2026-09-26"));
    QCOMPARE(grid.days.back().weekday, std::string("Sat"));
@@ -576,7 +599,7 @@ void TimelogTests::theMonthStopsAtToday()
 void TimelogTests::theMonthSaysWhatEachBoxHadAgainstWhatItOwed()
 {
    const MonthGrid grid = monthOf(fixtureConfig(), fixtureEntries(), "2026-09-25", "2026-09-26");
-   QCOMPARE(static_cast<int> (grid.totals.size()), 5);
+   QCOMPARE(static_cast<int>(grid.totals.size()), 5);
 
    QCOMPARE(grid.totals[2].label, std::string("Office"));
    // Twenty-six days of an eight-hour box, against the seventeen hours and a third that were
@@ -592,10 +615,10 @@ void TimelogTests::theYearLeavesTheDaysAfterTodayOut()
 {
    const YearGrid grid = yearOf(fixtureConfig(), fixtureEntries(), "2026-09-25", "2026-09-26");
    QCOMPARE(grid.year, 2026);
-   QCOMPARE(static_cast<int> (grid.months.size()), 12);
-   QCOMPARE(static_cast<int> (grid.months[0].days.size()), 31);
-   QCOMPARE(static_cast<int> (grid.months[8].days.size()), 26);
-   QCOMPARE(static_cast<int> (grid.months[9].days.size()), 0);
+   QCOMPARE(static_cast<int>(grid.months.size()), 12);
+   QCOMPARE(static_cast<int>(grid.months[0].days.size()), 31);
+   QCOMPARE(static_cast<int>(grid.months[8].days.size()), 26);
+   QCOMPARE(static_cast<int>(grid.months[9].days.size()), 0);
 
    // A day nothing was written on has nothing to say rather than a bad score.
    QVERIFY(!grid.months[8].days[0].share.has_value());
@@ -605,17 +628,195 @@ void TimelogTests::theYearLeavesTheDaysAfterTodayOut()
    QVERIFY(share > 0.85 && share < 0.95);
 }
 
+namespace
+{
+
+// The period the fixture log covers, with one day past the end of it so that a day nothing was
+// logged on is in every case below.
+const char *const chartFirst = "2026-09-24";
+const char *const chartLast = "2026-09-27";
+
+ChartData fixtureChart(Depth depth, bool countSlack, const std::vector<std::string> &hidden = {})
+{
+   return chartOf(fixtureEntries(), chartFirst, chartLast, depth, countSlack, hidden);
+}
+
+const ChartSeries *seriesNamed(const ChartData &chart, const std::string &name)
+{
+   for (const auto &one : chart.series)
+      if (one.name == name) return &one;
+   return nullptr;
+}
+
+}  // namespace
+
+void TimelogTests::anEntryIsNamedByTheFirstAndTheLastOfItsChain()
+{
+   // The description is the last piece of a chain and names nothing a series could gather under,
+   // so it is dropped before anything else happens.
+   QCOMPARE(chainKey(chainOf("office: cool: fixed the tile cache")), std::string("office / cool"));
+   QCOMPARE(chainKey(chainOf("upkeep: food: breakfast")), std::string("upkeep / food"));
+
+   // The pieces in the middle read the same on every entry of an area, so the first and the last
+   // are what tell one entry from another.
+   QCOMPARE(chainKey(chainOf("office: cool: 1234: fix the crash")), std::string("office / 1234"));
+
+   // A chain of one piece is the whole of the name, and a chain of two loses its second piece to
+   // the description rule.
+   QCOMPARE(chainKey(chainOf("sleep")), std::string("sleep"));
+   QCOMPARE(chainKey(chainOf("health: a walk")), std::string("health"));
+}
+
+void TimelogTests::theSeriesAreTheAreasOfThePeriodLongestFirst()
+{
+   const ChartData chart = fixtureChart(Depth::Area, false);
+
+   QCOMPARE(static_cast<int>(chart.days.size()), 4);
+   QCOMPARE(chart.days.front(), std::string("2026-09-24"));
+   QCOMPARE(chart.days.back(), std::string("2026-09-27"));
+
+   const std::vector<std::string> wanted = { "sleep", "office", "editor", "upkeep", "reading", "health", "officework" };
+   QCOMPARE(static_cast<int>(chart.series.size()), static_cast<int>(wanted.size()));
+   for (size_t at = 0; at < wanted.size(); ++at)
+   {
+      QCOMPARE(chart.series[at].name, wanted[at]);
+      // Nothing is hidden, so the place a series takes is the colour it gets.
+      QCOMPARE(chart.series[at].colour, static_cast<int>(at));
+   }
+
+   QCOMPARE(chart.series[0].minutes, 950);
+   QCOMPARE(chart.series[1].minutes, 930);
+   QCOMPARE(chart.minutes, 2800);
+
+   // The busiest day is the twenty-sixth, which lost twenty minutes to an excluded entry and has
+   // the rest of its day accounted for.
+   QCOMPARE(chart.dayHigh, 1420);
+}
+
+void TimelogTests::aSeriesCarriesTheMinutesOfEveryDayOfThePeriod()
+{
+   const ChartData chart = fixtureChart(Depth::Area, false);
+
+   const ChartSeries *sleep = seriesNamed(chart, "sleep");
+   QVERIFY(sleep != nullptr);
+   // Both halves of a night land on the day each of them ran in, so the twenty-fifth holds the
+   // morning of one night and the evening of the next.
+   QCOMPARE(sleep->perDay, std::vector<int>({ 50, 480, 420, 0 }));
+
+   const ChartSeries *office = seriesNamed(chart, "office");
+   QVERIFY(office != nullptr);
+   QCOMPARE(office->perDay, std::vector<int>({ 0, 455, 475, 0 }));
+
+   // A day nothing was logged on still takes its place on the axis.
+   for (const auto &one : chart.series) QCOMPARE(one.perDay.back(), 0);
+}
+
+void TimelogTests::slackCountsOnlyWhenItIsAskedFor()
+{
+   const ChartData without = fixtureChart(Depth::Area, false);
+   const ChartData with = fixtureChart(Depth::Area, true);
+
+   // The hour and fifty minutes of the review round is the one entry of the log marked slack.
+   QCOMPARE(seriesNamed(without, "office")->minutes, 930);
+   QCOMPARE(seriesNamed(with, "office")->minutes, 1040);
+   QCOMPARE(seriesNamed(with, "office")->perDay, std::vector<int>({ 0, 565, 475, 0 }));
+
+   QCOMPARE(without.minutes, 2800);
+   QCOMPARE(with.minutes, 2910);
+
+   // With it counted the twenty-fifth is a whole day, which is what says the slack was inside the
+   // day rather than beside it.
+   QCOMPARE(with.dayHigh, 1440);
+
+   // Counting it moves office past sleep, and the colours follow the order they are counted in.
+   QCOMPARE(with.series[0].name, std::string("office"));
+   QCOMPARE(with.series[0].colour, 0);
+}
+
+void TimelogTests::theTaskDepthSplitsAnAreaIntoWhatWasDoneUnderIt()
+{
+   const ChartData area = fixtureChart(Depth::Area, false);
+   const ChartData task = fixtureChart(Depth::Task, false);
+
+   // Upkeep is one series at the area depth and two at the task depth, and the two add up to it.
+   QCOMPARE(seriesNamed(area, "upkeep")->minutes, 195);
+   QVERIFY(seriesNamed(task, "upkeep") == nullptr);
+   QCOMPARE(seriesNamed(task, "upkeep / food")->minutes, 165);
+   QCOMPARE(seriesNamed(task, "upkeep / care")->minutes, 30);
+
+   // An area with one task under it keeps the same minutes under a longer name.
+   QCOMPARE(seriesNamed(area, "office")->minutes, 930);
+   QCOMPARE(seriesNamed(task, "office / cool")->minutes, 930);
+
+   // A chain of one piece names the same series at either depth.
+   QCOMPARE(seriesNamed(area, "sleep")->minutes, 950);
+   QCOMPARE(seriesNamed(task, "sleep")->minutes, 950);
+
+   // The whole period holds the same time whichever depth it is cut at.
+   QCOMPARE(task.minutes, area.minutes);
+   QCOMPARE(task.dayHigh, area.dayHigh);
+}
+
+void TimelogTests::aSwatchGoesOnTheRowsTheDepthGivesASeries()
+{
+   const ChartData area = fixtureChart(Depth::Area, false);
+   QCOMPARE(static_cast<int>(area.tree.size()), 7);
+   QCOMPARE(area.tree[0].name, std::string("sleep"));
+   QCOMPARE(area.tree[3].name, std::string("upkeep"));
+   QCOMPARE(area.tree[3].minutes, 195);
+
+   // The leaves of a group are its tasks, longest first, named by the last piece of the chain.
+   QCOMPARE(static_cast<int>(area.tree[3].leaves.size()), 2);
+   QCOMPARE(area.tree[3].leaves[0].name, std::string("food"));
+   QCOMPARE(area.tree[3].leaves[0].key, std::string("upkeep / food"));
+   QCOMPARE(area.tree[3].leaves[1].name, std::string("care"));
+
+   // At the area depth the group is the series, so the group carries the swatch and its leaves
+   // carry none.
+   QCOMPARE(area.tree[3].colour, 3);
+   QCOMPARE(area.tree[3].leaves[0].colour, -1);
+
+   // At the task depth it is the other way round.
+   const ChartData task = fixtureChart(Depth::Task, false);
+   QCOMPARE(task.tree[3].name, std::string("upkeep"));
+   QCOMPARE(task.tree[3].colour, -1);
+   QCOMPARE(task.tree[3].leaves[0].colour, 4);
+   QCOMPARE(task.tree[3].leaves[1].colour, 7);
+}
+
+void TimelogTests::aBoxSwitchedOffLeavesTheColoursAndTheTreeWhereTheyWere()
+{
+   const ChartData chart = fixtureChart(Depth::Area, false, { "upkeep / food" });
+
+   // Upkeep keeps only the half hour of care, which drops it to the end of the order.
+   const ChartSeries *upkeep = seriesNamed(chart, "upkeep");
+   QVERIFY(upkeep != nullptr);
+   QCOMPARE(upkeep->minutes, 30);
+   QCOMPARE(chart.series.back().name, std::string("upkeep"));
+   QCOMPARE(chart.minutes, 2635);
+
+   // It keeps the colour it had, so nothing below it on the chart repaints itself.
+   QCOMPARE(upkeep->colour, 3);
+   QCOMPARE(seriesNamed(chart, "reading")->colour, 4);
+
+   // The tree still holds the whole period, so the box that was ticked off is still there to tick
+   // back on and still says what it accounts for.
+   QCOMPARE(chart.tree[3].name, std::string("upkeep"));
+   QCOMPARE(chart.tree[3].minutes, 195);
+   QCOMPARE(static_cast<int>(chart.tree[3].leaves.size()), 2);
+}
+
 void TimelogTests::theReportStripsTheCategoryAndSortsLongestFirst()
 {
    const Report report =
-      buildReport(fixtureConfig(), fixtureEntries(), "office", "2026-09-25", "2026-09-26");
+       buildReport(fixtureConfig(), fixtureEntries(), "office", "2026-09-25", "2026-09-26");
 
-   QCOMPARE(static_cast<int> (report.days.size()), 2);
+   QCOMPARE(static_cast<int>(report.days.size()), 2);
    QCOMPARE(report.url, std::string("https://example.invalid/timesheet"));
 
    const ReportDay &first = report.days[0];
    QCOMPARE(first.date, std::string("2026-09-25"));
-   QCOMPARE(static_cast<int> (first.lines.size()), 1);
+   QCOMPARE(static_cast<int>(first.lines.size()), 1);
    QCOMPARE(first.lines[0].text, std::string("cool"));
    QCOMPARE(first.lines[0].minutes, 565);
    QCOMPARE(first.body, std::string("9:25 cool"));
@@ -631,12 +832,12 @@ void TimelogTests::writingAnEntryPutsItOnTheEndOfTheLog()
 
    Store store(room.path().toStdString());
    store.reload();
-   const int before = static_cast<int> (store.entries().size());
+   const int before = static_cast<int>(store.entries().size());
 
    QVERIFY(store.write("office: cool: the tile cache", "2026-09-27 12:00 +0530"));
 
    // The line closes what came before it, so the log gains one entry and the day gains its time.
-   QCOMPARE(static_cast<int> (store.entries().size()), before + 1);
+   QCOMPARE(static_cast<int>(store.entries().size()), before + 1);
    const Entry &last = store.entries().back();
    QCOMPARE(last.text, std::string("office: cool: the tile cache"));
    QCOMPARE(last.date, std::string("2026-09-27"));
@@ -675,7 +876,7 @@ void TimelogTests::removingAnEntryGivesItsTimeToTheOneAfterIt()
 
    const DayState after = readDay(store.config(), store.entries(), "2026-09-26");
    QCOMPARE(after.boxes[1].logged, 60);
-   QCOMPARE(static_cast<int> (after.loose.size()), 3);
+   QCOMPARE(static_cast<int>(after.loose.size()), 3);
 
    int upkeep = 0;
    for (const auto &entry : after.loose)
