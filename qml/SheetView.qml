@@ -193,10 +193,23 @@ Item {
             // panel. The corners are rounded at the two ends of a panel and square where one row
             // runs into the next.
             background: Item {
+               // The panel a day's own box stands on, which has to be drawn behind it now that the
+               // box no longer covers the width of the row.
+               Rectangle {
+                  anchors.fill: parent
+                  visible: row.isDay
+                  color: Ink.panel
+               }
+
+               // A day is a box of its own standing on the panel, inset the way the line between two
+               // entries is, rather than a band running the whole width of it.
                Rectangle {
                   anchors.fill: parent
                   anchors.bottomMargin: row.last ? 8 : 0
-                  radius: 8
+                  anchors.leftMargin: row.isDay ? 20 : 0
+                  anchors.rightMargin: row.isDay ? 20 : 0
+                  anchors.topMargin: row.isDay ? 6 : 0
+                  radius: row.isDay ? 6 : 8
                   color: {
                      if (row.isWeek)
                         return row.hovered || row.marked ? Ink.raised : Ink.panel;
@@ -213,8 +226,8 @@ Item {
                   anchors.right: parent.right
                   anchors.top: parent.top
                   height: 8
-                  visible: !row.isWeek
-                  color: row.isDay ? Ink.strip : (row.hovered || row.marked ? Ink.raised : Ink.panel)
+                  visible: !row.isWeek && !row.isDay
+                  color: row.hovered || row.marked ? Ink.raised : Ink.panel
                }
 
                Rectangle {
@@ -223,14 +236,10 @@ Item {
                   anchors.bottom: parent.bottom
                   anchors.bottomMargin: row.last ? 8 : 0
                   height: 8
-                  visible: !row.last
-                  color: {
-                     if (row.isWeek)
-                        return row.hovered || row.marked ? Ink.raised : Ink.panel;
-                     if (row.isDay)
-                        return Ink.strip;
-                     return row.hovered || row.marked ? Ink.raised : Ink.panel;
-                  }
+                  visible: !row.last && !row.isDay
+                  color: row.isWeek || !row.isDay
+                     ? (row.hovered || row.marked ? Ink.raised : Ink.panel)
+                     : Ink.strip
                }
 
                // The line between two entries of a day, which is what keeps a run of them
