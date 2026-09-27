@@ -5,6 +5,9 @@
 #include "timelog/day.hpp"
 #include "timelog/report.hpp"
 
+#include <QClipboard>
+#include <QGuiApplication>
+
 namespace timelog
 {
 
@@ -162,6 +165,11 @@ QStringList Controller::reportCategories() const
    QStringList held;
    for (const auto &target : theStore.config().servers) held.append(QString::fromStdString(target.category));
    return held;
+}
+
+void Controller::copy(const QString &text) const
+{
+   if (QClipboard *board = QGuiApplication::clipboard()) board->setText(text);
 }
 
 QString Controller::reportFor(const QString &category) const

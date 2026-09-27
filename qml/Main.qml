@@ -204,7 +204,7 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         text: log.error.length > 0 ? log.error : (window.page === 4 ? "s send   return confirm   escape stop   p prev   n next   t today   r reload   q quit" : "a add   return edit   x remove   p prev   n next   t today   r reload   q quit")
+         text: log.error.length > 0 ? log.error : (window.page === 4 ? "s send   ctrl-c copy   return confirm   escape stop   p prev   n next   t today   r reload   q quit" : "a add   return edit   x remove   p prev   n next   t today   r reload   q quit")
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
          font.pixelSize: Solarized.size - 1
@@ -291,7 +291,6 @@ ApplicationWindow {
             window.page = 2;
             break;
          case Qt.Key_4:
-         case Qt.Key_C:
             window.page = 3;
             break;
          case Qt.Key_5:
@@ -324,6 +323,14 @@ ApplicationWindow {
          case Qt.Key_S:
             if (window.page === 4)
                log.report.ask();
+            break;
+         case Qt.Key_C:
+            // The report is the one page whose text is wanted somewhere else. The plain letter is
+            // already the chart, so the copy takes the modifier every other program uses for it.
+            if (window.page === 4 && (event.modifiers & Qt.ControlModifier))
+               report.copyReport();
+            else if (!(event.modifiers & Qt.ControlModifier))
+               window.page = 3;
             break;
          case Qt.Key_A:
             field.editing = 0;

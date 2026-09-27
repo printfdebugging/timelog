@@ -126,6 +126,9 @@ class Controller : public QObject
    // What would be sent for the category over the month on screen.
    Q_INVOKABLE QString reportFor(const QString &category) const;
 
+   // Puts text on the clipboard, which QML has no way of its own to reach.
+   Q_INVOKABLE void copy(const QString &text) const;
+
    // Every category the configuration names a server for.
    Q_INVOKABLE QStringList reportCategories() const;
 

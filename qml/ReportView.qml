@@ -12,6 +12,21 @@ Item {
 
    readonly property ReportModel report: page.controller.report
 
+   property bool copied: false
+
+   function copyReport() {
+      page.controller.copy(page.controller.reportFor(page.report.category));
+      page.copied = true;
+      saidCopied.restart();
+   }
+
+   Timer {
+      id: saidCopied
+
+      interval: 1200
+      onTriggered: page.copied = false
+   }
+
    function step(by) {
       const when = page.report.dateAfter(by);
       if (when.length > 0)
@@ -80,6 +95,14 @@ Item {
             Stud {
                text: "reload"
                onTapped: page.controller.reload()
+            }
+
+            // What is on the page is what goes on the wire, so the copy is that same text rather
+            // than a second rendering of it.
+            Stud {
+               text: page.copied ? "copied" : "copy"
+               enabled: page.report.dayCount > 0
+               onTapped: page.copyReport()
             }
 
             Stud {
