@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "timelog/calendar.hpp"
 #include "timelog/civil.hpp"
 #include "timelog/config.hpp"
 #include "timelog/day.hpp"
@@ -37,6 +38,14 @@ const Config &fixtureConfig()
 const std::vector<Entry> &fixtureEntries()
 {
    static const std::vector<Entry> held = readEntries(fixture("log.txt"));
+   return held;
+}
+
+std::vector<Entry> entriesOn(const std::vector<Entry> &entries, const std::string &date)
+{
+   std::vector<Entry> held;
+   for (const auto &entry : entries)
+      if (entry.date == date) held.push_back(entry);
    return held;
 }
 
@@ -102,6 +111,10 @@ private slots:
    void aBoxNamesItselfAtItsFirstEntry();
    void aBoxCloseItsBracketOnItsLastEntry();
 
+   void theMonthGridJudgesEachHourByWhatCoveredMostOfIt();
+   void theMonthStopsAtToday();
+   void theMonthSaysWhatEachBoxHadAgainstWhatItOwed();
+   void theYearLeavesTheDaysAfterTodayOut();
 
 
 };
@@ -489,6 +502,73 @@ void TimelogTests::aBoxCloseItsBracketOnItsLastEntry()
    QCOMPARE(rows[3].text, std::string("errand: the post office"));
    QVERIFY(rows[3].edge == TimelineRow::Edge::None);
    QCOMPARE(static_cast<int> (rows.size()), 5);
+}
+
+void TimelogTests::theMonthGridJudgesEachHourByWhatCoveredMostOfIt()
+{
+   const std::vector<Entry> day = entriesOn(fixtureEntries(), "2026-09-25");
+   const std::array<HourCell, 24> hours = hoursOfDay(fixtureConfig(), day);
+
+   // The tenth hour went entirely to "officework", which no box asks for.
+   QVERIFY(hours[9] == HourCell::Bad);
+   // The fourteenth hour was forty minutes of lunch against twenty of office, so the lunch wins.
+   QVERIFY(hours[13] == HourCell::Bad);
+   // The eleventh hour was fifteen minutes of "officework" against forty-five of office.
+   QVERIFY(hours[10] == HourCell::Good);
+   // The ninth hour was five minutes of breakfast against fifty-five of reading.
+   QVERIFY(hours[8] == HourCell::Good);
+
+   for (int hour = 0; hour < 24; ++hour)
+   {
+      if (hour == 9 || hour == 13) continue;
+      QVERIFY2(hours[static_cast<size_t> (hour)] == HourCell::Good, qPrintable(QString::number(hour)));
+   }
+
+   // A day nothing was written on is blank rather than bad.
+   const std::array<HourCell, 24> empty = hoursOfDay(fixtureConfig(), {});
+   for (const auto cell : empty) QVERIFY(cell == HourCell::Blank);
+}
+
+void TimelogTests::theMonthStopsAtToday()
+{
+   const MonthGrid grid = monthOf(fixtureConfig(), fixtureEntries(), "2026-09-25", "2026-09-26");
+   QCOMPARE(grid.name, std::string("September"));
+   QCOMPARE(static_cast<int> (grid.days.size()), 26);
+   QCOMPARE(grid.days.front().date, std::string("2026-09-01"));
+   QCOMPARE(grid.days.back().date, std::string("2026-09-26"));
+   QCOMPARE(grid.days.back().weekday, std::string("Sa"));
+}
+
+void TimelogTests::theMonthSaysWhatEachBoxHadAgainstWhatItOwed()
+{
+   const MonthGrid grid = monthOf(fixtureConfig(), fixtureEntries(), "2026-09-25", "2026-09-26");
+   QCOMPARE(static_cast<int> (grid.totals.size()), 5);
+
+   QCOMPARE(grid.totals[2].label, std::string("Office"));
+   // Twenty-six days of an eight-hour box, against the seventeen hours and a third that were
+   // logged over the twenty-fifth and the twenty-sixth.
+   QCOMPARE(grid.totals[2].wants, 480 * 26);
+   QCOMPARE(grid.totals[2].done, 565 + 475);
+
+   QCOMPARE(grid.totals[1].label, std::string("Reading"));
+   QCOMPARE(grid.totals[1].done, 55 + 125);
+}
+
+void TimelogTests::theYearLeavesTheDaysAfterTodayOut()
+{
+   const YearGrid grid = yearOf(fixtureConfig(), fixtureEntries(), "2026-09-25", "2026-09-26");
+   QCOMPARE(grid.year, 2026);
+   QCOMPARE(static_cast<int> (grid.months.size()), 12);
+   QCOMPARE(static_cast<int> (grid.months[0].days.size()), 31);
+   QCOMPARE(static_cast<int> (grid.months[8].days.size()), 26);
+   QCOMPARE(static_cast<int> (grid.months[9].days.size()), 0);
+
+   // A day nothing was written on has nothing to say rather than a bad score.
+   QVERIFY(!grid.months[8].days[0].share.has_value());
+   QVERIFY(grid.months[8].days[24].share.has_value());
+   // On the twenty-fifth every box but reading and the editor had its time.
+   const double share = *grid.months[8].days[24].share;
+   QVERIFY(share > 0.85 && share < 0.95);
 }
 
 QTEST_APPLESS_MAIN(TimelogTests)
