@@ -85,12 +85,6 @@ class TimelogTests : public QObject
 
    void aChoiceMatchesAnywhereAndTheOpeningOnesComeFirst();
 
-
-
-
-
-
-
    void anEntryIsFiledUnderTheLongestTagItSitsUnder();
    void aLengthIsWrittenAsHoursAndMinutes();
    void whatAnEntryWouldBeWorthIsTheGapFromTheLastStamp();
@@ -99,6 +93,7 @@ class TimelogTests : public QObject
    void aDayAddsUpTheStretchesItsStampsMeasure();
 
    void aServerIsNamedForACategory();
+   void aServerIsMarkedForSubmitting();
    void aValueOpeningWithADollarIsReadFromTheEnvironment();
 
    void theReportStripsTheCategoryAndSortsLongestFirst();
@@ -288,8 +283,9 @@ void TimelogTests::aLengthIsWrittenAsHoursAndMinutes()
 void TimelogTests::whatAnEntryWouldBeWorthIsTheGapFromTheLastStamp()
 {
    const std::vector<Entry> entries = parseEntries(
-      "2026-09-27 09:00 +0000: office: cool: a thing\n"
-      "2026-09-27 12:00 +0000: office: cool: another\n");
+       "2026-09-27 09:00 +0000: office: cool: a thing\n"
+       "2026-09-27 12:00 +0000: office: cool: another\n"
+   );
 
    QCOMPARE(sinceLast(entries, "2026-09-27", 12 * 60), 0);
    QCOMPARE(sinceLast(entries, "2026-09-27", 19 * 60 + 48), 468);
@@ -381,6 +377,20 @@ void TimelogTests::aServerIsNamedForACategory()
 
    // A category the configuration says nothing about has nowhere to send a report.
    QVERIFY(fixtureConfig().serverFor("reading") == nullptr);
+}
+
+void TimelogTests::aServerIsMarkedForSubmitting()
+{
+   const ServerTarget *target = fixtureConfig().submitTarget();
+   QVERIFY(target != nullptr);
+   QCOMPARE(target->category, std::string("office"));
+
+   // A configuration that marks none submits nothing at all.
+   std::string trouble;
+   const Config quiet = parseConfig("[server.office]\nurl = \"https://example.invalid/t\"\n", &trouble);
+   QVERIFY(trouble.empty());
+   QCOMPARE(static_cast<int>(quiet.servers.size()), 1);
+   QVERIFY(quiet.submitTarget() == nullptr);
 }
 
 void TimelogTests::aValueOpeningWithADollarIsReadFromTheEnvironment()

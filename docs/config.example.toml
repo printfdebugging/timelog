@@ -38,3 +38,5 @@ reading = ["book"]
 url = "https://example.invalid/timesheet"
 method = "POST"
 auth_header = "$TIMELOG_OFFICE_TOKEN"
+# The one category the window submits, which is what the mark on a day or a week sends.
+submit = true

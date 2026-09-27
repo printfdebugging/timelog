@@ -38,6 +38,13 @@ const ServerTarget *Config::serverFor(const std::string &category) const
    return nullptr;
 }
 
+const ServerTarget *Config::submitTarget() const
+{
+   for (const auto &target : servers)
+      if (target.submit) return &target;
+   return nullptr;
+}
+
 std::string fromEnvironment(const std::string &value)
 {
    if (value.size() < 2 || value.front() != '$') return value;
@@ -110,6 +117,7 @@ Config parseConfig(const std::string &text, std::string *error)
          if (const auto *url = (*body)["url"].as_string()) target.url = url->get();
          if (const auto *method = (*body)["method"].as_string()) target.method = method->get();
          if (const auto *auth = (*body)["auth_header"].as_string()) target.authHeader = auth->get();
+         if (const auto *submit = (*body)["submit"].as_boolean()) target.submit = submit->get();
          held.servers.push_back(target);
       }
    }

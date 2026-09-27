@@ -28,6 +28,9 @@ struct ServerTarget
    // Whatever goes in the Authorization header of the request, and empty where the far end wants
    // none.
    std::string authHeader;
+   // True on the one category the window submits. A configuration that marks none submits
+   // nothing, and where it marks several the first of them is the one.
+   bool submit = false;
 };
 
 struct Config
@@ -42,6 +45,10 @@ struct Config
 
    // The server named for a category, and nothing where the configuration names none.
    const ServerTarget *serverFor(const std::string &category) const;
+
+   // The server a report is submitted to, which is the first one marked for it, and nothing where
+   // none is marked.
+   const ServerTarget *submitTarget() const;
 };
 
 // What a value out of the configuration stands for. A value opening with a dollar names an

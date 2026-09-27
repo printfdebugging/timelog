@@ -146,5 +146,4 @@ bool Store::remove(int line)
    return true;
 }
 
-
 }  // namespace timelog
