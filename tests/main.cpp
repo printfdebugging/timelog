@@ -5,6 +5,10 @@
 #include <QtTest>
 
 #include <QDir>
+#include <QHostAddress>
+#include <QSignalSpy>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 
 #include <string>
@@ -18,6 +22,7 @@
 #include "timelog/log.hpp"
 #include "timelog/report.hpp"
 #include "timelog/store.hpp"
+#include "timelog/submitter.hpp"
 #include "timelog/tasks.hpp"
 
 using namespace timelog;
@@ -152,6 +157,11 @@ class TimelogTests : public QObject
    void theReportStripsTheCategoryAndSortsLongestFirst();
    void aReportGoesOnTheWireAsAFieldADay();
    void aPeriodWithNothingInItSendsNothing();
+
+   void aReportGoesOverTheWireAsOneForm();
+   void aFarEndThatRefusesIsNeverCalledSent();
+   void anAddressNothingAnswersOnComesBackAsAnError();
+   void aTargetWithNoAddressNeverOpensAConnection();
 
    void writingAnEntryPutsItOnTheEndOfTheLog();
    void editingAnEntryLeavesItsStampAlone();
@@ -927,6 +937,184 @@ void TimelogTests::aPeriodWithNothingInItSendsNothing()
    QVERIFY(reportFields(none).empty());
 }
 
+// A host on the loopback that takes one request, remembers what it was asked, and answers with
+// the status it was built for. It is a few lines of HTTP rather than a library, because all the
+// test needs to know is what actually went over the connection.
+class OneRequest : public QObject
+{
+   Q_OBJECT
+
+   public:
+   explicit OneRequest(int status = 200)
+       : theStatus(status)
+   {
+      connect(&theServer, &QTcpServer::newConnection, this, &OneRequest::take);
+      theServer.listen(QHostAddress::LocalHost, 0);
+   }
+
+   quint16 port() const
+   {
+      return theServer.serverPort();
+   }
+
+   QByteArray head;
+   QByteArray body;
+   bool arrived = false;
+
+   // The value of a header of the request, found without caring about its case.
+   QByteArray header(const QByteArray &name) const
+   {
+      for (const QByteArray &line : head.split('\n'))
+      {
+         const qsizetype colon = line.indexOf(':');
+         if (colon < 0) continue;
+         if (line.left(colon).trimmed().toLower() != name.toLower()) continue;
+         return line.mid(colon + 1).trimmed();
+      }
+      return QByteArray();
+   }
+
+   QByteArray firstLine() const
+   {
+      return head.split('\n').value(0).trimmed();
+   }
+
+   private slots:
+   void take()
+   {
+      QTcpSocket *socket = theServer.nextPendingConnection();
+      connect(socket, &QTcpSocket::readyRead, this, [this, socket]
+              {
+         theHeld += socket->readAll();
+         const qsizetype gap = theHeld.indexOf("\r\n\r\n");
+         if (gap < 0) return;
+
+         const QByteArray headers = theHeld.left(gap);
+         const QByteArray rest = theHeld.mid(gap + 4);
+         qsizetype wanted = 0;
+         for (const QByteArray &line : headers.split('\n'))
+            if (line.toLower().startsWith("content-length:")) wanted = line.mid(15).trimmed().toLongLong();
+         if (rest.size() < wanted) return;
+
+         head = headers;
+         body = rest.left(wanted);
+         arrived = true;
+
+         const QByteArray said = theStatus == 200 ? "OK" : "Internal Server Error";
+         socket->write("HTTP/1.1 " + QByteArray::number(theStatus) + " " + said + "\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
+         socket->flush();
+         socket->disconnectFromHost(); });
+   }
+
+   private:
+   QTcpServer theServer;
+   QByteArray theHeld;
+   int theStatus;
+};
+
+namespace
+{
+
+// The fields of the office report over the four days the fixture covers.
+std::vector<ReportField> officeFields()
+{
+   return reportFields(buildReport(fixtureConfig(), fixtureEntries(), "office", "2026-09-24", "2026-09-27"));
+}
+
+ServerTarget targetAt(quint16 port)
+{
+   ServerTarget target;
+   target.category = "office";
+   target.url = QStringLiteral("http://127.0.0.1:%1/timesheet").arg(port).toStdString();
+   target.method = "POST";
+   target.authHeader = "$TIMELOG_TEST_TOKEN";
+   return target;
+}
+
+}  // namespace
+
+void TimelogTests::aReportGoesOverTheWireAsOneForm()
+{
+   OneRequest host;
+   QVERIFY2(host.port() != 0, "nothing could be listened on");
+   qputenv("TIMELOG_TEST_TOKEN", "Bearer a-secret");
+
+   Submitter sender;
+   QSignalSpy finished(&sender, &Submitter::done);
+   sender.send(targetAt(host.port()), officeFields());
+   QVERIFY2(finished.wait(10000), "the request never came back");
+
+   // What went out: the method and the path of the configuration, the form content type, and the
+   // header built from the environment rather than from the file.
+   QVERIFY(host.arrived);
+   QCOMPARE(host.firstLine(), QByteArray("POST /timesheet HTTP/1.1"));
+   QCOMPARE(host.header("Authorization"), QByteArray("Bearer a-secret"));
+   QCOMPARE(host.header("Content-Type"), QByteArray("application/x-www-form-urlencoded"));
+   QCOMPARE(host.body, QByteArray("2026-09-25=9%3A25%20cool&2026-09-26=7%3A55%20cool"));
+   QCOMPARE(static_cast<qsizetype>(host.header("Content-Length").toInt()), host.body.size());
+
+   // What came back.
+   QCOMPARE(finished.first().at(0).toBool(), true);
+   QCOMPARE(finished.first().at(1).toInt(), 200);
+   QVERIFY(!sender.running());
+
+   qunsetenv("TIMELOG_TEST_TOKEN");
+}
+
+void TimelogTests::aFarEndThatRefusesIsNeverCalledSent()
+{
+   OneRequest host(500);
+   QVERIFY(host.port() != 0);
+
+   Submitter sender;
+   QSignalSpy finished(&sender, &Submitter::done);
+   sender.send(targetAt(host.port()), officeFields());
+   QVERIFY(finished.wait(10000));
+
+   // The form still arrived, and it is still not sent, because the far end said it was not.
+   QVERIFY(host.arrived);
+   QCOMPARE(finished.first().at(0).toBool(), false);
+   QCOMPARE(finished.first().at(1).toInt(), 500);
+   QVERIFY(!finished.first().at(2).toString().isEmpty());
+}
+
+void TimelogTests::anAddressNothingAnswersOnComesBackAsAnError()
+{
+   // A port that was listened on and then given up, so nothing is behind it.
+   quint16 port = 0;
+   {
+      QTcpServer idle;
+      idle.listen(QHostAddress::LocalHost, 0);
+      port = idle.serverPort();
+   }
+   QVERIFY(port != 0);
+
+   Submitter sender;
+   QSignalSpy finished(&sender, &Submitter::done);
+   sender.send(targetAt(port), officeFields());
+   QVERIFY2(finished.wait(10000), "an address nothing answers on left the request hanging");
+
+   QCOMPARE(finished.first().at(0).toBool(), false);
+   QCOMPARE(finished.first().at(1).toInt(), 0);
+   QVERIFY(!finished.first().at(2).toString().isEmpty());
+}
+
+void TimelogTests::aTargetWithNoAddressNeverOpensAConnection()
+{
+   ServerTarget target;
+   target.category = "office";
+
+   Submitter sender;
+   QSignalSpy finished(&sender, &Submitter::done);
+   sender.send(target, officeFields());
+
+   // It is answered on the spot rather than over the wire, so there is nothing to wait for.
+   QCOMPARE(finished.count(), 1);
+   QCOMPARE(finished.first().at(0).toBool(), false);
+   QCOMPARE(finished.first().at(1).toInt(), 0);
+   QVERIFY(!sender.running());
+}
+
 void TimelogTests::writingAnEntryPutsItOnTheEndOfTheLog()
 {
    QTemporaryDir room;
@@ -986,5 +1174,7 @@ void TimelogTests::removingAnEntryGivesItsTimeToTheOneAfterIt()
    QCOMPARE(upkeep, 95);
 }
 
-QTEST_APPLESS_MAIN(TimelogTests)
+// A guiless main rather than an appless one, because the wire cases need an event loop to run
+// their requests in. It still needs no display of any kind.
+QTEST_GUILESS_MAIN(TimelogTests)
 #include "main.moc"

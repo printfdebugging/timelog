@@ -18,7 +18,7 @@ if(CCACHE_PROGRAM)
    set(CMAKE_CXX_COMPILER_LAUNCHER "ccache")
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Test)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 Test)
 qt_standard_project_setup(REQUIRES 6.5)
 
 add_subdirectory(vendor/tomlplusplus)
@@ -54,6 +54,15 @@ target_include_directories(timelog-core PUBLIC
 target_link_libraries(timelog-core PRIVATE timelog-flags tomlplusplus::tomlplusplus)
 set_property(TARGET timelog-core PROPERTY POSITION_INDEPENDENT_CODE ON)
 
+# The one piece that reaches outside the machine. It is a library of its own so that a test can
+# link it against a listener on the loopback without dragging the interface in with it.
+qt_add_library(timelog-net STATIC source/net/submitter.cpp include/timelog/submitter.hpp)
+target_include_directories(timelog-net PUBLIC
+   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+)
+target_link_libraries(timelog-net PUBLIC Qt6::Core Qt6::Network timelog-core)
+target_link_libraries(timelog-net PRIVATE timelog-flags)
+
 # The models the interface reads. They hold no arithmetic of their own; every number in them comes
 # out of timelog-core.
 set(MODEL_SOURCES controller.cpp timelinemodel.cpp aheadmodel.cpp monthmodel.cpp yearmodel.cpp
@@ -72,7 +81,7 @@ target_include_directories(timelog-models PRIVATE
    ${CMAKE_CURRENT_SOURCE_DIR}/include/timelog
 )
 target_link_libraries(timelog-models PUBLIC Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick)
-target_link_libraries(timelog-models PRIVATE timelog-sanitizers timelog-core)
+target_link_libraries(timelog-models PRIVATE timelog-sanitizers timelog-core timelog-net)
 
 set_source_files_properties(qml/Solarized.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
@@ -103,7 +112,7 @@ set_target_properties(timelog PROPERTIES WIN32_EXECUTABLE FALSE MACOSX_BUNDLE FA
 
 enable_testing()
 add_executable(timelog-tests tests/main.cpp)
-target_link_libraries(timelog-tests PRIVATE timelog-flags timelog-core Qt6::Test)
+target_link_libraries(timelog-tests PRIVATE timelog-flags timelog-core timelog-net Qt6::Test Qt6::Network)
 target_compile_definitions(timelog-tests PRIVATE
    TIMELOG_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
 )
@@ -132,7 +141,7 @@ install(
 )
 
 install(
-   TARGETS timelog-core timelog-models timelog-flags timelog-sanitizers
+   TARGETS timelog-core timelog-net timelog-models timelog-flags timelog-sanitizers
    EXPORT timelog-targets
    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT dev
    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT dev
