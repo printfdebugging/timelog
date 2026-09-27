@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "timelog/reportmodel.hpp"
+#include "timelog/sheetmodel.hpp"
 #include "timelog/store.hpp"
 
 namespace timelog
@@ -27,6 +28,7 @@ class Controller : public QObject
    Q_PROPERTY(bool showingToday READ showingToday NOTIFY changed)
    Q_PROPERTY(QString error READ error NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
+   Q_PROPERTY(timelog::SheetModel *sheet READ sheet CONSTANT)
    Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
 
    public:
@@ -46,6 +48,10 @@ class Controller : public QObject
       return theChains;
    }
 
+   SheetModel *sheet() const
+   {
+      return theSheet.get();
+   }
    ReportModel *report() const
    {
       return theReport.get();
@@ -88,6 +94,7 @@ class Controller : public QObject
    QString theDate;
    QStringList theChains;
 
+   std::unique_ptr<SheetModel> theSheet;
    std::unique_ptr<ReportModel> theReport;
 };
 

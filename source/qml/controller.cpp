@@ -12,6 +12,7 @@ namespace timelog
 Controller::Controller(QObject *parent)
     : QObject(parent)
     , theStore(Store::homeFromEnvironment())
+    , theSheet(std::make_unique<SheetModel>())
     , theReport(std::make_unique<ReportModel>())
 {
    theDate = QString::fromStdString(Store::todayString());
@@ -62,9 +63,13 @@ void Controller::refill(bool reread)
    theChains.clear();
    for (const auto &chain : config.chains()) theChains.append(QString::fromStdString(chain));
 
-   // The report reads the whole log rather than the day on screen, so it is only gathered again
-   // when the log itself has changed.
-   if (reread) theReport->setSource(config, entries);
+   // The timesheet and the report read the whole log rather than the day on screen, so they are
+   // only gathered again when the log itself has changed.
+   if (reread)
+   {
+      theSheet->setSource(entries, config.chains());
+      theReport->setSource(config, entries);
+   }
 
    // The report follows the day on screen, so it is moved on every fill rather than only when the
    // log itself has changed.

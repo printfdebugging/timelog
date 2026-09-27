@@ -7,12 +7,12 @@ import Timelog
 ApplicationWindow {
    id: window
 
-   property alias controller: report.controller
+   property alias controller: sheet.controller
 
    property int page: 0
 
    function pageInView() {
-      return report;
+      return [sheet, report][window.page];
    }
    // Set by the first press of g, so that the second one takes the cursor to the top.
    property bool pendingGo: false
@@ -77,8 +77,8 @@ ApplicationWindow {
          anchors.right: parent.right
          anchors.rightMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         names: ["report"]
-         keys: ["1"]
+         names: ["log", "report"]
+         keys: ["1", "2"]
          shown: window.page
          onPicked: function (at) {
             window.page = at;
@@ -92,6 +92,12 @@ ApplicationWindow {
       anchors.fill: parent
       anchors.bottomMargin: bar.height
       shown: window.page
+
+      SheetView {
+         id: sheet
+
+         controller: log
+      }
 
       ReportView {
          id: report
@@ -149,7 +155,7 @@ ApplicationWindow {
          text: {
             if (log.error.length > 0)
                return log.error;
-            return "a add   r reload   q quit";
+            return "a add   j k move   space open   r reload   q quit";
          }
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
@@ -204,6 +210,9 @@ ApplicationWindow {
          switch (event.key) {
          case Qt.Key_1:
             window.page = 0;
+            break;
+         case Qt.Key_2:
+            window.page = 1;
             break;
          case Qt.Key_P:
             log.stepDay(-1);

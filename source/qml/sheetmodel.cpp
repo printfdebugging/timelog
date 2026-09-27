@@ -1,0 +1,137 @@
+#include "timelog/sheetmodel.hpp"
+
+namespace timelog
+{
+
+SheetModel::SheetModel(QObject *parent)
+    : QAbstractListModel(parent)
+{
+}
+
+void SheetModel::setSource(const std::vector<Entry> &entries, const std::vector<std::string> &tags)
+{
+   theWeeks = sheetOf(entries, tags);
+
+   // A week that has gone from the log takes its open state with it, so a week that comes back
+   // opens closed like any other.
+   std::set<std::string> held;
+   for (const auto &week : theWeeks)
+      if (theOpen.count(week.first) > 0) held.insert(week.first);
+   theOpen = held;
+
+   rebuild();
+}
+
+void SheetModel::rebuild()
+{
+   beginResetModel();
+   theRows.clear();
+
+   for (const auto &week : theWeeks)
+   {
+      Row one;
+      one.kind = WeekRow;
+      one.title = QString::fromStdString(week.title);
+      one.spent = QString::fromStdString(durationText(week.minutes));
+      one.open = theOpen.count(week.first) > 0;
+      one.week = week.first;
+      theRows.push_back(one);
+
+      if (!one.open) continue;
+
+      for (const auto &day : week.days)
+      {
+         Row header;
+         header.kind = DayRow;
+         header.title = QString::fromStdString(day.label);
+         header.spent = QString::fromStdString(durationText(day.minutes));
+         header.week = week.first;
+         theRows.push_back(header);
+
+         for (const auto &entry : day.entries)
+         {
+            Row row;
+            row.kind = EntryRow;
+            row.title = QString::fromStdString(entry.description);
+            row.tag = QString::fromStdString(entry.tag);
+            row.spent = QString::fromStdString(durationText(entry.minutes));
+            row.line = entry.line;
+            row.week = week.first;
+            theRows.push_back(row);
+         }
+      }
+   }
+
+   endResetModel();
+   emit changed();
+}
+
+int SheetModel::rowCount(const QModelIndex &parent) const
+{
+   if (parent.isValid()) return 0;
+   return static_cast<int>(theRows.size());
+}
+
+QVariant SheetModel::data(const QModelIndex &index, int role) const
+{
+   if (index.row() < 0 || index.row() >= static_cast<int>(theRows.size())) return QVariant();
+   const Row &row = theRows[static_cast<size_t>(index.row())];
+
+   switch (role)
+   {
+      case KindRole:
+         return static_cast<int>(row.kind);
+      case TitleRole:
+         return row.title;
+      case TagRole:
+         return row.tag;
+      case SpentRole:
+         return row.spent;
+      case OpenRole:
+         return row.open;
+      case LineRole:
+         return row.line;
+      default:
+         return QVariant();
+   }
+}
+
+QHash<int, QByteArray> SheetModel::roleNames() const
+{
+   return {
+      { KindRole, "kind" },
+      { TitleRole, "title" },
+      { TagRole, "tag" },
+      { SpentRole, "spent" },
+      { OpenRole, "open" },
+      { LineRole, "line" },
+   };
+}
+
+void SheetModel::toggle(int row)
+{
+   if (row < 0 || row >= static_cast<int>(theRows.size())) return;
+   const Row &one = theRows[static_cast<size_t>(row)];
+   if (one.kind != WeekRow) return;
+
+   if (theOpen.count(one.week) > 0)
+      theOpen.erase(one.week);
+   else
+      theOpen.insert(one.week);
+
+   rebuild();
+}
+
+int SheetModel::rowOfDate(const QString &date) const
+{
+   const std::string held = date.toStdString();
+   for (size_t at = 0; at < theRows.size(); ++at)
+   {
+      if (theRows[at].kind != WeekRow) continue;
+      for (const auto &week : theWeeks)
+         if (week.first == theRows[at].week && week.first <= held && held <= week.last) return static_cast<int>(at);
+   }
+   return -1;
+}
+
+}  // namespace timelog

@@ -1,0 +1,95 @@
+// The timesheet as a flat list of rows: a week, then the days of an open week, then the entries
+// of each of those days.
+//
+// The rows are flat rather than nested so that one cursor walks the page and one list draws it.
+// A week that is closed contributes one row and nothing under it. Nothing here works anything
+// out; the weeks come from timelog-core.
+
+#pragma once
+
+#include <QAbstractListModel>
+#include <QString>
+#include <QtQmlIntegration>
+
+#include <set>
+#include <string>
+#include <vector>
+
+#include "timelog/config.hpp"
+#include "timelog/log.hpp"
+#include "timelog/sheet.hpp"
+
+namespace timelog
+{
+
+class SheetModel : public QAbstractListModel
+{
+   Q_OBJECT
+   QML_ELEMENT
+   QML_UNCREATABLE("The controller owns the timesheet.")
+
+   Q_PROPERTY(int count READ rowCount NOTIFY changed)
+
+   public:
+   enum Kind
+   {
+      WeekRow = 0,
+      DayRow = 1,
+      EntryRow = 2
+   };
+   Q_ENUM(Kind)
+
+   enum Role
+   {
+      KindRole = Qt::UserRole + 1,
+      // The week's title, the day's date or the entry's description.
+      TitleRole,
+      // The tag an entry sits under, and empty on every other row.
+      TagRole,
+      // The length of the row, as hours and minutes.
+      SpentRole,
+      // True on a week whose days are shown.
+      OpenRole,
+      // The line of log.txt an entry was read from, and zero on every other row.
+      LineRole
+   };
+
+   explicit SheetModel(QObject *parent = nullptr);
+
+   // The log and the tags it is read against, which change only when the files are read again.
+   void setSource(const std::vector<Entry> &entries, const std::vector<std::string> &tags);
+
+   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+   QVariant data(const QModelIndex &index, int role) const override;
+   QHash<int, QByteArray> roleNames() const override;
+
+   // Opens the week the row belongs to, or closes it. A row that is not a week is ignored.
+   Q_INVOKABLE void toggle(int row);
+
+   // The row the week that holds the date stands on, and -1 where no week does.
+   Q_INVOKABLE int rowOfDate(const QString &date) const;
+
+   signals:
+   void changed();
+
+   private:
+   struct Row
+   {
+      Kind kind = WeekRow;
+      QString title;
+      QString tag;
+      QString spent;
+      bool open = false;
+      int line = 0;
+      // The Monday of the week the row belongs to, which is what says whether it is shown.
+      std::string week;
+   };
+
+   void rebuild();
+
+   std::vector<SheetWeek> theWeeks;
+   std::set<std::string> theOpen;
+   std::vector<Row> theRows;
+};
+
+}  // namespace timelog
