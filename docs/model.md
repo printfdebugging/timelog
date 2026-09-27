@@ -52,4 +52,4 @@ report goes to.
 
 ## What is not here yet
 
-Submitting a period other than a day, a week or a month around the day the report page is on.
+Submitting a stretch that is neither a day nor a week, since those are the rows the sheet has.

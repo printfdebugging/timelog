@@ -10,7 +10,6 @@
 
 #include <memory>
 
-#include "timelog/reportmodel.hpp"
 #include "timelog/sheetmodel.hpp"
 #include "timelog/submission.hpp"
 #include "timelog/store.hpp"
@@ -24,23 +23,16 @@ class Controller : public QObject
    QML_ELEMENT
 
    Q_PROPERTY(QString directory READ directory NOTIFY changed)
-   Q_PROPERTY(QString date READ date WRITE setDate NOTIFY changed)
    Q_PROPERTY(QString today READ today NOTIFY changed)
    Q_PROPERTY(QString error READ error NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
    Q_PROPERTY(timelog::SheetModel *sheet READ sheet CONSTANT)
    Q_PROPERTY(timelog::Submission *submission READ submission CONSTANT)
-   Q_PROPERTY(timelog::ReportModel *report READ report CONSTANT)
 
    public:
    explicit Controller(QObject *parent = nullptr);
 
    QString directory() const;
-   QString date() const
-   {
-      return theDate;
-   }
-   void setDate(const QString &date);
    QString today() const;
    QString error() const;
    QStringList chains() const
@@ -55,10 +47,6 @@ class Controller : public QObject
    Submission *submission() const
    {
       return theSubmission.get();
-   }
-   ReportModel *report() const
-   {
-      return theReport.get();
    }
 
    // Reads the three files again and fills the models.
@@ -77,22 +65,12 @@ class Controller : public QObject
    // entry saved this moment would be worth.
    Q_INVOKABLE QString sinceText() const;
 
-   // Shows the day that many days from the one on screen.
-   Q_INVOKABLE void stepDay(int by);
-   Q_INVOKABLE void goToday();
-
    // The chains that hold what was typed, wherever they hold it, longest-matching first. The one
    // list, matched the one way, for the entry field and the panel alike.
    Q_INVOKABLE QStringList matchingChains(const QString &typed) const;
 
-   // What would be sent for the category over the month on screen.
-   Q_INVOKABLE QString reportFor(const QString &category) const;
-
    // Puts text on the clipboard, which QML has no way of its own to reach.
    Q_INVOKABLE void copy(const QString &text) const;
-
-   // Every category the configuration names a server for.
-   Q_INVOKABLE QStringList reportCategories() const;
 
    signals:
    void changed();
@@ -102,12 +80,10 @@ class Controller : public QObject
    void refill(bool reread);
 
    Store theStore;
-   QString theDate;
    QStringList theChains;
 
    std::unique_ptr<SheetModel> theSheet;
    std::unique_ptr<Submission> theSubmission;
-   std::unique_ptr<ReportModel> theReport;
 };
 
 }  // namespace timelog

@@ -1,4 +1,4 @@
-// The window. One question, asked once a day: did enough of what mattered actually happen.
+// The window: the timesheet, the row that writes an entry, and the panels that open over them.
 
 import QtQuick
 import QtQuick.Controls
@@ -8,14 +8,6 @@ ApplicationWindow {
    id: window
 
    property alias controller: sheet.controller
-
-   property int page: 0
-
-   function pageInView() {
-      return [sheet, report][window.page];
-   }
-   // Set by the first press of g, so that the second one takes the cursor to the top.
-   property bool pendingGo: false
 
    width: 1060
    height: 780
@@ -76,17 +68,6 @@ ApplicationWindow {
          font.weight: Font.DemiBold
       }
 
-      Pills {
-         anchors.right: parent.right
-         anchors.rightMargin: 16
-         anchors.verticalCenter: parent.verticalCenter
-         names: ["log", "report"]
-         keys: ["1", "2"]
-         shown: window.page
-         onPicked: function (at) {
-            window.page = at;
-         }
-      }
    }
 
    Rectangle {
@@ -109,13 +90,7 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 12
          anchors.verticalCenter: parent.verticalCenter
-         text: {
-            if (log.error.length > 0)
-               return log.error;
-            if (window.page === 0)
-               return "a write   j k move   space open a week   e change the words   r reload   q quit";
-            return "d w m period   p n today   copy ^c   send s   r reload   q quit";
-         }
+         text: log.error.length > 0 ? log.error : "a write   j k move   space open a week   e change the words   s report   r reload   q quit"
          color: log.error.length > 0 ? Ink.bad : Ink.faint
          font.family: Ink.face
          font.pixelSize: Ink.small
@@ -150,71 +125,27 @@ ApplicationWindow {
       anchors.fill: parent
       focus: true
 
-      StackLayoutLike {
-         id: body
+      SheetView {
+         id: sheet
 
          anchors.fill: parent
          anchors.bottomMargin: bar.height
-         shown: window.page
+         controller: log
 
-         SheetView {
-            id: sheet
-
-            controller: log
-
-            onKeyboard: keys.forceActiveFocus()
-         }
-
-         ReportView {
-            id: report
-
-            controller: log
-         }
-      }
-
-      // A control on one of the pages may take the keyboard when it is clicked. The page takes it
-      // back as soon as the view changes, so a key is never swallowed by something left focused.
-      Connections {
-         target: window
-
-         function onPageChanged() {
-            keys.forceActiveFocus();
-         }
+         onKeyboard: keys.forceActiveFocus()
       }
 
       Keys.onPressed: function (event) {
-         const go = window.pendingGo;
-         window.pendingGo = false;
          event.accepted = true;
 
-         const here = window.pageInView();
-         if (here && here.pressed && here.pressed(event.key, event.modifiers))
+         if (sheet.pressed(event.key, event.modifiers))
             return;
 
          switch (event.key) {
-         case Qt.Key_1:
-            window.page = 0;
-            break;
-         case Qt.Key_2:
-            window.page = 1;
-            break;
-         case Qt.Key_P:
-            log.stepDay(-1);
-            break;
-         case Qt.Key_N:
-            log.stepDay(1);
-            break;
-         case Qt.Key_T:
-         case Qt.Key_Period:
-            log.goToday();
-            break;
          case Qt.Key_R:
             log.reload();
             break;
          case Qt.Key_A:
-            // Writing an entry is the one thing the window does from anywhere, so it brings the
-            // log page up and puts the cursor in the tag.
-            window.page = 0;
             sheet.focusTag();
             break;
          case Qt.Key_Q:

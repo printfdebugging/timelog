@@ -57,9 +57,12 @@ Where a report is submitted, per category.
     url = "https://example.invalid/timesheet"
     method = "POST"
     auth_header = "$TIMELOG_OFFICE_TOKEN"
+    submit = true
 
-`auth_header` is whatever goes in the `Authorization` header of the request. A category with no
-`[server.<name>]` table has nowhere to send a report and is left off the report page.
+`auth_header` is whatever goes in the `Authorization` header of the request. `submit` marks the
+one category the window sends, since it asks for a report from a row of the sheet rather than from
+a page where a category could be picked. A configuration that marks none sends nothing at all, and
+where it marks several the first of them is the one.
 
 **A value opening with a dollar names an environment variable and stands for whatever that holds.**
 It works on any of the three, and it is how a token stays out of this file. Writing the token out
@@ -70,21 +73,18 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 
-    1 2        the log, the report
     a          write an entry: the cursor goes to the tag
     j k        move the cursor, up and down
     g / G      to the top, to the bottom
     space      open the week under the cursor, or close it
     e          change the words of the entry under the cursor
+    s          what would be sent for the days the cursor's row covers
     r          read the files again
     q          close
 
-**A page answers its own keys first.** The same letter is free to mean one thing on one page and
-another on the next, and only the page in view answers to it. What a page does not want falls
-through to the list above, which works wherever you are.
-
-The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
-again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
+**A panel over the page answers its own keys first**, and hands the keyboard back when it closes.
+The report panel answers `ctrl-c` to copy, `s` to send, `return` to go through with the question
+and `escape` to close.
 
 `return` in either field of the top row saves the entry, and `escape` hands the keyboard back to
 the page.
@@ -124,45 +124,44 @@ the marked one. Where exactly one holds it and that one opens with what was type
 is shown in grey after the cursor and `tab` takes it; where it does not, there is no tail to show,
 so the list is put up instead. `tab` with nothing left to complete moves on to the description.
 
-## The report page
+## The report
 
-The other page is what would be sent, for a period around the day it is standing on. `day`, `week`
-or `month` picks the period and `p`, `n` and `t` step it. A week runs Monday to Sunday.
+**Right-click a week or a day**, or press `s` on the row the cursor is standing on, and a panel
+opens holding what would be sent for the days that row covers. An entry row stands for the day it
+was logged on, so the same key on one of those opens that day.
 
-Under the heading are the days the period holds, each with its `H:MM entry` lines exactly as the
-far end is given them. A day the period holds nothing on for the category is not shown, because it
-is not sent either. A period with nothing in it says so.
+The panel holds the report itself: the category, the days, the address it would go to, and then
+each day with its `H:MM entry` lines exactly as the far end is given them. A day the period holds
+nothing on for the category is not there, because it is not sent either.
 
-A category is on this page only where the configuration names a `[server.<category>]` for it.
-Where it names more than one, a row of tabs picks which is in view, and that is the one that is
-sent.
+`Copy` puts that text on the clipboard, `ctrl-c` does the same, and `escape` closes the panel.
+Where the configuration marks no server the panel does not open at all.
 
 ## Submitting
 
-`s`, or the send button, asks before anything leaves the machine. The question names the category,
-how many days and the first and last of them; `return` or the "send it" button goes through with
-it and `escape` or "stop" gives up. It asks every time.
+`Send`, or `s` while the panel stands, asks before anything leaves the machine. The question is
+asked along the bottom of the panel, under the report it is about: it names the category, how many
+days and the first and last of them. `return` or "send it" goes through with it and `escape` or
+"stop" gives up. It asks every time.
 
 What goes on the wire is one `POST` (or whatever `method` says) to `url`, with the body as
 `application/x-www-form-urlencoded`: one field per day, named by the date and holding that day's
 lines. `auth_header` goes in the `Authorization` header. That is what the editor plugins send.
 
-The outcome is put along the bottom of the page: what was sent and where, or what went wrong and
-the HTTP status where the far end gave one. **Nothing is called sent unless the reply said so.** A
+The outcome takes the same line: what was sent and where, or what went wrong and the HTTP status
+where the far end gave one. **Nothing is called sent unless the reply said so.** A
 reply that never arrives is not a success, and neither is a 500.
 
 A request gives up after four seconds if nothing answers at all, and after sixty for the whole of
 it, so an unreachable host cannot hold the window.
 
-The line along the bottom of the page otherwise says where the credentials are coming from -- the
-name of the environment variable, or that it is not set, or that the header is written out in the
-configuration. It never shows the value.
+That line otherwise says where the credentials are coming from -- the name of the environment
+variable, or that it is not set, or that the header is written out in the configuration. It never
+shows the value.
 
 ## The command line
 
-    timelog                          open on today
-    timelog --date 2026-09-26        take the report around another day
-    timelog --view report            open on the report rather than the timesheet
+    timelog                          open on the log
     timelog --pointer 600 260        put the pointer there before the grab
     timelog --pointer 500 300 -400   press there, drag that far sideways, let go
     timelog --key s --key return     press those keys, in the order given

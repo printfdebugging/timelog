@@ -3,11 +3,9 @@
 // --check reads the files, builds every model and prints what came out. It needs no display, so a
 // machine with none can still say whether the log is being read the way it should be. --shot
 // writes the window to a PNG file once it has been drawn and then closes, which is how the page
-// itself is looked at on such a machine. --date takes the report around a day other than today,
-// and --view opens on the report rather than the timesheet. --pointer puts the pointer somewhere
-// on the page before the grab, and with a third number presses, drags that far sideways and lets
-// go; given more than once it works through them one after another, so a run of clicks can be
-// made.
+// itself is looked at on such a machine. --pointer puts the pointer somewhere on the page before
+// the grab, and with a third number presses, drags that far sideways and lets go; given more than
+// once it works through them one after another, so a run of clicks can be made.
 
 #include <QDir>
 #include <QGuiApplication>
@@ -157,9 +155,7 @@ int check()
 int main(int argc, char *argv[])
 {
    QString shot;
-   QString date;
    int settle = 0;
-   QString view;
    QList<QList<qreal>> pointers;
    QStringList keys;
    for (int at = 1; at < argc; ++at)
@@ -167,8 +163,6 @@ int main(int argc, char *argv[])
       const QString said = QString::fromLocal8Bit(argv[at]);
       if (said == "--check") return check();
       if (said == "--shot" && at + 1 < argc) shot = QString::fromLocal8Bit(argv[at + 1]);
-      if (said == "--date" && at + 1 < argc) date = QString::fromLocal8Bit(argv[at + 1]);
-      if (said == "--view" && at + 1 < argc) view = QString::fromLocal8Bit(argv[at + 1]);
       if (said == "--settle" && at + 1 < argc) settle = QString::fromLocal8Bit(argv[at + 1]).toInt();
       if (said == "--pointer")
       {
@@ -219,19 +213,6 @@ int main(int argc, char *argv[])
 
    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
    if (window == nullptr) return 1;
-
-   if (!date.isEmpty())
-   {
-      QObject *held = window->property("controller").value<QObject *>();
-      if (held != nullptr) held->setProperty("date", date);
-   }
-
-   if (!view.isEmpty())
-   {
-      const QStringList names = { "log", "report" };
-      const int at = static_cast<int>(names.indexOf(view));
-      if (at >= 0) window->setProperty("page", at);
-   }
 
    if (!shot.isEmpty())
    {
