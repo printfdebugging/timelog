@@ -62,6 +62,11 @@ void SheetModel::rebuild()
       }
    }
 
+   // The last row of a week closes its panel off, and a week with nothing shown under it is its
+   // own last row.
+   for (size_t at = 0; at < theRows.size(); ++at)
+      theRows[at].last = at + 1 == theRows.size() || theRows[at + 1].kind == WeekRow;
+
    endResetModel();
    emit changed();
 }
@@ -89,6 +94,8 @@ QVariant SheetModel::data(const QModelIndex &index, int role) const
          return row.spent;
       case OpenRole:
          return row.open;
+      case LastRole:
+         return row.last;
       case LineRole:
          return row.line;
       default:
@@ -104,6 +111,7 @@ QHash<int, QByteArray> SheetModel::roleNames() const
       { TagRole, "tag" },
       { SpentRole, "spent" },
       { OpenRole, "open" },
+      { LastRole, "last" },
       { LineRole, "line" },
    };
 }

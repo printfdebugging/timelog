@@ -7,21 +7,21 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Timelog
 
-Item {
+Rectangle {
    id: bar
 
    required property Controller controller
-
-   readonly property int caption: 12
 
    property string since: "00:00"
 
    signal saved
    signal dismissed
 
-   implicitHeight: 62
+   color: Ink.page
+   implicitHeight: 96
 
    function take() {
       tag.take();
@@ -69,57 +69,53 @@ Item {
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       height: 1
-      color: Ink.panel
+      color: Ink.rule
    }
 
-   Row {
+   RowLayout {
       anchors.fill: parent
-      anchors.leftMargin: 12
-      anchors.rightMargin: 12
-      anchors.topMargin: 8
-      anchors.bottomMargin: 10
-      spacing: 14
+      anchors.leftMargin: 24
+      anchors.rightMargin: 24
+      anchors.topMargin: 18
+      anchors.bottomMargin: 18
+      spacing: 22
 
       // The date is not a control. An entry is stamped with the moment it is saved, so today is
       // the only day one can be written on.
-      Column {
-         id: when
+      ColumnLayout {
+         spacing: 6
 
-         spacing: 4
-
-         Text {
+         Label {
             text: "Date"
             color: Ink.faint
-            font.family: Ink.figures
-            font.pixelSize: Ink.size - 2
+            font.family: Ink.face
+            font.pixelSize: Ink.small
          }
 
-         Text {
-            height: 26
+         Label {
+            Layout.preferredHeight: tag.height
             verticalAlignment: Text.AlignVCenter
-            text: bar.controller.today + "  today"
+            text: bar.controller.today + "   today"
             color: Ink.text
             font.family: Ink.figures
             font.pixelSize: Ink.size
          }
       }
 
-      Column {
-         id: named
+      ColumnLayout {
+         spacing: 6
 
-         spacing: 4
-
-         Text {
+         Label {
             text: "Tag"
             color: Ink.faint
-            font.family: Ink.figures
-            font.pixelSize: Ink.size - 2
+            font.family: Ink.face
+            font.pixelSize: Ink.small
          }
 
          TagField {
             id: tag
 
-            width: 200
+            Layout.preferredWidth: 230
             controller: bar.controller
 
             onAccepted: bar.save()
@@ -128,108 +124,87 @@ Item {
          }
       }
 
-      Column {
-         id: said
+      ColumnLayout {
+         Layout.fillWidth: true
+         spacing: 6
 
-         spacing: 4
-
-         Text {
+         Label {
             text: "Description"
             color: Ink.faint
-            font.family: Ink.figures
-            font.pixelSize: Ink.size - 2
+            font.family: Ink.face
+            font.pixelSize: Ink.small
          }
 
-         Rectangle {
-            width: Math.max(120, bar.width - 24 - when.width - named.width - length.width - button.width - 14 * 4)
-            height: 26
-            color: Ink.page
-            border.width: 1
-            border.color: sentence.activeFocus ? Ink.lit : Ink.faint
-            antialiasing: false
+         TextField {
+            id: sentence
 
-            TextInput {
-               id: sentence
+            Layout.fillWidth: true
+            // A description is a line about what was done, not a document, so it stops where a
+            // timesheet field stops.
+            maximumLength: 255
+            placeholderText: "what you did"
+            selectByMouse: true
+            font.family: Ink.face
+            font.pixelSize: Ink.size
 
-               anchors.fill: parent
-               anchors.leftMargin: 8
-               anchors.rightMargin: 8
-               verticalAlignment: TextInput.AlignVCenter
-               clip: true
-               // A description is a line about what was done, not a document, so it stops where a
-               // timesheet field stops.
-               maximumLength: 255
-               color: Ink.bright
-               font.family: Ink.figures
-               font.pixelSize: Ink.size
-               selectByMouse: true
-               selectionColor: Ink.lit
+            onAccepted: bar.save()
 
-               Keys.onPressed: function (event) {
-                  if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                     bar.save();
-                     event.accepted = true;
-                  } else if (event.key === Qt.Key_Escape) {
-                     bar.dismissed();
-                     event.accepted = true;
-                  }
+            Keys.onPressed: function (event) {
+               if (event.key === Qt.Key_Escape) {
+                  bar.dismissed();
+                  event.accepted = true;
                }
             }
-
-            Text {
-               anchors.left: parent.left
-               anchors.leftMargin: 8
-               anchors.verticalCenter: parent.verticalCenter
-               visible: sentence.text.length === 0
-               text: "what you did"
-               color: Ink.faint
-               font.family: Ink.figures
-               font.pixelSize: Ink.size
-            }
          }
       }
 
-      Column {
-         id: length
+      ColumnLayout {
+         spacing: 6
 
-         spacing: 4
-
-         Text {
+         Label {
             text: "Duration"
             color: Ink.faint
-            font.family: Ink.figures
-            font.pixelSize: Ink.size - 2
+            font.family: Ink.face
+            font.pixelSize: Ink.small
          }
 
-         Text {
-            width: 90
-            height: 26
+         Label {
+            Layout.preferredHeight: tag.height
+            Layout.preferredWidth: 72
             verticalAlignment: Text.AlignVCenter
             text: bar.since
-            color: Ink.bright
+            color: Ink.text
             font.family: Ink.figures
-            font.pixelSize: Ink.size
+            font.pixelSize: Ink.size + 2
          }
       }
 
-      Column {
-         id: button
+      Button {
+         id: keep
 
-         spacing: 4
+         Layout.alignment: Qt.AlignBottom
+         Layout.preferredHeight: tag.height
+         Layout.preferredWidth: 116
+         text: "Save"
+         highlighted: true
+         // The one control whose colour is the design rather than the style's business, so it is
+         // filled here. Everything else on the row is drawn by the style.
+         palette.buttonText: Ink.bright
+         palette.brightText: Ink.bright
+         font.family: Ink.face
+         font.pixelSize: Ink.size
+         font.weight: Font.DemiBold
 
-         Text {
-            text: " "
-            color: Ink.faint
-            font.family: Ink.figures
-            font.pixelSize: Ink.size - 2
+         background: Rectangle {
+            radius: 4
+            color: keep.down ? Qt.darker(Ink.accent, 1.3) : (keep.hovered ? Qt.lighter(Ink.accent, 1.25) : Ink.accent)
          }
 
-         Stud {
-            text: "save"
-            key: "ret"
-            least: 76
-            onTapped: bar.save()
-         }
+         onClicked: bar.save()
+
+         ToolTip.visible: keep.hovered
+         ToolTip.text: "return"
+         ToolTip.delay: 600
       }
    }
 }

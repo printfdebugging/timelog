@@ -29,46 +29,56 @@ ApplicationWindow {
       color: Ink.page
    }
 
+   // The controls take their colours from here rather than from a rule of their own, so a field
+   // and a button are drawn by the style in the tones the rest of the page is drawn in.
+   palette.window: Ink.page
+   palette.windowText: Ink.text
+   palette.base: Ink.raised
+   palette.alternateBase: Ink.panel
+   palette.text: Ink.text
+   palette.button: Ink.raised
+   palette.buttonText: Ink.text
+   palette.placeholderText: Ink.faint
+   palette.accent: Ink.accent
+   palette.highlight: Ink.accent
+   palette.highlightedText: Ink.bright
+   palette.mid: Ink.edge
+   palette.midlight: Ink.rule
+   palette.dark: Ink.panel
+   palette.light: Ink.edge
+   palette.shadow: Ink.page
+   palette.toolTipBase: Ink.raised
+   palette.toolTipText: Ink.text
+
    Controller {
       id: log
    }
 
    header: Rectangle {
-      height: 38
-      color: Ink.page
+      height: 52
+      color: Ink.raised
 
       Rectangle {
          anchors.bottom: parent.bottom
          width: parent.width
          height: 1
-         color: Ink.panel
+         color: Ink.edge
       }
 
-      Row {
+      Label {
          anchors.left: parent.left
-         anchors.leftMargin: 12
+         anchors.leftMargin: 24
          anchors.verticalCenter: parent.verticalCenter
-         spacing: 14
-
-         Text {
-            text: " TIMELOG "
-            color: Ink.bright
-            font.family: Ink.figures
-            font.pixelSize: Ink.size
-            font.bold: true
-
-            Rectangle {
-               anchors.fill: parent
-               color: Ink.panel
-               z: -1
-            }
-         }
-
+         text: "Timelog"
+         color: Ink.text
+         font.family: Ink.face
+         font.pixelSize: Ink.size + 3
+         font.weight: Font.DemiBold
       }
 
       Pills {
          anchors.right: parent.right
-         anchors.rightMargin: 12
+         anchors.rightMargin: 16
          anchors.verticalCenter: parent.verticalCenter
          names: ["log", "report"]
          keys: ["1", "2"]
@@ -84,13 +94,13 @@ ApplicationWindow {
 
       anchors.bottom: parent.bottom
       width: parent.width
-      height: 26
-      color: Ink.page
+      height: 32
+      color: Ink.raised
 
       Rectangle {
          width: parent.width
          height: 1
-         color: Ink.panel
+         color: Ink.edge
       }
 
       Text {
@@ -102,11 +112,13 @@ ApplicationWindow {
          text: {
             if (log.error.length > 0)
                return log.error;
-            return "a add   j k move   space open   e edit   r reload   q quit";
+            if (window.page === 0)
+               return "a write   j k move   space open a week   e change the words   r reload   q quit";
+            return "d w m period   p n today   copy ^c   send s   r reload   q quit";
          }
          color: log.error.length > 0 ? Ink.bad : Ink.faint
-         font.family: Ink.figures
-         font.pixelSize: Ink.size - 1
+         font.family: Ink.face
+         font.pixelSize: Ink.small
       }
 
       Text {
@@ -120,9 +132,9 @@ ApplicationWindow {
          horizontalAlignment: Text.AlignRight
          elide: Text.ElideMiddle
          text: log.directory
-         color: Ink.faint
-         font.family: Ink.figures
-         font.pixelSize: Ink.size - 1
+         color: Ink.edge
+         font.family: Ink.face
+         font.pixelSize: Ink.small
       }
    }
 

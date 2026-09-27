@@ -1,12 +1,11 @@
-// A row of pills, one of them pressed. Picking one is a single click anywhere on it.
-//
-// A pill is square-cornered like the box an entry is typed into, and takes a lighter grey for its
-// edge than that box does, so a thing you press reads apart from a thing you fill in. The key that
-// works it is printed at the end of the label in a dimmer tone.
+// A row of choices with one of them taken, which is a tab bar: picking one is a single click
+// anywhere on it, and the key that works it is printed after the name in a dimmer tone.
 
 import QtQuick
+import QtQuick.Controls
+import Timelog
 
-Row {
+TabBar {
    id: pills
 
    property var names: []
@@ -17,61 +16,52 @@ Row {
 
    signal picked(int at)
 
-   spacing: 4
+   currentIndex: pills.shown
+   onCurrentIndexChanged: {
+      if (pills.currentIndex !== pills.shown)
+         pills.picked(pills.currentIndex);
+   }
+
+   background: Rectangle {
+      color: "transparent"
+   }
 
    Repeater {
       model: pills.names
 
-      delegate: Rectangle {
+      delegate: TabButton {
          id: pill
 
          required property int index
          required property string modelData
 
-         readonly property bool held: pills.shown === pill.index
          readonly property string hint: pill.index < pills.keys.length ? pills.keys[pill.index].toUpperCase() : ""
 
-         // Sized from its own label, so a long name is never cut and a short one is never padded
+         // Sized from its own name, so a long one is never cut and a short one is never padded
          // out to match it.
-         width: body.implicitWidth + 20
-         height: 24
-         color: pill.held ? Ink.bright : "transparent"
-         border.width: 1
-         border.color: pill.held ? Ink.bright : (reach.containsMouse ? Ink.text : Ink.edge)
-         antialiasing: false
+         width: implicitContentWidth + 32
+         height: 32
 
-         Row {
-            id: body
+         contentItem: Row {
+            spacing: 8
 
-            anchors.centerIn: parent
-            spacing: 7
-
-            Text {
+            Label {
                anchors.verticalCenter: parent.verticalCenter
                text: pill.modelData
-               color: pill.held ? Ink.page : (reach.containsMouse ? Ink.bright : Ink.text)
-               font.family: Ink.figures
-               font.pixelSize: Ink.size - 1
+               color: pills.shown === pill.index ? Ink.bright : (pill.hovered ? Ink.text : Ink.faint)
+               font.family: Ink.face
+               font.pixelSize: Ink.size
+               font.weight: pills.shown === pill.index ? Font.DemiBold : Font.Normal
             }
 
-            Text {
+            Label {
                anchors.verticalCenter: parent.verticalCenter
                visible: pill.hint.length > 0
                text: pill.hint
-               // On a pressed pill the ground is light, so a dimmer tone is one that moves towards
-               // the fill rather than away from it.
-               color: pill.held ? Ink.faint : (reach.containsMouse ? Ink.edge : Ink.faint)
+               color: pills.shown === pill.index ? Ink.lit : Ink.edge
                font.family: Ink.figures
-               font.pixelSize: Ink.size - 1
+               font.pixelSize: Ink.small
             }
-         }
-
-         MouseArea {
-            id: reach
-
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: pills.picked(pill.index)
          }
       }
    }

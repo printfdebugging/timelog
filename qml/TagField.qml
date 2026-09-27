@@ -8,34 +8,32 @@ import QtQuick
 import QtQuick.Controls
 import Timelog
 
-Rectangle {
+TextField {
    id: field
 
    required property Controller controller
 
-   property alias text: input.text
    // What was last taken from the list, so taking it does not put the list straight back up.
    property string took: ""
 
-   signal accepted
+   // Escape with nothing on offer, and tab with nothing left to complete, which is the way on to
+   // the next field.
    signal cancelled
-   // Tab with nothing left to complete, which is the way on to the next field.
    signal through
 
-   color: Ink.page
-   border.color: input.activeFocus ? Ink.lit : Ink.faint
-   border.width: 1
-   implicitHeight: 26
-   antialiasing: false
+   placeholderText: "tag"
+   font.family: Ink.face
+   font.pixelSize: Ink.size
+   selectByMouse: true
 
    function take() {
-      input.forceActiveFocus();
-      input.cursorPosition = input.text.length;
+      field.forceActiveFocus();
+      field.cursorPosition = field.text.length;
    }
 
    function clear() {
       field.took = "";
-      input.text = "";
+      field.text = "";
       choices.dismiss();
    }
 
@@ -49,92 +47,73 @@ Rectangle {
    // not follow from what is on the screen.
    function ghost() {
       const said = field.marked();
-      if (said.length <= input.text.length)
+      if (said.length <= field.text.length)
          return "";
-      return said.indexOf(input.text) === 0 ? said.substring(input.text.length) : "";
+      return said.indexOf(field.text) === 0 ? said.substring(field.text.length) : "";
    }
 
-   TextInput {
-      id: input
+   onTextChanged: {
+      if (field.text === field.took)
+         return;
+      const said = field.text.length > 0 ? field.controller.matchingChains(field.text) : [];
+      // The one on offer is held back only where the ghost text can show it, and the ghost shows
+      // nothing for a name matched in the middle, so that one goes in the list.
+      choices.begin(said, said.length === 1 && said[0].indexOf(field.text) === 0);
+   }
 
-      anchors.fill: parent
-      anchors.leftMargin: 8
-      anchors.rightMargin: 8
-      verticalAlignment: TextInput.AlignVCenter
-      clip: true
-      color: Ink.bright
-      font.family: Ink.figures
-      font.pixelSize: Ink.size
-      selectByMouse: true
-      selectionColor: Ink.lit
+   Label {
+      x: field.leftPadding + field.contentWidth
+      anchors.verticalCenter: parent.verticalCenter
+      text: field.ghost()
+      color: Ink.faint
+      font: field.font
+   }
 
-      onTextChanged: {
-         if (input.text === field.took)
-            return;
-         const said = input.text.length > 0 ? field.controller.matchingChains(input.text) : [];
-         // The one on offer is held back only where the ghost text can show it, and the ghost
-         // shows nothing for a name matched in the middle, so that one goes in the list.
-         choices.begin(said, said.length === 1 && said[0].indexOf(input.text) === 0);
-      }
-
-      Text {
-         x: input.contentWidth
-         anchors.verticalCenter: parent.verticalCenter
-         text: field.ghost()
-         color: Ink.faint
-         font: input.font
-      }
-
-      Keys.onPressed: function (event) {
-         if (choices.opened) {
-            if (event.key === Qt.Key_Escape) {
-               choices.dismiss();
-               event.accepted = true;
-               return;
-            }
-            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-               choices.take();
-               event.accepted = true;
-               return;
-            }
-            if (event.key === Qt.Key_Down) {
-               choices.step(1);
-               event.accepted = true;
-               return;
-            }
-            if (event.key === Qt.Key_Up) {
-               choices.step(-1);
-               event.accepted = true;
-               return;
-            }
-         }
-
+   Keys.onPressed: function (event) {
+      if (choices.opened) {
          if (event.key === Qt.Key_Escape) {
-            // The offer goes first where one is being shown, and the field itself once there is
-            // nothing left on the screen to take away.
-            if (field.ghost().length > 0) {
-               choices.dismiss();
-            } else {
-               field.cancelled();
-            }
+            choices.dismiss();
             event.accepted = true;
-         } else if (event.key === Qt.Key_Tab) {
-            const one = field.marked();
-            if (one.length > 0) {
-               field.took = one;
-               input.text = one;
-               input.cursorPosition = input.text.length;
-               // Nothing is on offer once it has been taken, so the next tab is the way on rather
-               // than the same completion again.
-               choices.dismiss();
-            } else {
-               field.through();
-            }
-            event.accepted = true;
-         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            field.accepted();
-            event.accepted = true;
+            return;
          }
+         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            choices.take();
+            event.accepted = true;
+            return;
+         }
+         if (event.key === Qt.Key_Down) {
+            choices.step(1);
+            event.accepted = true;
+            return;
+         }
+         if (event.key === Qt.Key_Up) {
+            choices.step(-1);
+            event.accepted = true;
+            return;
+         }
+      }
+
+      if (event.key === Qt.Key_Escape) {
+         // The offer goes first where one is being shown, and the field itself once there is
+         // nothing left on the screen to take away.
+         if (field.ghost().length > 0)
+            choices.dismiss();
+         else
+            field.cancelled();
+         event.accepted = true;
+      } else if (event.key === Qt.Key_Tab) {
+         const one = field.marked();
+         if (one.length > 0) {
+            field.took = one;
+            field.text = one;
+            field.cursorPosition = field.text.length;
+            // Nothing is on offer once it has been taken, so the next tab is the way on rather
+            // than the same completion again.
+            choices.dismiss();
+         } else {
+            field.through();
+         }
+         event.accepted = true;
       }
    }
 
@@ -146,8 +125,8 @@ Rectangle {
 
       onTaken: function (said) {
          field.took = said;
-         input.text = said;
-         input.cursorPosition = said.length;
+         field.text = said;
+         field.cursorPosition = said.length;
          choices.dismiss();
       }
    }

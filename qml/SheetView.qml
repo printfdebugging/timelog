@@ -5,6 +5,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Timelog
 
 Item {
@@ -22,12 +23,12 @@ Item {
    // The page hands the keyboard back to the window when a field is done with it.
    signal keyboard
 
-   // Everything the page can do, named once, so a key and the control printed with it cannot come
-   // apart.
    function focusTag() {
       bar.take();
    }
 
+   // Everything the page can do, named once, so a key and the control printed with it cannot come
+   // apart.
    function activate(what) {
       switch (what) {
       case "write":
@@ -113,8 +114,8 @@ Item {
    }
 
    // The list stands in a scope of its own. A view hands the keyboard to the row it calls current
-   // whenever its model is built again, and a scope with no focus of its own is where that stops,
-   // so the page keeps the keys.
+   // whenever its model is built again, and a key that climbs out of the scope finds the window
+   // still listening.
    FocusScope {
       anchors.top: bar.bottom
       anchors.left: parent.left
@@ -122,207 +123,327 @@ Item {
       anchors.bottom: parent.bottom
 
       ListView {
-      id: rows
+         id: rows
 
-      anchors.fill: parent
-      anchors.leftMargin: 12
-      anchors.rightMargin: 12
-      anchors.topMargin: 8
-      clip: true
-      // The page keeps its own cursor, so the view has none. A view that has one hands the
-      // keyboard to it every time the model is built again.
-      currentIndex: -1
-      keyNavigationEnabled: false
-      onCountChanged: rows.currentIndex = -1
-      model: page.sheet
-      spacing: 0
-      boundsBehavior: Flickable.StopAtBounds
-      ScrollBar.vertical: ScrollBar {}
+         anchors.fill: parent
+         anchors.leftMargin: 24
+         anchors.rightMargin: 24
+         anchors.topMargin: 16
+         anchors.bottomMargin: 16
+         clip: true
+         spacing: 0
+         model: page.sheet
+         boundsBehavior: Flickable.StopAtBounds
+         ScrollBar.vertical: ScrollBar {}
 
-      delegate: Item {
-         id: row
+         // The page keeps its own cursor, so the view has none of its own.
+         currentIndex: -1
+         keyNavigationEnabled: false
+         onCountChanged: rows.currentIndex = -1
 
-         required property int index
-         required property int kind
-         required property string title
-         required property string tag
-         required property string spent
-         required property bool open
-         required property int line
+         delegate: ItemDelegate {
+            id: row
 
-         readonly property bool isWeek: row.kind === 0
-         readonly property bool isDay: row.kind === 1
+            required property int index
+            required property int kind
+            required property string title
+            required property string tag
+            required property string spent
+            required property bool open
+            required property bool last
+            required property int line
 
-         width: rows.width
-         height: row.isWeek ? 44 : (row.isDay ? 30 : 24)
+            readonly property bool isWeek: row.kind === 0
+            readonly property bool isDay: row.kind === 1
+            readonly property bool isEntry: row.kind === 2
+            readonly property bool changing: page.editing === row.index
+            readonly property bool marked: page.current === row.index
 
-         // A week is a panel and a day is a strip inside it, so the two carry their own ground and
-         // an entry is drawn straight on the page.
-         Rectangle {
-            anchors.fill: parent
-            anchors.topMargin: row.isWeek ? 6 : 0
-            anchors.bottomMargin: row.isWeek && !row.open ? 6 : 0
-            color: row.isWeek ? Ink.panel : (row.isDay ? Ink.page : "transparent")
-            border.width: row.isDay ? 1 : 0
-            border.color: Ink.panel
-            antialiasing: false
-         }
+            width: rows.width
+            height: row.isWeek ? 58 : (row.isDay ? 42 : 38)
+            padding: 0
+            hoverEnabled: true
 
-         Rectangle {
-            anchors.fill: parent
-            color: Ink.lit
-            opacity: 0.16
-            visible: page.current === row.index
-         }
-
-         // The mark a week opens and closes by, which says which way it is now.
-         Text {
-            visible: row.isWeek
-            x: 14
-            anchors.verticalCenter: parent.verticalCenter
-            text: row.open ? "▾" : "▸"
-            color: Ink.text
-            font.family: Ink.figures
-            font.pixelSize: Ink.size
-         }
-
-         readonly property bool changing: page.editing === row.index
-
-         onChangingChanged: {
-            if (!row.changing)
-               return;
-            words.text = row.title;
-            words.forceActiveFocus();
-            words.selectAll();
-         }
-
-         Text {
-            id: name
-
-            visible: !row.isWeek && !row.changing
-            x: row.isDay ? 16 : 34
-            anchors.verticalCenter: parent.verticalCenter
-            width: number.x - x - 12
-            elide: Text.ElideRight
-            textFormat: Text.StyledText
-            text: {
-               if (row.isDay)
-                  return row.title;
-               const words = row.title.length > 0 ? row.title : "—";
-               if (row.tag.length === 0)
-                  return words;
-               return "<font color=\"" + Ink.faint + "\">" + row.tag + "</font>  " + words;
-            }
-            color: Ink.text
-            font.family: Ink.figures
-            font.pixelSize: Ink.size
-            font.bold: row.isDay
-         }
-
-         TextInput {
-            id: words
-
-            visible: row.changing
-            x: name.x
-            width: name.width
-            anchors.verticalCenter: parent.verticalCenter
-            clip: true
-            maximumLength: 255
-            color: Ink.bright
-            font.family: Ink.figures
-            font.pixelSize: Ink.size
-            selectByMouse: true
-            selectionColor: Ink.lit
-
-            Keys.onPressed: function (event) {
-               if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                  page.controller.editDescription(row.line, words.text);
-                  page.editing = -1;
-                  page.keyboard();
-                  event.accepted = true;
-               } else if (event.key === Qt.Key_Escape) {
-                  page.editing = -1;
-                  page.keyboard();
-                  event.accepted = true;
-               }
-            }
-         }
-
-         // A week names itself in the middle of its own panel, which is where a heading belongs
-         // when the row is a heading and nothing else.
-         Text {
-            visible: row.isWeek
-            anchors.centerIn: parent
-            text: row.title
-            color: Ink.bright
-            font.family: Ink.figures
-            font.pixelSize: Ink.size + 1
-            font.bold: true
-         }
-
-         Text {
-            id: number
-
-            anchors.right: parent.right
-            anchors.rightMargin: 40
-            anchors.verticalCenter: parent.verticalCenter
-            text: {
-               if (row.isWeek)
-                  return "Total time logged in: " + row.spent;
-               if (row.isDay)
-                  return "Total: " + row.spent;
-               return row.spent;
-            }
-            color: row.isWeek || row.isDay ? Ink.bright : Ink.faint
-            font.family: Ink.figures
-            font.pixelSize: Ink.size
-         }
-
-         MouseArea {
-            anchors.fill: parent
             onClicked: {
                page.current = row.index;
                if (row.isWeek)
                   page.activate("open");
             }
-         }
 
-         // The pencil is drawn on every entry rather than on the one under the pointer, so no row
-         // changes width as the pointer crosses it.
-         Item {
-            visible: row.kind === 2
-            anchors.right: parent.right
-            anchors.rightMargin: 6
-            anchors.verticalCenter: parent.verticalCenter
-            width: 22
-            height: parent.height
-
-            Text {
-               anchors.centerIn: parent
-               text: "\u270e"
-               color: pencil.containsMouse ? Ink.bright : Ink.faint
-               font.family: Ink.figures
-               font.pixelSize: Ink.size + 2
+            onDoubleClicked: {
+               if (row.isEntry)
+                  page.edit(row.index);
             }
 
-            MouseArea {
-               id: pencil
+            onChangingChanged: {
+               if (!row.changing)
+                  return;
+               words.text = row.title;
+               words.forceActiveFocus();
+               words.selectAll();
+            }
 
-               anchors.fill: parent
-               hoverEnabled: true
-               onClicked: page.edit(row.index)
+            // A week is a panel standing off the page, and everything under it stands on that
+            // panel. The corners are rounded at the two ends of a panel and square where one row
+            // runs into the next.
+            background: Item {
+               Rectangle {
+                  anchors.fill: parent
+                  anchors.bottomMargin: row.last ? 8 : 0
+                  radius: 8
+                  color: {
+                     if (row.isWeek)
+                        return row.hovered || row.marked ? Ink.raised : Ink.panel;
+                     if (row.isDay)
+                        return Ink.strip;
+                     return row.hovered || row.marked ? Ink.raised : Ink.panel;
+                  }
+               }
+
+               // The rounding belongs to the ends of the panel, so the inside corners are covered
+               // back up rather than drawn round.
+               Rectangle {
+                  anchors.left: parent.left
+                  anchors.right: parent.right
+                  anchors.top: parent.top
+                  height: 8
+                  visible: !row.isWeek
+                  color: row.isDay ? Ink.strip : (row.hovered || row.marked ? Ink.raised : Ink.panel)
+               }
+
+               Rectangle {
+                  anchors.left: parent.left
+                  anchors.right: parent.right
+                  anchors.bottom: parent.bottom
+                  anchors.bottomMargin: row.last ? 8 : 0
+                  height: 8
+                  visible: !row.last
+                  color: {
+                     if (row.isWeek)
+                        return row.hovered || row.marked ? Ink.raised : Ink.panel;
+                     if (row.isDay)
+                        return Ink.strip;
+                     return row.hovered || row.marked ? Ink.raised : Ink.panel;
+                  }
+               }
+
+               // The line between two entries of a day, which is what keeps a run of them
+               // readable without a box around each.
+               Rectangle {
+                  anchors.left: parent.left
+                  anchors.right: parent.right
+                  anchors.bottom: parent.bottom
+                  anchors.leftMargin: 20
+                  anchors.rightMargin: 20
+                  height: 1
+                  visible: row.isEntry && !row.last
+                  color: Ink.edge
+               }
+
+               // The cursor, which is what the keyboard is standing on.
+               Rectangle {
+                  anchors.left: parent.left
+                  anchors.top: parent.top
+                  anchors.bottom: parent.bottom
+                  anchors.bottomMargin: row.last ? 8 : 0
+                  width: 3
+                  visible: row.marked
+                  color: Ink.lit
+               }
+            }
+
+            contentItem: Item {
+
+               // A week opens and closes by the mark at its left, which says which way it is now.
+               Label {
+                  id: chevron
+
+                  visible: row.isWeek
+                  x: 18
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: row.open ? "▾" : "▸"
+                  color: Ink.faint
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size
+               }
+
+               // A week names itself in the middle of its own panel, which is where a heading
+               // belongs when the row is a heading and nothing else.
+               Label {
+                  visible: row.isWeek
+                  anchors.centerIn: parent
+                  text: row.title
+                  color: Ink.bright
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size + 3
+                  font.weight: Font.DemiBold
+               }
+
+               Label {
+                  id: name
+
+                  visible: row.isDay
+                  x: 20
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: row.title
+                  color: Ink.text
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size
+                  font.weight: Font.DemiBold
+               }
+
+               // What the entry was filed under, and then what was done. The tag stands in a
+               // column of its own, so a run of descriptions reads down the page as one column
+               // however long the tags beside them are.
+               Label {
+                  id: filed
+
+                  visible: row.isEntry && !row.changing
+                  x: 34
+                  width: 150
+                  anchors.verticalCenter: parent.verticalCenter
+                  elide: Text.ElideRight
+                  text: row.tag
+                  color: Ink.faint
+                  font.family: Ink.face
+                  font.pixelSize: Ink.small
+               }
+
+               Label {
+                  visible: row.isEntry && !row.changing
+                  x: filed.x + filed.width + 16
+                  width: Math.max(0, number.x - x - 16)
+                  anchors.verticalCenter: parent.verticalCenter
+                  elide: Text.ElideRight
+                  text: row.title
+                  color: Ink.text
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size
+               }
+
+               TextField {
+                  id: words
+
+                  visible: row.changing
+                  x: 28
+                  width: Math.max(0, number.x - x - 16)
+                  anchors.verticalCenter: parent.verticalCenter
+                  maximumLength: 255
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size
+
+                  Keys.onPressed: function (event) {
+                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        page.controller.editDescription(row.line, words.text);
+                        page.editing = -1;
+                        page.keyboard();
+                        event.accepted = true;
+                     } else if (event.key === Qt.Key_Escape) {
+                        page.editing = -1;
+                        page.keyboard();
+                        event.accepted = true;
+                     }
+                  }
+               }
+
+               // Every figure on the page ends on the same column, so a week, a day and an entry
+               // can be read down as one column of times.
+               Row {
+                  id: number
+
+                  anchors.right: parent.right
+                  anchors.rightMargin: 52
+                  anchors.verticalCenter: parent.verticalCenter
+                  spacing: 8
+
+                  Label {
+                     anchors.baseline: total.baseline
+                     visible: !row.isEntry
+                     text: row.isWeek ? "Total time logged in:" : "Total:"
+                     color: Ink.faint
+                     font.family: Ink.face
+                     font.pixelSize: Ink.small
+                  }
+
+                  Label {
+                     id: total
+
+                     text: row.spent
+                     color: row.isEntry ? Ink.text : Ink.bright
+                     font.family: Ink.figures
+                     font.pixelSize: Ink.size
+                     font.weight: row.isEntry ? Font.Normal : Font.DemiBold
+                  }
+               }
+
+               // The pencil comes up under the pointer, and stays out of the way of reading when
+               // the pointer is somewhere else. It holds its place either way, so nothing on the
+               // row moves as the pointer crosses it.
+               Item {
+                  anchors.right: parent.right
+                  anchors.rightMargin: 16
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: 24
+                  height: 24
+                  visible: row.isEntry
+                  opacity: row.hovered || row.marked ? 1 : 0
+
+                  Behavior on opacity {
+                     NumberAnimation {
+                        duration: 90
+                     }
+                  }
+
+                  Canvas {
+                     id: nib
+
+                     anchors.fill: parent
+                     onPaint: {
+                        const one = nib.getContext("2d");
+                        one.reset();
+                        one.strokeStyle = pencil.containsMouse ? Ink.bright : Ink.faint;
+                        one.lineWidth = 1.3;
+                        one.lineCap = "round";
+                        one.lineJoin = "round";
+
+                        // The body of the pencil, from the tip at the bottom left to the end at
+                        // the top right, and the line across it where the wood meets the paint.
+                        one.beginPath();
+                        one.moveTo(5.5, 18.5);
+                        one.lineTo(7.5, 13.5);
+                        one.lineTo(16.5, 4.5);
+                        one.lineTo(19.5, 7.5);
+                        one.lineTo(10.5, 16.5);
+                        one.closePath();
+                        one.stroke();
+
+                        one.beginPath();
+                        one.moveTo(14.5, 6.5);
+                        one.lineTo(17.5, 9.5);
+                        one.stroke();
+                     }
+                  }
+
+                  MouseArea {
+                     id: pencil
+
+                     anchors.fill: parent
+                     hoverEnabled: true
+                     onClicked: page.edit(row.index)
+                     onContainsMouseChanged: nib.requestPaint()
+                  }
+               }
             }
          }
       }
    }
-   }
 
-   Text {
+   Label {
       anchors.centerIn: parent
       visible: rows.count === 0
       text: page.controller.error.length > 0 ? "" : "nothing logged yet"
       color: Ink.faint
-      font.family: Ink.figures
+      font.family: Ink.face
       font.pixelSize: Ink.size
    }
 }
