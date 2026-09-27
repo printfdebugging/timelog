@@ -161,10 +161,6 @@ was sent and where, or what went wrong and the HTTP status where the far end gav
 until the next report is asked for. **Nothing is called sent unless the reply said so.** A
 reply that never arrives is not a success, and neither is a 500.
 
-That line otherwise says where the credentials are coming from -- the name of the environment
-variable, or that it is not set, or that the header is written out in the configuration. It never
-shows the value.
-
 A request gives up after four seconds if nothing answers at all, and after sixty for the whole of
 it, so an unreachable host cannot hold the window.
 

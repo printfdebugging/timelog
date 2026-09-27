@@ -36,9 +36,6 @@ class Submission : public QObject
    Q_PROPERTY(QString text READ text NOTIFY changed)
    // Where the report goes, as the method and the address.
    Q_PROPERTY(QString address READ address NOTIFY changed)
-   // Whether the request will carry credentials and where they come from. Never the value.
-   Q_PROPERTY(QString credentials READ credentials NOTIFY changed)
-   Q_PROPERTY(bool credentialsInTheFile READ credentialsInTheFile NOTIFY changed)
    Q_PROPERTY(bool anythingToSend READ anythingToSend NOTIFY changed)
 
    Q_PROPERTY(bool asking READ asking NOTIFY changed)
@@ -64,8 +61,6 @@ class Submission : public QObject
    QString periodText() const;
    QString text() const;
    QString address() const;
-   QString credentials() const;
-   bool credentialsInTheFile() const;
    bool anythingToSend() const;
 
    bool asking() const

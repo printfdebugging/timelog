@@ -88,27 +88,6 @@ QString Submission::address() const
    return QStringLiteral("%1 %2").arg(QString::fromStdString(verb), QString::fromStdString(url));
 }
 
-QString Submission::credentials() const
-{
-   const ServerTarget *target = theConfig.submitTarget();
-   if (target == nullptr || target->authHeader.empty()) return QStringLiteral("no Authorization header");
-
-   // The value itself is never shown. What is worth saying is whether there will be one and where
-   // it is coming from.
-   if (target->authHeader.size() > 1 && target->authHeader.front() == '$')
-   {
-      const QString name = QString::fromStdString(target->authHeader.substr(1));
-      return fromEnvironment(target->authHeader).empty() ? QStringLiteral("%1 is not set in the environment").arg(name) : QStringLiteral("Authorization from %1").arg(name);
-   }
-   return QStringLiteral("Authorization written out in the configuration");
-}
-
-bool Submission::credentialsInTheFile() const
-{
-   const ServerTarget *target = theConfig.submitTarget();
-   return target != nullptr && !target->authHeader.empty() && target->authHeader.front() != '$';
-}
-
 bool Submission::anythingToSend() const
 {
    return !theReport.days.empty() && !address().isEmpty() && !theSubmitter.running();
