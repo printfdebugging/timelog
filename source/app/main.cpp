@@ -14,6 +14,7 @@
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
 #include <QKeyEvent>
+#include <QMap>
 #include <QMouseEvent>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -44,12 +45,41 @@ void chooseStyle()
 // whatever was clicked before it can be checked on a machine with no keyboard either.
 void pressKey(QQuickWindow *window, const QString &said)
 {
-   const int key = said.size() == 1 ? said.at(0).toUpper().unicode() : 0;
+   // A key with no letter of its own is named instead, since a page that is answered with return
+   // or escape cannot be driven by letters alone.
+   static const QMap<QString, int> named = {
+      { QStringLiteral("return"), Qt::Key_Return },
+      { QStringLiteral("enter"), Qt::Key_Enter },
+      { QStringLiteral("escape"), Qt::Key_Escape },
+      { QStringLiteral("tab"), Qt::Key_Tab },
+      { QStringLiteral("space"), Qt::Key_Space },
+      { QStringLiteral("period"), Qt::Key_Period },
+      { QStringLiteral("up"), Qt::Key_Up },
+      { QStringLiteral("down"), Qt::Key_Down },
+      { QStringLiteral("left"), Qt::Key_Left },
+      { QStringLiteral("right"), Qt::Key_Right },
+   };
+
+   int key = 0;
+   QString text;
+   Qt::KeyboardModifiers held = Qt::NoModifier;
+
+   if (said.size() == 1)
+   {
+      key = said.at(0).toUpper().unicode();
+      text = said;
+      // A capital is the shifted key, which is the only way to reach one from here.
+      if (said.at(0).isUpper()) held = Qt::ShiftModifier;
+   }
+   else
+   {
+      key = named.value(said.toLower(), 0);
+   }
    if (key == 0) return;
 
-   QKeyEvent down(QEvent::KeyPress, key, Qt::NoModifier, said);
+   QKeyEvent down(QEvent::KeyPress, key, held, text);
    QCoreApplication::sendEvent(window, &down);
-   QKeyEvent up(QEvent::KeyRelease, key, Qt::NoModifier, said);
+   QKeyEvent up(QEvent::KeyRelease, key, held, text);
    QCoreApplication::sendEvent(window, &up);
 }
 
@@ -134,6 +164,7 @@ int main(int argc, char *argv[])
 {
    QString shot;
    QString date;
+   int settle = 0;
    QString view;
    QList<QList<qreal>> pointers;
    QStringList keys;
@@ -144,6 +175,7 @@ int main(int argc, char *argv[])
       if (said == "--shot" && at + 1 < argc) shot = QString::fromLocal8Bit(argv[at + 1]);
       if (said == "--date" && at + 1 < argc) date = QString::fromLocal8Bit(argv[at + 1]);
       if (said == "--view" && at + 1 < argc) view = QString::fromLocal8Bit(argv[at + 1]);
+      if (said == "--settle" && at + 1 < argc) settle = QString::fromLocal8Bit(argv[at + 1]).toInt();
       if (said == "--pointer")
       {
          QList<qreal> held;
@@ -208,8 +240,9 @@ int main(int argc, char *argv[])
       // its own, and the grab comes a frame after the last of them, once what they changed has
       // been drawn.
       auto frame = std::make_shared<int>(0);
+      auto settled = std::make_shared<bool>(false);
       QObject::connect(
-          window, &QQuickWindow::afterRendering, &application, [window, shot, pointers, keys, frame]
+          window, &QQuickWindow::afterRendering, &application, [window, shot, pointers, keys, frame, settle, settled]
           {
             const int at = (*frame)++;
             if (at < pointers.size())
@@ -232,6 +265,14 @@ int main(int argc, char *argv[])
             if (at == pointers.size() && !pointers.isEmpty())
             {
                window->update();
+               return;
+            }
+            // Anything the page set going of its own accord, a request above all, is given its
+            // time to come back before the page is grabbed.
+            if (settle > 0 && !*settled)
+            {
+               *settled = true;
+               QTimer::singleShot(settle, window, [window] { window->update(); });
                return;
             }
             const QImage held = window->grabWindow();
