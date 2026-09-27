@@ -74,8 +74,10 @@ void BreakdownModel::rebuild()
    {
       theLines.push_back(Line { true, group.name, group.minutes, group.share, bar(group.minutes) });
 
-      // A group of one row says the same thing twice, so only the group is drawn.
-      if (group.rows.size() == 1) continue;
+      // A row whose name is the group's own says the same thing twice, so the group stands alone.
+      // A group with one row of a different name still names it, because what that one thing was is
+      // the whole of what the page is for.
+      if (group.rows.size() == 1 && group.rows.front().name == group.name) continue;
       for (const auto &row : group.rows) theLines.push_back(Line { false, row.name, row.minutes, row.share, bar(row.minutes) });
    }
    endResetModel();
