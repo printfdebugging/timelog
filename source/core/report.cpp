@@ -29,33 +29,6 @@ std::string clockOf(int minutes)
 
 }  // namespace
 
-std::string filedUnder(const Config &config, const std::string &text)
-{
-   const std::string category = categoryOf(text);
-   std::string under = category;
-
-   for (const auto &pair : config.tasks)
-   {
-      for (const auto &task : pair.second)
-      {
-         const std::string chain = pair.first + ": " + task;
-         if (chain.size() > under.size() && matches(text, chain)) under = chain;
-      }
-   }
-
-   // A category that lists tasks but none of which fits this entry still says more than its own
-   // name, so the piece after it is kept. A category that lists nothing does not.
-   const auto listed = config.tasks.find(category);
-   if (under == category && listed != config.tasks.end() && !listed->second.empty())
-   {
-      const std::string rest = withoutCategory(text, category);
-      const auto at = rest.find(": ");
-      return at == std::string::npos ? rest : rest.substr(0, at);
-   }
-
-   return under;
-}
-
 Report buildReport(const Config &config, const std::vector<Entry> &entries, const std::string &category, const std::string &first, const std::string &last)
 {
    Report report;
@@ -70,14 +43,16 @@ Report buildReport(const Config &config, const std::vector<Entry> &entries, cons
       report.method = target.method;
    }
 
-   // The days are gathered in date order, and within a day the chains are ordered by how much time
-   // went to each, longest first.
+   // The days are gathered in date order, and within a day the entries are ordered by how much
+   // time went to each, longest first. An entry is kept whole but for the category on the front of
+   // it, because the words are the report: the person reading it wants to know what was done, not
+   // which of the configured tasks it was filed under.
    std::map<std::string, std::map<std::string, int>> held;
    for (const auto &entry : entries)
    {
       if (entry.date < first || entry.date > last) continue;
       if (!matches(entry.text, category)) continue;
-      held[entry.date][filedUnder(config, entry.text)] += entry.minutes;
+      held[entry.date][withoutCategory(entry.text, category)] += entry.minutes;
    }
 
    for (const auto &day : held)
@@ -87,7 +62,7 @@ Report buildReport(const Config &config, const std::vector<Entry> &entries, cons
       for (const auto &pair : day.second)
       {
          ReportLine line;
-         line.text = withoutCategory(pair.first, category);
+         line.text = pair.first;
          line.minutes = pair.second;
          row.lines.push_back(line);
       }

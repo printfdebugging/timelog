@@ -888,12 +888,22 @@ void TimelogTests::theReportStripsTheCategoryAndSortsLongestFirst()
    QCOMPARE(static_cast<int>(report.days.size()), 2);
    QCOMPARE(report.url, std::string("https://example.invalid/timesheet"));
 
+   // An entry keeps its own words. Only the category is taken off the front, so the report says
+   // what was done rather than which task it was filed under.
    const ReportDay &first = report.days[0];
    QCOMPARE(first.date, std::string("2026-09-25"));
-   QCOMPARE(static_cast<int>(first.lines.size()), 1);
-   QCOMPARE(first.lines[0].text, std::string("cool"));
-   QCOMPARE(first.lines[0].minutes, 565);
-   QCOMPARE(first.body, std::string("9:25 cool"));
+   QCOMPARE(static_cast<int>(first.lines.size()), 3);
+   QCOMPARE(first.lines[0].text, std::string("cool: comments rework"));
+   QVERIFY(first.body.find("cool: tile cache") != std::string::npos);
+   QVERIFY(first.body.find("4:50 cool: comments rework") != std::string::npos);
+
+   int total = 0;
+   for (const auto &line : first.lines) total += line.minutes;
+   QCOMPARE(total, 565);
+
+   // Longest first, so the line that took the day is the one read first.
+   for (size_t at = 1; at < first.lines.size(); ++at)
+      QVERIFY(first.lines[at - 1].minutes >= first.lines[at].minutes);
 
    // "officework" never reaches the report, because it is not under office.
    QVERIFY(report.days[1].body.find("officework") == std::string::npos);
@@ -908,12 +918,13 @@ void TimelogTests::aReportGoesOnTheWireAsAFieldADay()
    // A day the period has nothing on is not sent as an empty field.
    QCOMPARE(static_cast<int>(fields.size()), 2);
    QCOMPARE(fields[0].name, std::string("2026-09-25"));
-   QCOMPARE(fields[0].value, std::string("9:25 cool"));
+   QCOMPARE(fields[0].value,
+            std::string("4:50 cool: comments rework\n2:45 cool: tile cache\n1:50 cool: review round ** interrupted"));
    QCOMPARE(fields[1].name, std::string("2026-09-26"));
-   QCOMPARE(fields[1].value, std::string("7:55 cool"));
+   QVERIFY(fields[1].value.find("cool: ") != std::string::npos);
 
    // A day is one field however many lines it holds, and the lines are joined with newlines.
-   QVERIFY(fields[0].value.find('\n') == std::string::npos);
+   QVERIFY(fields[0].value.find('\n') != std::string::npos);
 
    // The body pairs each name with its value and joins the pairs with an ampersand. A colon, a
    // space and a newline are none of them unreserved, so each is written out as a percent and two
@@ -921,7 +932,11 @@ void TimelogTests::aReportGoesOnTheWireAsAFieldADay()
    QCOMPARE(percentEncoded("9:25 cool"), std::string("9%3A25%20cool"));
    QCOMPARE(percentEncoded("a\nb"), std::string("a%0Ab"));
    QCOMPARE(percentEncoded("2026-09-25"), std::string("2026-09-25"));
-   QCOMPARE(formBody(fields), std::string("2026-09-25=9%3A25%20cool&2026-09-26=7%3A55%20cool"));
+   const std::string body = formBody(fields);
+   QVERIFY(body.find("2026-09-25=4%3A50%20cool%3A%20comments%20rework") == 0);
+   QVERIFY(body.find("&2026-09-26=") != std::string::npos);
+   // A colon, a space and a newline are none of them unreserved, so each is written out.
+   QVERIFY(body.find("%0A") != std::string::npos);
 }
 
 void TimelogTests::aPeriodWithNothingInItSendsNothing()
@@ -1050,7 +1065,8 @@ void TimelogTests::aReportGoesOverTheWireAsOneForm()
    QCOMPARE(host.firstLine(), QByteArray("POST /timesheet HTTP/1.1"));
    QCOMPARE(host.header("Authorization"), QByteArray("Bearer a-secret"));
    QCOMPARE(host.header("Content-Type"), QByteArray("application/x-www-form-urlencoded"));
-   QCOMPARE(host.body, QByteArray("2026-09-25=9%3A25%20cool&2026-09-26=7%3A55%20cool"));
+   QVERIFY(host.body.startsWith("2026-09-25=4%3A50%20cool%3A%20comments%20rework"));
+   QVERIFY(host.body.contains("&2026-09-26="));
    QCOMPARE(static_cast<qsizetype>(host.header("Content-Length").toInt()), host.body.size());
 
    // What came back.

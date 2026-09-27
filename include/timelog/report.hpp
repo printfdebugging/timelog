@@ -40,10 +40,6 @@ struct Report
    std::vector<ReportDay> days;
 };
 
-// The chain the entry is counted against, which is the longest one the configuration names that
-// the entry sits under.
-std::string filedUnder(const Config &config, const std::string &text);
-
 Report buildReport(const Config &config, const std::vector<Entry> &entries, const std::string &category, const std::string &first, const std::string &last);
 
 // The report as the plain text that :Report prints.
