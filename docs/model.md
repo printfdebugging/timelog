@@ -48,11 +48,31 @@ so the whole of the model is measured with no window and no platform plugin.
 and does not need to. The shape is the same: groups, an ordered list of boxes, the tasks that may
 be completed, and the servers a report goes to.
 
+## What the chart names a series
+
+The day, the month and the year all read an entry through the boxes of the configuration. The
+chart does not: it reads the chain itself, so a log holding work no box asks for still shows where
+that time went. An entry is named by the first and the last piece of its chain with the
+description dropped, because the pieces in between read the same on every entry of an area and say
+nothing that tells two of them apart.
+
+The colours are dealt out over the whole period rather than over what is left switched on. That is
+deliberate: a legend box that repaints the four bands under it every time it is ticked is a legend
+nobody can read twice.
+
+The reference page had a button at the end of each legend row that moved a series below the axis,
+which is where the "up and down" shape got its name. The brief for this version asked for that
+button to solo the row instead, so the two shapes here are the same stacked days drawn as curves
+and as a column a day, and nothing is drawn below the axis.
+
 ## What is not here yet
 
 Submission over the wire. `buildReport` produces the days, the lines sorted longest first, and the
 form body for each, and the server table names the address and the method. Nothing sends it, so
 `:Submit` has no counterpart; `--check` and the report text stand in for `:Report`.
+
+Submitting a chart, or a period other than the whole log. The chart reads from the first day the
+log holds to the last, and the zoom is what narrows it.
 
 Ticking a task in `tasks.txt` from inside the window. The parser reads the task list, the pins
 reach the day view, and `Store` can write the log, but the window has no task page.

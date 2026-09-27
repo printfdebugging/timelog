@@ -94,8 +94,8 @@ what goes on the wire belongs here rather than in the application.
 
     j k        move the cursor, up and down
     g g / G    to the top, to the bottom
-    1 2 3      the day, the month, the year
-    d m y      the same three
+    1 2 3 4    the day, the month, the year, the chart
+    d m y c    the same four
     p n        the day before, the day after
     t .        today
     a          write an entry
@@ -107,13 +107,40 @@ what goes on the wire belongs here rather than in the application.
 While the entry field is open, tab takes the completion, return writes the line and escape gives
 up.
 
+## The chart
+
+The fourth tab is the time a day went on each thing, over the whole log. Nothing about it is
+configured: the series are the entries themselves, named by the first and the last piece of a
+chain with the description dropped, so `office: cool: fixed the tile cache` is counted under
+office and cool, and `office: cool: 1234: fix the crash` under office and 1234.
+
+    area / task        one series per area, or one per task under an area
+    curves / up and down   the same days as stacked curves, or as a column a day
+    count slacking     whether the entries holding a double asterisk are counted
+    - slider + fit     how many days fit on the screen, and the whole period again
+    drag               pans sideways
+
+The legend is the control. Every row is a group or one of the tasks under it, with the time it
+accounts for over the period. Its box is also its swatch: the colour says which band on the chart
+the row is, and whether the box is filled says whether that band is being drawn. A row the depth
+in hand gives no band of its own takes a grey that is none of the series colours. Ticking a group
+carries the tasks under it, and a group whose tasks are all off reads as off.
+
+The button at the end of a row leaves that row alone on the chart, and pressing it again brings
+everything back. "hide all" at the top of the legend does the same for the whole period.
+
 ## The command line
 
     timelog                          open on today
     timelog --date 2026-09-26        open on another day
-    timelog --view month             open on the month rather than the day
+    timelog --view month             open on the month, the year or the chart
+    timelog --pointer 600 260        put the pointer there before the grab
+    timelog --pointer 500 300 -400   press there, drag that far sideways, let go
     timelog --check                  read the files, print what came out, and stop
     timelog --shot page.png          write the window to a file once it is drawn, and stop
+
+`--pointer` may be given more than once, and each one is worked through on a frame of its own, so
+a run of clicks can be made before the page is grabbed. A click is a drag of nought.
 
 `--check` and `--shot` need no display, so a machine with none can still say whether the log is
 being read the way it should be. Under X11 or Wayland `--shot` needs the platform to be forced to
