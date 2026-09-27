@@ -104,8 +104,8 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
     j k        move the cursor, up and down
     g g / G    to the top, to the bottom
-    1 2 3 4    the day, the month, the year, the chart
-    d m y c    the same four
+    1 2 3 4 5  the day, the month, the year, the chart, the report
+    d m y c R  the same five, where a capital R opens the report
     p n        the day before, the day after
     t .        today
     a          write an entry
@@ -145,6 +145,41 @@ carries the tasks under it, and a group whose tasks are all off reads as off.
 The button at the end of a row leaves that row alone on the chart, and pressing it again brings
 everything back. "hide all" at the top of the legend does the same for the whole period.
 
+## The report page
+
+The fifth tab is what would be sent, for a period around the day the rest of the window is on.
+`day`, `week` or `month` picks the period and `p`, `n` and `t` step it, the same keys the day view
+steps days with. A week runs Monday to Sunday.
+
+Under the heading are the days the period holds, each with its `H:MM entry` lines exactly as the
+far end is given them. A day the period holds nothing on for the category is not shown, because it
+is not sent either. A period with nothing in it says so.
+
+A category is on this page only where the configuration names a `[server.<category>]` for it.
+Where it names more than one, a row of pills picks which is in view, and that is the one that is
+sent.
+
+## Submitting
+
+`s`, or the send button, asks before anything leaves the machine. The question names the category,
+how many days and the first and last of them; `return` or the "send it" button goes through with
+it and `escape` or "stop" gives up. It asks every time.
+
+What goes on the wire is one `POST` (or whatever `method` says) to `url`, with the body as
+`application/x-www-form-urlencoded`: one field per day, named by the date and holding that day's
+lines. `auth_header` goes in the `Authorization` header. That is what the editor plugins send.
+
+The outcome is put along the bottom of the page: what was sent and where, or what went wrong and
+the HTTP status where the far end gave one. **Nothing is called sent unless the reply said so.** A
+reply that never arrives is not a success, and neither is a 500.
+
+A request gives up after four seconds if nothing answers at all, and after sixty for the whole of
+it, so an unreachable host cannot hold the window.
+
+The line along the bottom of the page otherwise says where the credentials are coming from -- the
+name of the environment variable, or that it is not set, or that the header is written out in the
+configuration. It never shows the value.
+
 ## The command line
 
     timelog                          open on today
@@ -152,8 +187,15 @@ everything back. "hide all" at the top of the legend does the same for the whole
     timelog --view month             open on the month, the year or the chart
     timelog --pointer 600 260        put the pointer there before the grab
     timelog --pointer 500 300 -400   press there, drag that far sideways, let go
+    timelog --key s --key return     press those keys, in the order given
+    timelog --settle 2500            wait that many milliseconds before the grab
     timelog --check                  read the files, print what came out, and stop
     timelog --shot page.png          write the window to a file once it is drawn, and stop
+
+`--key` takes a letter, a capital for the shifted key, or the name of one that has no letter of its
+own: `return`, `enter`, `escape`, `tab`, `space`, `period`, `up`, `down`, `left`, `right`.
+`--settle` is for a page that has set something going, such as a request, and has nothing to show
+until the answer comes back.
 
 `--pointer` may be given more than once, and each one is worked through on a frame of its own, so
 a run of clicks can be made before the page is grabbed. A click is a drag of nought.
