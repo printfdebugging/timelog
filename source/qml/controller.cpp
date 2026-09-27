@@ -16,7 +16,6 @@ Controller::Controller(QObject *parent)
     , theStore(Store::homeFromEnvironment())
     , theTimeline(std::make_unique<TimelineModel>())
     , theAhead(std::make_unique<AheadModel>())
-    , theWhere(std::make_unique<BreakdownModel>())
     , theChart(std::make_unique<ChartModel>())
     , theReport(std::make_unique<ReportModel>())
 {
@@ -94,14 +93,12 @@ void Controller::refill(bool reread)
          if (one.date > lastDay) lastDay = one.date;
       }
       theChart->setSource(entries, firstDay, lastDay);
-      theWhere->setSource(entries);
       theReport->setSource(config, entries);
    }
 
    // The report follows the day on screen, so it is moved on every fill rather than only when the
    // log itself has changed.
    theReport->setDate(date);
-   theWhere->setDate(date);
 }
 
 bool Controller::addEntry(const QString &text)

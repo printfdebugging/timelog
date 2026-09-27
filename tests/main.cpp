@@ -14,7 +14,6 @@
 #include <string>
 #include <vector>
 
-#include "timelog/breakdown.hpp"
 #include "timelog/chart.hpp"
 #include "timelog/civil.hpp"
 #include "timelog/config.hpp"
@@ -136,10 +135,6 @@ class TimelogTests : public QObject
    void aBoxNamesItselfAtItsFirstEntry();
    void aBoxCloseItsBracketOnItsLastEntry();
 
-   void aBreakdownNestsByTheChainAndNotTheConfiguration();
-   void aBreakdownIsLongestFirstAtBothLevels();
-   void aShareIsOfTheWholePeriodAndTheRestIsNotLogged();
-   void aBreakdownCoversWhateverPeriodItIsGiven();
 
    void anEntryIsNamedByTheFirstAndTheLastOfItsChain();
    void theSeriesAreTheAreasOfThePeriodLongestFirst();
@@ -793,104 +788,6 @@ void TimelogTests::aBoxCloseItsBracketOnItsLastEntry()
    QCOMPARE(rows[3].text, std::string("errand: the post office"));
    QVERIFY(rows[3].edge == TimelineRow::Edge::None);
    QCOMPARE(static_cast<int>(rows.size()), 5);
-}
-
-void TimelogTests::aBreakdownNestsByTheChainAndNotTheConfiguration()
-{
-   const Breakdown held = breakdownOf(fixtureEntries(), "2026-09-24", "2026-09-26");
-
-   // The first piece of a chain is the group and the last piece before the description is the row
-   // under it, so "officework" stands on its own however much it looks like office.
-   QVERIFY(std::find_if(held.groups.begin(), held.groups.end(), [](const BreakdownGroup &one)
-                        { return one.name == "officework"; }) != held.groups.end());
-
-   const auto office = std::find_if(held.groups.begin(), held.groups.end(), [](const BreakdownGroup &one)
-                                    { return one.name == "office"; });
-   QVERIFY(office != held.groups.end());
-   QCOMPARE(office->minutes, 1040);
-   QCOMPARE(static_cast<int>(office->rows.size()), 1);
-   QCOMPARE(office->rows[0].name, std::string("cool"));
-
-   // A chain of one piece stands as a group with one row of its own name.
-   const auto sleep = std::find_if(held.groups.begin(), held.groups.end(), [](const BreakdownGroup &one)
-                                   { return one.name == "sleep"; });
-   QVERIFY(sleep != held.groups.end());
-   QCOMPARE(static_cast<int>(sleep->rows.size()), 1);
-   QCOMPARE(sleep->rows[0].name, std::string("sleep"));
-
-   // The pieces in the middle say nothing that tells two entries apart, so the last is what names
-   // a row: "office: cool: 1234: fix the crash" is office then 1234.
-   const std::vector<Entry> made = parseEntries(
-       "2026-09-25 09:00 +0530: office: cool: sitting down\n"
-       "2026-09-25 10:00 +0530: office: cool: 1234: fix the crash\n"
-   );
-   const Breakdown one = breakdownOf(made, "2026-09-25", "2026-09-25");
-   QCOMPARE(static_cast<int>(one.groups.size()), 1);
-   QCOMPARE(one.groups[0].name, std::string("office"));
-   QCOMPARE(one.groups[0].rows[0].name, std::string("1234"));
-}
-
-void TimelogTests::aBreakdownIsLongestFirstAtBothLevels()
-{
-   const Breakdown held = breakdownOf(fixtureEntries(), "2026-09-24", "2026-09-26");
-
-   const std::vector<std::string> wanted = { "office", "sleep", "editor", "upkeep", "reading", "health", "officework" };
-   QCOMPARE(static_cast<int>(held.groups.size()), static_cast<int>(wanted.size()));
-   for (size_t at = 0; at < wanted.size(); ++at) QCOMPARE(held.groups[at].name, wanted[at]);
-
-   // Upkeep is the one group of the fixture with two rows under it, and they run the same way.
-   QCOMPARE(held.groups[3].name, std::string("upkeep"));
-   QCOMPARE(held.groups[3].minutes, 195);
-   QCOMPARE(static_cast<int>(held.groups[3].rows.size()), 2);
-   QCOMPARE(held.groups[3].rows[0].name, std::string("food"));
-   QCOMPARE(held.groups[3].rows[0].minutes, 165);
-   QCOMPARE(held.groups[3].rows[1].name, std::string("care"));
-   QCOMPARE(held.groups[3].rows[1].minutes, 30);
-
-   // The rows of a group add back up to it.
-   for (const auto &group : held.groups)
-   {
-      int total = 0;
-      for (const auto &row : group.rows) total += row.minutes;
-      QCOMPARE(total, group.minutes);
-   }
-}
-
-void TimelogTests::aShareIsOfTheWholePeriodAndTheRestIsNotLogged()
-{
-   const Breakdown held = breakdownOf(fixtureEntries(), "2026-09-24", "2026-09-26");
-
-   // Three days is four thousand three hundred and twenty minutes, whatever was written down.
-   QCOMPARE(held.days, 3);
-   QCOMPARE(held.minutes, 2910);
-   QCOMPARE(held.unlogged, 3 * 1440 - 2910);
-
-   // A share is of the whole of the period, so what was logged and what was not add up to one.
-   double total = held.unloggedShare;
-   for (const auto &group : held.groups) total += group.share;
-   QVERIFY(std::abs(total - 1.0) < 1e-9);
-   QVERIFY(std::abs(held.groups[0].share - 1040.0 / (3 * 1440)) < 1e-9);
-}
-
-void TimelogTests::aBreakdownCoversWhateverPeriodItIsGiven()
-{
-   // One day of it.
-   const Breakdown one = breakdownOf(fixtureEntries(), "2026-09-26", "2026-09-26");
-   QCOMPARE(one.days, 1);
-   QCOMPARE(one.minutes, 1420);
-   QCOMPARE(one.unlogged, 20);
-
-   // And the whole year around it, which holds the same entries and a great deal of nothing.
-   const Breakdown year = breakdownOf(fixtureEntries(), "2026-01-01", "2026-12-31");
-   QCOMPARE(year.days, 365);
-   QCOMPARE(year.minutes, 2910);
-   QCOMPARE(static_cast<int>(year.groups.size()), 7);
-   QVERIFY(year.unloggedShare > 0.99);
-
-   // A period the wrong way round holds nothing at all.
-   const Breakdown none = breakdownOf(fixtureEntries(), "2026-09-26", "2026-09-24");
-   QCOMPARE(none.days, 0);
-   QVERIFY(none.groups.empty());
 }
 
 namespace

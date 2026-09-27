@@ -12,8 +12,8 @@ same screen on another machine.
 
     LOGS_HOME=~/logs ./build/Debug/bin/timelog
 
-Four tabs read the same log: the day as a timeline, where the time went over a day, a week, a
-month or a year, a chart of the same, and the report a period would submit. `e` and `E` open the
+Three tabs read the same log: the day as a timeline, a chart of where the time went, and the
+report a period would submit. `e` and `E` open the
 configuration and the task list over the page, and everything redraws from what is saved. `docs/configuration.md` says what the three files hold
 and which keys the window takes.
 
