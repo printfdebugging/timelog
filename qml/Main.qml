@@ -79,28 +79,6 @@ ApplicationWindow {
       }
    }
 
-   StackLayoutLike {
-      id: body
-
-      anchors.fill: parent
-      anchors.bottomMargin: bar.height
-      shown: window.page
-
-      SheetView {
-         id: sheet
-
-         controller: log
-
-         onKeyboard: keys.forceActiveFocus()
-      }
-
-      ReportView {
-         id: report
-
-         controller: log
-      }
-   }
-
    Rectangle {
       id: bar
 
@@ -124,7 +102,7 @@ ApplicationWindow {
          text: {
             if (log.error.length > 0)
                return log.error;
-            return "a add   j k move   space open   r reload   q quit";
+            return "a add   j k move   space open   e edit   r reload   q quit";
          }
          color: log.error.length > 0 ? Solarized.red : Solarized.base01
          font.family: Solarized.face
@@ -150,11 +128,37 @@ ApplicationWindow {
 
    // Keyboard first: every key below reaches its action in one press, and the mouse is a second
    // way in rather than the only one.
+   //
+   // The pages stand inside this item rather than beside it. A list hands the keyboard to itself
+   // whenever its model is built again, and a key it does not want climbs to its parents, so the
+   // window answers it from up here however far down the keyboard has gone.
    Item {
       id: keys
 
       anchors.fill: parent
       focus: true
+
+      StackLayoutLike {
+         id: body
+
+         anchors.fill: parent
+         anchors.bottomMargin: bar.height
+         shown: window.page
+
+         SheetView {
+            id: sheet
+
+            controller: log
+
+            onKeyboard: keys.forceActiveFocus()
+         }
+
+         ReportView {
+            id: report
+
+            controller: log
+         }
+      }
 
       // A control on one of the pages may take the keyboard when it is clicked. The page takes it
       // back as soon as the view changes, so a key is never swallowed by something left focused.

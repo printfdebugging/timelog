@@ -64,6 +64,10 @@ class Controller : public QObject
    // it in the log.
    Q_INVOKABLE bool addEntry(const QString &text);
    Q_INVOKABLE bool editEntry(int line, const QString &text);
+
+   // Changes the words of the entry on that line, keeping the tag it was filed under. An entry
+   // that ran through midnight is two rows of one line, so either of them reaches the same line.
+   Q_INVOKABLE bool editDescription(int line, const QString &description);
    Q_INVOKABLE bool removeEntry(int line);
 
    // The gap between the last stamp of the log and now, as hours and minutes. It is what an

@@ -122,6 +122,12 @@ void SheetModel::toggle(int row)
    rebuild();
 }
 
+int SheetModel::lineOf(int row) const
+{
+   if (row < 0 || row >= static_cast<int>(theRows.size())) return 0;
+   return theRows[static_cast<size_t>(row)].line;
+}
+
 int SheetModel::rowOfDate(const QString &date) const
 {
    const std::string held = date.toStdString();

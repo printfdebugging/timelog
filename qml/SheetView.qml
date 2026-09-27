@@ -16,6 +16,9 @@ Item {
 
    property int current: 0
 
+   // The row whose words are open for changing, and -1 while none is.
+   property int editing: -1
+
    // The page hands the keyboard back to the window when a field is done with it.
    signal keyboard
 
@@ -33,6 +36,8 @@ Item {
       case "open":
          page.sheet.toggle(page.current);
          return true;
+      case "edit":
+         return page.edit(page.current);
       case "reload":
          page.controller.reload();
          return true;
@@ -44,6 +49,8 @@ Item {
       switch (key) {
       case Qt.Key_A:
          return page.activate("write");
+      case Qt.Key_E:
+         return page.activate("edit");
       case Qt.Key_J:
       case Qt.Key_Down:
          page.step(1);
@@ -66,6 +73,16 @@ Item {
          return page.activate("reload");
       }
       return false;
+   }
+
+   // Only the words of an entry can be changed. The tag, the day and the hour are what the log
+   // was written with, and nothing here rewrites them.
+   function edit(at) {
+      if (page.sheet.lineOf(at) === 0)
+         return false;
+      page.current = at;
+      page.editing = at;
+      return true;
    }
 
    function step(by) {
@@ -95,17 +112,28 @@ Item {
       onDismissed: page.keyboard()
    }
 
-   ListView {
-      id: rows
-
+   // The list stands in a scope of its own. A view hands the keyboard to the row it calls current
+   // whenever its model is built again, and a scope with no focus of its own is where that stops,
+   // so the page keeps the keys.
+   FocusScope {
       anchors.top: bar.bottom
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
+
+      ListView {
+      id: rows
+
+      anchors.fill: parent
       anchors.leftMargin: 12
       anchors.rightMargin: 12
       anchors.topMargin: 8
       clip: true
+      // The page keeps its own cursor, so the view has none. A view that has one hands the
+      // keyboard to it every time the model is built again.
+      currentIndex: -1
+      keyNavigationEnabled: false
+      onCountChanged: rows.currentIndex = -1
       model: page.sheet
       spacing: 0
       boundsBehavior: Flickable.StopAtBounds
@@ -158,10 +186,20 @@ Item {
             font.pixelSize: Solarized.size
          }
 
+         readonly property bool changing: page.editing === row.index
+
+         onChangingChanged: {
+            if (!row.changing)
+               return;
+            words.text = row.title;
+            words.forceActiveFocus();
+            words.selectAll();
+         }
+
          Text {
             id: name
 
-            visible: !row.isWeek
+            visible: !row.isWeek && !row.changing
             x: row.isDay ? 16 : 34
             anchors.verticalCenter: parent.verticalCenter
             width: number.x - x - 12
@@ -181,6 +219,35 @@ Item {
             font.bold: row.isDay
          }
 
+         TextInput {
+            id: words
+
+            visible: row.changing
+            x: name.x
+            width: name.width
+            anchors.verticalCenter: parent.verticalCenter
+            clip: true
+            maximumLength: 255
+            color: Solarized.base1
+            font.family: Solarized.face
+            font.pixelSize: Solarized.size
+            selectByMouse: true
+            selectionColor: Solarized.blue
+
+            Keys.onPressed: function (event) {
+               if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                  page.controller.editDescription(row.line, words.text);
+                  page.editing = -1;
+                  page.keyboard();
+                  event.accepted = true;
+               } else if (event.key === Qt.Key_Escape) {
+                  page.editing = -1;
+                  page.keyboard();
+                  event.accepted = true;
+               }
+            }
+         }
+
          // A week names itself in the middle of its own panel, which is where a heading belongs
          // when the row is a heading and nothing else.
          Text {
@@ -197,7 +264,7 @@ Item {
             id: number
 
             anchors.right: parent.right
-            anchors.rightMargin: 16
+            anchors.rightMargin: 40
             anchors.verticalCenter: parent.verticalCenter
             text: {
                if (row.isWeek)
@@ -219,7 +286,35 @@ Item {
                   page.activate("open");
             }
          }
+
+         // The pencil is drawn on every entry rather than on the one under the pointer, so no row
+         // changes width as the pointer crosses it.
+         Item {
+            visible: row.kind === 2
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            height: parent.height
+
+            Text {
+               anchors.centerIn: parent
+               text: "\u270e"
+               color: pencil.containsMouse ? Solarized.base1 : Solarized.base01
+               font.family: Solarized.face
+               font.pixelSize: Solarized.size + 2
+            }
+
+            MouseArea {
+               id: pencil
+
+               anchors.fill: parent
+               hoverEnabled: true
+               onClicked: page.edit(row.index)
+            }
+         }
       }
+   }
    }
 
    Text {

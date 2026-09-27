@@ -66,6 +66,9 @@ class SheetModel : public QAbstractListModel
    // Opens the week the row belongs to, or closes it. A row that is not a week is ignored.
    Q_INVOKABLE void toggle(int row);
 
+   // The line of log.txt the row was read from, and zero on a row that is not an entry.
+   Q_INVOKABLE int lineOf(int row) const;
+
    // The row the week that holds the date stands on, and -1 where no week does.
    Q_INVOKABLE int rowOfDate(const QString &date) const;
 

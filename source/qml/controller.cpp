@@ -97,6 +97,22 @@ bool Controller::editEntry(int line, const QString &text)
    return true;
 }
 
+bool Controller::editDescription(int line, const QString &description)
+{
+   const std::vector<Entry> &entries = theStore.entries();
+   const Entry *held = nullptr;
+   for (const auto &one : entries)
+      if (one.line == line) held = &one;
+   if (held == nullptr) return false;
+
+   std::string tag;
+   splitEntry(held->text, theStore.config().chains(), &tag, nullptr);
+
+   const std::string said = description.trimmed().toStdString();
+   if (tag.empty()) return editEntry(line, QString::fromStdString(said));
+   return editEntry(line, QString::fromStdString(said.empty() ? tag : tag + ": " + said));
+}
+
 bool Controller::removeEntry(int line)
 {
    if (!theStore.remove(line)) return false;
