@@ -164,7 +164,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: 130
             anchors.bottom: parent.bottom
-            text: page.chart.periodText + "   " + page.chart.totalText + " over " + page.chart.dayCount + " days, " + page.chart.averageText + " a day"
+            text: page.chart.dayCount === 0 ? "nothing logged" : page.chart.periodText + "   " + page.chart.totalText + " over " + page.chart.dayCount + " days, " + page.chart.averageText + " a day"
             color: Solarized.base01
             font.family: Solarized.face
             font.pixelSize: Solarized.size - 1
@@ -185,7 +185,10 @@ Item {
 
       Item {
          width: parent.width
-         height: Math.max(180, page.height - 38 - 26 - legend.height - 18)
+         // The plot is held to a height a chart reads well at. Left to fill what the legend does
+         // not want it grows to the whole page on a log with nothing in it yet, which draws an
+         // hour of scale over five hundred pixels.
+         height: Math.max(180, Math.min(420, page.height - 38 - 26 - legend.height - 18))
 
          ChartItem {
             id: plot
