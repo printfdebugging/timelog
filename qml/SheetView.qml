@@ -160,7 +160,7 @@ Item {
             readonly property bool marked: page.current === row.index
 
             width: rows.width
-            height: row.isWeek ? 58 : (row.isDay ? 42 : 38)
+            height: row.isWeek ? 46 : (row.isDay ? 42 : 38)
             padding: 0
             hoverEnabled: true
 
@@ -261,15 +261,17 @@ Item {
                   visible: row.isWeek
                   x: 20
                   anchors.verticalCenter: parent.verticalCenter
-                  text: row.open ? "▾" : "▸"
+                  text: row.open ? "▼" : "▶"
                   color: row.hovered || row.marked ? Ink.text : Ink.faint
                   font.family: Ink.face
-                  font.pixelSize: Ink.size + 6
+                  font.pixelSize: Ink.size + 2
                }
 
                // A week names itself in the middle of its own panel, which is where a heading
                // belongs when the row is a heading and nothing else.
                Label {
+                  id: title
+
                   visible: row.isWeek
                   anchors.centerIn: parent
                   text: row.title
