@@ -6,11 +6,12 @@ Item {
    id: ticker
 
    property alias text: label.text
+   property string key: ""
    property bool on: false
 
    signal toggled
 
-   implicitWidth: mark.width + 7 + label.implicitWidth
+   implicitWidth: mark.width + 7 + label.implicitWidth + (hint.visible ? hint.implicitWidth + 7 : 0)
    implicitHeight: 24
    width: implicitWidth
    height: implicitHeight
@@ -35,7 +36,20 @@ Item {
       anchors.left: mark.right
       anchors.leftMargin: 7
       anchors.verticalCenter: parent.verticalCenter
-      color: reach.containsMouse || ticker.on ? Solarized.base1 : Solarized.base01
+      color: reach.containsMouse || ticker.on ? Solarized.base1 : Solarized.base0
+      font.family: Solarized.face
+      font.pixelSize: Solarized.size - 1
+   }
+
+   Text {
+      id: hint
+
+      anchors.left: label.right
+      anchors.leftMargin: 7
+      anchors.verticalCenter: parent.verticalCenter
+      visible: ticker.key.length > 0
+      text: ticker.key
+      color: reach.containsMouse ? Solarized.base00 : Solarized.base01
       font.family: Solarized.face
       font.pixelSize: Solarized.size - 1
    }
