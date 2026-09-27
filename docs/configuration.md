@@ -102,10 +102,10 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
 
 ## The keys
 
+    1 2 3 4 5  the day, the month, the year, the chart, the report
+    d m y R    the same, where a capital R opens the report
     j k        move the cursor, up and down
     g g / G    to the top, to the bottom
-    1 2 3 4 5  the day, the month, the year, the chart, the report
-    d m y c R  the same five, where a capital R opens the report
     p n        the day before, the day after
     t .        today
     a          write an entry
@@ -113,6 +113,22 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
     x          take the entry under the cursor out of the log
     r          read the files again
     q          close
+
+**Every button prints the key that works it**, at the end of its label in a dimmer tone, so a page
+says what it can do without this being read first. The two are the same thing underneath, so they
+cannot come apart.
+
+**A page answers its own keys first.** The same letter is free to mean one thing on the chart and
+another on the report, and only the page in view answers to it. What a page does not want falls
+through to the list above, which works wherever you are. So `d` opens the day view from most
+places and picks the day period on the report page, and `a` writes an entry from most places and
+picks the area depth on the chart. The numbers `1` to `5` always reach the five views.
+
+The chart page answers `a` area, `t` task, `s` count slacking, `c` curves, `u` up and down,
+`l` lines, `-` and `+` the zoom, `f` fit, and `h` hide or show everything.
+
+The report page answers `d` `w` `m` for the period, `p` `n` `t` to step it, `r` to read the files
+again, `ctrl-c` to copy, `s` to send, and then `return` to go through with it or `escape` to stop.
 
 While the entry field is open, tab takes the completion, return writes the line and escape gives
 up.
@@ -196,8 +212,9 @@ configuration. It never shows the value.
     timelog --check                  read the files, print what came out, and stop
     timelog --shot page.png          write the window to a file once it is drawn, and stop
 
-`--key` takes a letter, a capital for the shifted key, or the name of one that has no letter of its
-own: `return`, `enter`, `escape`, `tab`, `space`, `period`, `up`, `down`, `left`, `right`.
+`--key` takes a letter, a capital for the shifted key, a caret in front for the control modifier
+(`^c`), or the name of one that has no letter of its own: `return`, `enter`, `escape`, `tab`,
+`space`, `period`, `up`, `down`, `left`, `right`.
 `--settle` is for a page that has set something going, such as a request, and has nothing to show
 until the answer comes back.
 
