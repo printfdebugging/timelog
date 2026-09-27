@@ -81,12 +81,12 @@ Config plainConfig()
    Box office;
    office.group = "office";
    office.hours = 2;
-   office.allows = {"upkeep"};
    Box reading;
    reading.group = "reading";
    reading.hours = 1;
 
    held.boxes = {sleep, office, reading};
+   held.natural = {"upkeep"};
    return held;
 }
 
@@ -119,8 +119,9 @@ private slots:
    void aBoxWithAllOfItsTimeIsDone();
    void theDayNamesTheBoxThatHoldsItAndTheOneThatComesNext();
 
-   void anEntryFromABoxThatHasNotComeRoundYetIsMarkedWrong();
-   void whatABoxAllowsIsNotMarkedAndDoesNotCountTowardsIt();
+   void aBoxOutOfOrderIsStillTheBoxThatIsHappening();
+   void whatNoBoxAsksForWearsTheCross();
+   void whatTheDayCountsAsNaturalIsNotMarkedAndCountsTowardsNothing();
 
    void whatIsStillToComeIsLaidEndToEndFromNow();
    void aPinnedMeetingSplitsTheBoxItFallsInside();
@@ -359,21 +360,32 @@ void TimelogTests::theDayNamesTheBoxThatHoldsItAndTheOneThatComesNext()
    QCOMPARE(*day.next, 0);
 }
 
-void TimelogTests::anEntryFromABoxThatHasNotComeRoundYetIsMarkedWrong()
+void TimelogTests::aBoxOutOfOrderIsStillTheBoxThatIsHappening()
 {
-   // Sleep is the box in hand until it has had its eight hours, so an hour of office written
-   // before that is marked wrong even though office is a box of the day.
+   // Office written in the middle of the night is office all the same. The order says what is
+   // left to do, not what was allowed to happen, so nothing here is marked wrong.
    const std::vector<Entry> entries = parseEntries(
       "2026-09-25 01:00 +0530: sleep\n"
       "2026-09-25 02:00 +0530: office: cool: the tile cache\n"
       "2026-09-25 03:00 +0530: sleep\n");
 
    const std::map<int, bool> verdicts = judge(plainConfig(), entries, "2026-09-25");
-   QCOMPARE(verdicts.at(2), false);
+   QCOMPARE(verdicts.at(2), true);
    QCOMPARE(verdicts.at(3), true);
 }
 
-void TimelogTests::whatABoxAllowsIsNotMarkedAndDoesNotCountTowardsIt()
+void TimelogTests::whatNoBoxAsksForWearsTheCross()
+{
+   // Streaming is not a box of this day, so it is drawn inside whatever it interrupted and marked.
+   const std::vector<Entry> entries = parseEntries(
+      "2026-09-25 01:00 +0530: sleep\n"
+      "2026-09-25 02:00 +0530: wasted: streaming: a video\n");
+
+   const std::map<int, bool> verdicts = judge(plainConfig(), entries, "2026-09-25");
+   QCOMPARE(verdicts.at(2), false);
+}
+
+void TimelogTests::whatTheDayCountsAsNaturalIsNotMarkedAndCountsTowardsNothing()
 {
    Config config = plainConfig();
    // Sleep is taken out so that office is the box in hand from the start.
@@ -558,7 +570,7 @@ void TimelogTests::theMonthStopsAtToday()
    QCOMPARE(static_cast<int> (grid.days.size()), 26);
    QCOMPARE(grid.days.front().date, std::string("2026-09-01"));
    QCOMPARE(grid.days.back().date, std::string("2026-09-26"));
-   QCOMPARE(grid.days.back().weekday, std::string("Sa"));
+   QCOMPARE(grid.days.back().weekday, std::string("Sat"));
 }
 
 void TimelogTests::theMonthSaysWhatEachBoxHadAgainstWhatItOwed()

@@ -108,10 +108,11 @@ Config readConfig(const std::string &path, std::string *error)
          box.match = readStrings((*body)["match"].node());
          if (const auto *hours = (*body)["hours"].as_integer()) box.hours = static_cast<int>(hours->get());
          if (const auto *minutes = (*body)["minutes"].as_integer()) box.minutes = static_cast<int>(minutes->get());
-         box.allows = readStrings((*body)["allows"].node());
          held.boxes.push_back(box);
       }
    }
+
+   held.natural = readStrings(root["natural"].node());
 
    if (const auto *tasks = root["tasks"].as_table())
    {
@@ -144,6 +145,10 @@ std::string starterConfig()
 # A prefix matches a whole piece of an entry, so office matches "office: cool"
 # and never "officework".
 
+# What happens anyway, whichever box the day is in. It is never marked
+# wrong and never counts towards the box it happened inside.
+natural = ["upkeep: food", "upkeep: bath", "upkeep: toilet", "upkeep: interruptions"]
+
 [groups.sleep]
 label = "Sleep"
 match = ["sleep"]
@@ -170,8 +175,7 @@ match = ["editor"]
 
 # The boxes of a day, in the order they are meant to happen in. The first is the
 # anchor and the rest follow it, so a day that starts late runs late rather than
-# failing. What a box allows is put up with without counting towards it, which is
-# where food and a shower go.
+# failing. A box asks for one thing and puts up with nothing else.
 
 [[boxes]]
 group = "sleep"
@@ -180,12 +184,10 @@ hours = 8
 [[boxes]]
 group = "reading"
 hours = 1
-allows = ["upkeep"]
 
 [[boxes]]
 group = "office"
 hours = 8
-allows = ["upkeep", "health"]
 
 [[boxes]]
 group = "exercise"
@@ -194,7 +196,6 @@ minutes = 30
 [[boxes]]
 group = "editor"
 hours = 4
-allows = ["upkeep"]
 
 # What may be completed at the point of writing an entry.
 

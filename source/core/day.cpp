@@ -72,32 +72,20 @@ DayState readDay(const Config &config, const std::vector<Entry> &entries, const 
 std::map<int, bool> judge(const Config &config, const std::vector<Entry> &entries, const std::string &date)
 {
    std::map<int, bool> verdicts;
-   std::vector<int> owed;
-   for (const auto &box : config.boxes) owed.push_back(Config::minutesOf(box));
 
    for (const auto &entry : entries)
    {
       if (entry.date != date) continue;
 
-      std::optional<int> open;
-      for (size_t at = 0; at < owed.size(); ++at)
+      // A box takes over the moment its own work begins, whatever the order says, because a day
+      // that exercises before it works is a day that went differently rather than one that went
+      // wrong. What the box it interrupted did not ask for at all is what wears the cross.
+      if (boxOf(config, entry.text).has_value())
       {
-         if (owed[at] > 0)
-         {
-            open = static_cast<int>(at);
-            break;
-         }
-      }
-
-      const std::optional<int> mine = boxOf(config, entry.text);
-      if (mine.has_value())
-      {
-         owed[static_cast<size_t>(*mine)] -= entry.minutes;
-         verdicts.emplace(entry.line, open.has_value() && *mine == *open);
+         verdicts.emplace(entry.line, true);
          continue;
       }
-      if (!open.has_value()) continue;
-      if (matchesAny(entry.text, config.boxes[static_cast<size_t>(*open)].allows)) continue;
+      if (matchesAny(entry.text, config.natural)) continue;
       verdicts.emplace(entry.line, false);
    }
 

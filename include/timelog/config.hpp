@@ -28,9 +28,6 @@ struct Box
    std::vector<std::string> match;
    int hours = 0;
    int minutes = 0;
-   // Prefixes that may happen inside the box without being marked wrong and without counting
-   // towards it. The body, not other work: food, coffee, a shower, a stretch.
-   std::vector<std::string> allows;
 };
 
 struct ServerTarget
@@ -43,6 +40,10 @@ struct ServerTarget
 struct Config
 {
    std::map<std::string, Group> groups;
+   // What happens anyway, whichever box the day is in: food, a shower, the door going. It is never
+   // marked wrong and never counts towards the box it happened inside. A box itself asks for one
+   // thing and puts up with nothing else.
+   std::vector<std::string> natural;
    std::vector<Box> boxes;
    std::map<std::string, std::vector<std::string>> tasks;
    std::vector<ServerTarget> servers;

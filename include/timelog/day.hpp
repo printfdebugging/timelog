@@ -54,7 +54,8 @@ DayState readDay(const Config &config, const std::vector<Entry> &entries, const 
 
 // How each entry of the day was judged, keyed by the line it was read from. True where the box in
 // hand asked for it and false where a box that has not come round yet did. An entry no box asks
-// for and one a box allows are both left out, so a line with no verdict was not judged either way.
+// for and one the day counts as natural are both left out, so a line with no verdict was not
+// judged either way.
 std::map<int, bool> judge(const Config &config, const std::vector<Entry> &entries, const std::string &date);
 
 enum class Verdict
