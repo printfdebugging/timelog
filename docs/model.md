@@ -36,6 +36,16 @@ description.
 That is why changing the words of an entry can leave its tag alone: the tag is found again from
 the line, the new words are put after it, and the stamp is never touched.
 
+## The report is asked for from the row it is about
+
+The sheet already draws the days and the lines a report holds, so a page that gathered them again
+under a period picked by hand was the same fact drawn twice. The period now comes from the row:
+the week for a week row, the day for a day row and for an entry logged on it.
+
+That leaves nowhere to pick a category, so the configuration says which one the window submits:
+`submit = true` on a server table. A configuration that marks none submits nothing, and the panel
+does not open at all.
+
 ## Where the arithmetic lives
 
 Everything that can be measured without a display is in `timelog-core`, which links no Qt beyond
