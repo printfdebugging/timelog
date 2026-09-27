@@ -1,0 +1,88 @@
+cmake_minimum_required(VERSION 3.24)
+project(timelog VERSION 0.1.0 LANGUAGES CXX)
+
+include(GNUInstallDirs)
+set(BUILD_SHARED_LIBS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_COLOR_DIAGNOSTICS ON)
+set(CMAKE_BUILD_WITH_INSTALL_RPATH OFF)
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_program(CCACHE_PROGRAM ccache)
+if(CCACHE_PROGRAM)
+   set(CMAKE_C_COMPILER_LAUNCHER "ccache")
+   set(CMAKE_CXX_COMPILER_LAUNCHER "ccache")
+endif()
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Test)
+qt_standard_project_setup(REQUIRES 6.5)
+
+add_subdirectory(vendor/tomlplusplus)
+
+# The sanitizers go on everything, so a bad read anywhere is caught wherever it happens. The
+# warnings go on the code written here and not on the C++ that Qt generates from the QML.
+add_library(timelog-sanitizers INTERFACE)
+target_compile_options(timelog-sanitizers INTERFACE
+   $<$<CONFIG:Debug>:-fno-omit-frame-pointer -O0>
+   $<$<AND:$<CONFIG:Debug>,$<NOT:$<PLATFORM_ID:Windows>>>:-fsanitize=undefined,address>
+)
+target_link_options(timelog-sanitizers INTERFACE
+   $<$<AND:$<CONFIG:Debug>,$<NOT:$<PLATFORM_ID:Windows>>>:-fsanitize=undefined,address>
+)
+
+add_library(timelog-flags INTERFACE)
+target_link_libraries(timelog-flags INTERFACE timelog-sanitizers)
+target_compile_options(timelog-flags INTERFACE
+   $<$<CONFIG:Debug>:-Wall -Wextra -Wundef -Wshadow -Wpointer-arith -Wcast-align
+      -Wwrite-strings -Wswitch-enum -Wconversion -Wunreachable-code -Wpedantic
+      -Werror=return-type -Wno-double-promotion>
+)
+
+# Everything that can be measured without a display: the parser, the box state machine, the
+# timeline layout, the month and year grids and the report.
+set(CORE_SOURCES civil.cpp config.cpp log.cpp tasks.cpp)
+list(TRANSFORM CORE_SOURCES PREPEND source/core/)
+add_library(timelog-core STATIC "${CORE_SOURCES}")
+target_include_directories(timelog-core PUBLIC
+   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
+target_link_libraries(timelog-core PRIVATE timelog-flags tomlplusplus::tomlplusplus)
+set_property(TARGET timelog-core PROPERTY POSITION_INDEPENDENT_CODE ON)
+
+enable_testing()
+add_executable(timelog-tests tests/main.cpp)
+target_link_libraries(timelog-tests PRIVATE timelog-flags timelog-core Qt6::Test)
+target_compile_definitions(timelog-tests PRIVATE
+   TIMELOG_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+)
+add_test(NAME timelog-tests COMMAND timelog-tests)
+
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+   set(CLANGD_COMPLETION_HEADER_INSERTION Never)
+   set(CLANGD_DIAGNOSTICS_UNUSED_INCLUDES None)
+   set(CLANGD_COMPILE_COMMANDS_FILE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+
+   configure_file(
+      ${CMAKE_CURRENT_SOURCE_DIR}/clangd.in
+      ${CMAKE_CURRENT_SOURCE_DIR}/.clangd @ONLY
+   )
+endif()
+
+install(
+   TARGETS timelog-core timelog-flags timelog-sanitizers
+   EXPORT timelog-targets
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT dev
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT dev
+   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT dev
+)
+
+install(
+   DIRECTORY include/timelog
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+   COMPONENT dev
+)

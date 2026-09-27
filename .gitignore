@@ -1,0 +1,19 @@
+# Tooling
+**/.cache
+.vscode
+.clangd
+
+# CMake
+**/build
+**/install
+**/compile_commands.json
+
+# Misc
+gdb.txt
+gdb-output.txt
+tags
+
+# Output Artifacts
+*.data
+*.data.old
+*.tar.gz
