@@ -75,7 +75,7 @@ MonthGrid monthOf(const Config &config, const std::vector<Entry> &entries, const
       MonthDay row;
       row.date = when;
       row.day = number;
-      row.weekday = shortWeekdayName(weekdayOf(when)).substr(0, 2);
+      row.weekday = shortWeekdayName(weekdayOf(when));
 
       const auto found = held.find(when);
       const std::vector<Entry> mine = found == held.end() ? std::vector<Entry>() : found->second;

@@ -108,16 +108,45 @@ Item {
             visible: page.current === row.index
          }
 
-         Text {
+         // The bracket is drawn rather than typed. A box character stops at the edge of its cell,
+         // so a run of them breaks wherever the lines are spaced apart; two rectangles meeting at
+         // the corner join whatever the row height is.
+         Item {
             id: edge
 
+            // 0 nothing, 1 the corner a box opens with, 2 an entry under it, 3 the last of them.
+            readonly property int state: row.isBox ? (row.opens ? 1 : 0) : (row.edge === 2 ? 3 : (row.edge === 1 ? 2 : 0))
+            readonly property int thickness: 1
+
             x: 12
-            anchors.verticalCenter: parent.verticalCenter
             width: 14
-            text: row.isBox ? (row.opens ? "┌" : " ") : (row.edge === 2 ? "└" : (row.edge === 1 ? "│" : " "))
-            color: Solarized.base01
-            font.family: Solarized.face
-            font.pixelSize: Solarized.size
+            height: parent.height
+
+            // The corner is rounded to a whole pixel. A line that lands on a half pixel is drawn
+            // across two rows of them and reads thinner than the rest of the bracket.
+            readonly property int middle: Math.round(height / 2)
+
+            Rectangle {
+               // The upright, which runs the whole height except where the bracket turns a corner.
+               x: 3
+               y: edge.state === 1 ? edge.middle : 0
+               width: edge.thickness
+               height: edge.state === 2 ? Math.round(edge.height) : edge.middle
+               color: Solarized.base01
+               antialiasing: false
+               visible: edge.state !== 0
+            }
+
+            Rectangle {
+               // The foot, at the top of a box and at the bottom of its last entry.
+               x: 3
+               y: edge.middle
+               width: 7
+               height: edge.thickness
+               color: Solarized.base01
+               antialiasing: false
+               visible: edge.state === 1 || edge.state === 3
+            }
          }
 
          Text {
