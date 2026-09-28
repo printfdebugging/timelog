@@ -19,6 +19,14 @@ void SheetModel::setSource(const std::vector<Entry> &entries, const std::vector<
       if (theOpen.count(week.first) > 0) held.insert(week.first);
    theOpen = held;
 
+   // The week in hand is the one being written to, so it is open the first time the log is read.
+   // After that it is whatever it was last left as, closed included.
+   if (!theStarted && !theWeeks.empty())
+   {
+      theOpen.insert(theWeeks.front().first);
+      theStarted = true;
+   }
+
    rebuild();
 }
 

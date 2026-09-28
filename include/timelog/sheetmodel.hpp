@@ -107,6 +107,8 @@ class SheetModel : public QAbstractListModel
 
    std::vector<SheetWeek> theWeeks;
    std::set<std::string> theOpen;
+   // Whether the log has been read once, which is when the week in hand is opened.
+   bool theStarted = false;
    std::vector<Row> theRows;
 };
 
