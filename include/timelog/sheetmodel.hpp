@@ -9,6 +9,7 @@
 
 #include <QAbstractListModel>
 #include <QString>
+#include <QVariantList>
 #include <QtQmlIntegration>
 
 #include <set>
@@ -75,6 +76,11 @@ class SheetModel : public QAbstractListModel
 
    // The line of log.txt the row was read from, and zero on a row that is not an entry.
    Q_INVOKABLE int lineOf(int row) const;
+
+   // What the week the row belongs to came to under each of the names it was logged under,
+   // longest first: the name, what it came to as hours and minutes, and how it stands against
+   // the longest of them, from nought to one. A week with nothing in it comes back empty.
+   Q_INVOKABLE QVariantList totalsOf(int row) const;
 
    // The stretch the row covers, as the first and the last day of it. A row of neither kind
    // covers nothing, and both come back empty.

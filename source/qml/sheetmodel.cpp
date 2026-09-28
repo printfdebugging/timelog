@@ -1,5 +1,9 @@
 #include "timelog/sheetmodel.hpp"
 
+#include <QVariantMap>
+
+#include <algorithm>
+
 namespace timelog
 {
 
@@ -166,6 +170,31 @@ QString SheetModel::lastOf(int row) const
 {
    if (row < 0 || row >= static_cast<int>(theRows.size())) return QString();
    return theRows[static_cast<size_t>(row)].until;
+}
+
+QVariantList SheetModel::totalsOf(int row) const
+{
+   QVariantList found;
+   if (row < 0 || row >= static_cast<int>(theRows.size())) return found;
+
+   const std::string &week = theRows[static_cast<size_t>(row)].week;
+   const auto held = std::find_if(theWeeks.begin(), theWeeks.end(), [&week](const SheetWeek &one)
+                                  { return one.first == week; });
+   if (held == theWeeks.end()) return found;
+
+   const std::vector<TopTotal> totals = topTotals(*held);
+   const int longest = totals.empty() ? 0 : totals.front().minutes;
+
+   for (const auto &one : totals)
+   {
+      QVariantMap line;
+      line["name"] = QString::fromStdString(one.name);
+      line["spent"] = QString::fromStdString(durationText(one.minutes));
+      // A bar is the row against the longest row, which is the only comparison left to draw.
+      line["share"] = longest > 0 ? static_cast<double>(one.minutes) / longest : 0.0;
+      found.append(line);
+   }
+   return found;
 }
 
 int SheetModel::lineOf(int row) const

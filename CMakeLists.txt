@@ -92,6 +92,7 @@ qt_add_qml_module(timelog-models
       qml/SquareText.qml
       qml/ClipboardList.qml
       qml/CloudUpload.qml
+      qml/Info.qml
       qml/SheetView.qml
       qml/ConfigPanel.qml
       qml/EntryBar.qml

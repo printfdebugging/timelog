@@ -20,6 +20,10 @@ Item {
    // The row whose words are open for changing, and -1 while none is.
    property int editing: -1
 
+   // The lines the totals popup is holding, as the name, what it came to and how it stands
+   // against the longest of them.
+   property var lines: []
+
    // The page hands the keyboard back to the window when a field is done with it.
    signal keyboard
 
@@ -39,6 +43,8 @@ Item {
          return true;
       case "edit":
          return page.edit(page.current);
+      case "totals":
+         return page.totals(page.current);
       case "report":
          return page.report(page.current, null);
       case "reload":
@@ -56,6 +62,8 @@ Item {
          return page.activate("edit");
       case Qt.Key_S:
          return page.activate("report");
+      case Qt.Key_T:
+         return page.activate("totals");
       case Qt.Key_J:
       case Qt.Key_Down:
          page.step(1);
@@ -87,6 +95,33 @@ Item {
          return false;
       page.current = at;
       page.editing = at;
+      return true;
+   }
+
+   // What the week the row belongs to went on, hanging off the mark at the end of that week's
+   // row so that it reads as belonging to the row rather than to the window.
+   function totals(at) {
+      const said = page.sheet.totalsOf(at);
+      if (said.length === 0)
+         return false;
+
+      page.lines = said;
+      page.current = at;
+
+      // The size is worked out from the lines rather than read off the popup, because what the
+      // popup is going to measure has not been laid out at the moment it has to be placed.
+      sums.width = sums.lineWidth + 2 * sums.padding;
+      sums.height = said.length * (sums.lineHeight + 2) - 2 + 2 * sums.padding;
+
+      const row = rows.itemAtIndex(at);
+      const spot = row === null ? Qt.point(page.width - 16, 80) : page.mapFromItem(row, row.width - 16, row.height);
+      sums.x = Math.max(8, spot.x - sums.width);
+
+      // Below the mark, and above it where there is no room below.
+      const under = spot.y + 4;
+      const over = spot.y - (row === null ? 58 : row.height) - 4 - sums.height;
+      sums.y = under + sums.height > page.height ? Math.max(8, over) : under;
+      sums.open();
       return true;
    }
 
@@ -486,6 +521,32 @@ Item {
                   }
                }
 
+               // What the week went on, at the end of the row that says what it came to. It is
+               // drawn the way the mark that writes an entry again is: there all the time in the
+               // dimmest of the greys, and lit under the pointer.
+               Info {
+                  id: sum
+
+                  visible: row.isWeek
+                  anchors.right: parent.right
+                  anchors.rightMargin: 16
+                  anchors.verticalCenter: parent.verticalCenter
+                  anchors.verticalCenterOffset: -3
+                  size: 17
+                  thickness: 1.25
+                  colour: asked.containsMouse ? Ink.lit : Ink.edge
+
+                  MouseArea {
+                     id: asked
+
+                     anchors.fill: parent
+                     anchors.margins: -5
+                     hoverEnabled: true
+                     cursorShape: Qt.PointingHandCursor
+                     onClicked: page.totals(row.index)
+                  }
+               }
+
                // The pencil comes up under the pointer, and stays out of the way of reading when
                // the pointer is somewhere else. It holds its place either way, so nothing on the
                // row moves as the pointer crosses it.
@@ -542,6 +603,85 @@ Item {
                      onClicked: page.edit(row.index)
                      onContainsMouseChanged: nib.requestPaint()
                   }
+               }
+            }
+         }
+      }
+   }
+
+   // Where a week went, hanging off the mark that asked for it. It is drawn as the menu is,
+   // because it is the same kind of thing: something the row offered, standing over the page
+   // until it is dismissed.
+   Popup {
+      id: sums
+
+      // One line is a name, a bar and a figure, and they are all the same width, so the popup is
+      // as wide as a line and as tall as it has lines.
+      readonly property int lineWidth: 320
+      readonly property int lineHeight: 24
+
+      padding: 12
+      // It holds the keyboard while it stands, so that escape reaches it rather than the page.
+      focus: true
+      closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside | Popup.CloseOnReleaseOutside
+
+      background: Rectangle {
+         radius: 10
+         color: Ink.raised
+         border.width: 1
+         border.color: Ink.edge
+      }
+
+      onClosed: page.keyboard()
+
+      contentItem: Column {
+         spacing: 2
+
+         Repeater {
+            model: page.lines
+
+            delegate: Item {
+               id: line
+
+               required property var modelData
+
+               width: sums.lineWidth
+               height: sums.lineHeight
+
+               Label {
+                  id: name
+
+                  anchors.left: parent.left
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: 104
+                  elide: Text.ElideRight
+                  text: line.modelData.name
+                  color: Ink.text
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size
+               }
+
+               // The bar is this row against the longest row, since there is nothing else left
+               // to measure a week against.
+               Rectangle {
+                  anchors.left: name.right
+                  anchors.leftMargin: 12
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: Math.max(2, (spent.x - x - 14) * line.modelData.share)
+                  height: 6
+                  radius: 3
+                  color: Ink.lit
+               }
+
+               Label {
+                  id: spent
+
+                  anchors.right: parent.right
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: line.modelData.spent
+                  color: Ink.bright
+                  font.family: Ink.figures
+                  font.pixelSize: Ink.size
                }
             }
          }
