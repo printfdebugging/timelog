@@ -10,7 +10,8 @@ the top: a tag, a sentence, and a button that stamps the moment it is pressed.
     LOGS_HOME=~/logs ./build/Debug/bin/timelog
 
 Right-clicking a week or a day offers to copy or send what would be sent for it, where the
-configuration says. `c` opens that configuration to edit.
+configuration says, and the mark at the end of a week says where that week went. `c` opens the
+configuration to edit.
 
 The log is the only record. Every total on the page is worked out from it, so the same two text
 files produce the same screen on another machine. `docs/configuration.md` says what those files

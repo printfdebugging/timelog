@@ -70,6 +70,7 @@ one carrying the word `$TIMELOG_OFFICE_TOKEN`.
     space      open the week under the cursor, or close it
     e          change the words of the entry under the cursor
     s          the report menu for the days the cursor's row covers
+    t          where the cursor's week went, under each name it was logged under
     c          the configuration, in a panel over the page
     r          read the files again
     q          close
@@ -94,6 +95,17 @@ time to the entry after it.
 The pencil on a row opens the words of that entry, and nothing else: the tag, the day and the hour
 are what the log was written with. `return` writes the line again with its stamp untouched and
 `escape` leaves it alone.
+
+## Where a week went
+
+The mark at the end of a week's row opens what that week came to under each of the names it was
+logged under: the name, a bar and the hours, longest first. `t` opens the same thing for the week
+the cursor is standing in, whichever of its rows that is, and `escape` closes it.
+
+**Only the first piece of a chain counts.** `office: cool: tile cache` and `office: meeting` are
+both office, and a name the configuration never listed stands for itself. **There is no target
+and nothing owed**, so the bar is the row against the longest row, which is the only comparison
+left that means anything. The lines add up to what the week's own row says.
 
 ## Writing an entry
 
