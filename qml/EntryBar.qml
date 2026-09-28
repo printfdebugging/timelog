@@ -151,10 +151,13 @@ Rectangle {
             font.family: Ink.face
             font.pixelSize: Ink.size
 
-            onAccepted: bar.save()
-
+            // The field answers return itself, so the key goes no further than the entry it
+            // wrote.
             Keys.onPressed: function (event) {
-               if (event.key === Qt.Key_Escape) {
+               if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                  bar.save();
+                  event.accepted = true;
+               } else if (event.key === Qt.Key_Escape) {
                   bar.dismissed();
                   event.accepted = true;
                }

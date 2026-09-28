@@ -93,7 +93,11 @@ TextField {
          }
       }
 
-      if (event.key === Qt.Key_Escape) {
+      // The field answers return itself, so the key goes no further than the entry it wrote.
+      if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+         field.accepted();
+         event.accepted = true;
+      } else if (event.key === Qt.Key_Escape) {
          // The offer goes first where one is being shown, and the field itself once there is
          // nothing left on the screen to take away.
          if (field.ghost().length > 0)
