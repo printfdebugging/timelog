@@ -1,8 +1,8 @@
 // What the day is meant to be, read from config.toml under LOGS_HOME.
 //
-// A group gives a name a label and the prefixes that stand for it. The tasks table is what may be
-// completed when an entry is written, and the servers table says where a report for a category is
-// submitted.
+// The tasks table is what may be completed when an entry is written, and it is what an entry is
+// filed under: the longest chain in it that the entry sits under. The servers table says where a
+// report for a category is submitted.
 
 #pragma once
 
@@ -12,13 +12,6 @@
 
 namespace timelog
 {
-
-struct Group
-{
-   std::string name;
-   std::string label;
-   std::vector<std::string> match;
-};
 
 struct ServerTarget
 {
@@ -35,7 +28,6 @@ struct ServerTarget
 
 struct Config
 {
-   std::map<std::string, Group> groups;
    std::map<std::string, std::vector<std::string>> tasks;
    std::vector<ServerTarget> servers;
 

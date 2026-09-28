@@ -30,15 +30,6 @@ the last of the day it ran in, drawn as `24:00`.
 
 ## config.toml
 
-### groups
-
-A name, the label it is drawn with, and the prefixes that stand for it. A group with no `match`
-list stands for its own name.
-
-    [groups.office]
-    label = "Office"
-    match = ["office", "collabora"]
-
 ### tasks
 
 A category to the tasks under it. This is what the tag field completes against, and it is also

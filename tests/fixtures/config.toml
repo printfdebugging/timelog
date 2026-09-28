@@ -1,30 +1,6 @@
 # The configuration the tests are measured against, and the log the application is started on when
 # it is run out of the tree.
 
-[groups.sleep]
-label = "Sleep"
-match = ["sleep"]
-
-[groups.upkeep]
-label = "Upkeep"
-match = ["upkeep"]
-
-[groups.reading]
-label = "Reading"
-match = ["reading"]
-
-[groups.office]
-label = "Office"
-match = ["office"]
-
-[groups.exercise]
-label = "Exercise"
-match = ["health"]
-
-[groups.editor]
-label = "Editor"
-match = ["editor"]
-
 # What may be completed when a tag is typed.
 
 [tasks]

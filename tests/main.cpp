@@ -112,7 +112,6 @@ class TimelogTests : public QObject
 
 void TimelogTests::theFixtureIsReadable()
 {
-   QVERIFY(!fixtureConfig().groups.empty());
    QVERIFY(!fixtureEntries().empty());
 }
 

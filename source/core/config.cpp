@@ -85,21 +85,6 @@ Config parseConfig(const std::string &text, std::string *error)
       return held;
    }
 
-   if (const auto *groups = root["groups"].as_table())
-   {
-      for (const auto &pair : *groups)
-      {
-         const auto *body = pair.second.as_table();
-         if (body == nullptr) continue;
-         Group group;
-         group.name = std::string(pair.first.str());
-         if (const auto *label = (*body)["label"].as_string()) group.label = label->get();
-         group.match = readStrings((*body)["match"].node());
-         if (group.match.empty()) group.match.push_back(group.name);
-         held.groups.emplace(group.name, group);
-      }
-   }
-
    if (const auto *tasks = root["tasks"].as_table())
    {
       for (const auto &pair : *tasks)
