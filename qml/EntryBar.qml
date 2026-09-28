@@ -23,17 +23,21 @@ Rectangle {
    color: Ink.page
    implicitHeight: 96
 
+   // An entry says what was done, so there is nothing to write without words. The tag may be left
+   // off; the description may not.
+   readonly property bool ready: sentence.text.trim().length > 0
+
    function take() {
       tag.take();
    }
 
    function save() {
-      const words = sentence.text.trim();
-      const name = tag.text.trim();
-      if (words.length === 0 && name.length === 0)
+      if (!bar.ready)
          return;
 
-      const whole = name.length === 0 ? words : (words.length === 0 ? name : name + ": " + words);
+      const words = sentence.text.trim();
+      const name = tag.text.trim();
+      const whole = name.length === 0 ? words : name + ": " + words;
       if (bar.controller.addEntry(whole)) {
          // The tag is kept, because the next entry is usually more of the same, and the words are
          // not.
@@ -186,6 +190,9 @@ Rectangle {
          Layout.preferredHeight: tag.height
          Layout.preferredWidth: 116
          text: "Save"
+         enabled: bar.ready
+         // The fill is set here rather than by the style, so it has to be dimmed here as well.
+         opacity: bar.ready ? 1 : 0.4
          highlighted: true
          // The one control whose colour is the design rather than the style's business, so it is
          // filled here. Everything else on the row is drawn by the style.
