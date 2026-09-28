@@ -91,6 +91,7 @@ class TimelogTests : public QObject
    void aWeekBelongsToTheYearItsThursdayFallsIn();
    void theLogReadsAsWeeksAndDaysNewestFirst();
    void aDayAddsUpTheStretchesItsStampsMeasure();
+   void aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain();
 
    void aServerIsNamedForACategory();
    void aServerIsMarkedForSubmitting();
@@ -376,6 +377,36 @@ void TimelogTests::aServerIsNamedForACategory()
 
    // A category the configuration says nothing about has nowhere to send a report.
    QVERIFY(fixtureConfig().serverFor("reading") == nullptr);
+}
+
+void TimelogTests::aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain()
+{
+   const std::vector<SheetWeek> sheet = sheetOf(fixtureEntries(), fixtureConfig().chains());
+   const std::vector<TopTotal> totals = topTotals(sheet.front());
+
+   // Only the first piece counts, so everything under office is office however deep it was
+   // written, and the names the log used stand for themselves where the configuration lists none.
+   QCOMPARE(static_cast<int>(totals.size()), 7);
+   QCOMPARE(totals[0].name, std::string("office"));
+   QCOMPARE(totals[0].minutes, 1040);
+   QCOMPARE(totals[1].name, std::string("sleep"));
+   QCOMPARE(totals[1].minutes, 950);
+
+   // "officework" only looks like office, and a name is a whole piece, so it stands on its own.
+   QCOMPARE(totals.back().name, std::string("officework"));
+   QCOMPARE(totals.back().minutes, 75);
+
+   // Longest first, all the way down.
+   for (size_t at = 1; at < totals.size(); ++at)
+      QVERIFY(totals[at - 1].minutes >= totals[at].minutes);
+
+   // The lines are the week, so they add up to what the week says it came to.
+   int whole = 0;
+   for (const auto &one : totals) whole += one.minutes;
+   QCOMPARE(whole, sheet.front().minutes);
+
+   // A week with nothing in it has nothing under it either.
+   QVERIFY(topTotals(SheetWeek()).empty());
 }
 
 void TimelogTests::aServerIsMarkedForSubmitting()

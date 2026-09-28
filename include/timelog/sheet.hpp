@@ -53,6 +53,18 @@ struct SheetWeek
 // configured ones, longest match first, which is the same list the tag field completes against.
 std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vector<std::string> &tags);
 
+struct TopTotal
+{
+   // The first piece of the chain, which is everything before the first colon and space.
+   std::string name;
+   int minutes = 0;
+};
+
+// What a week came to under each of the names it was logged under, longest first. Only the first
+// piece of a chain counts, so "office: cool: tile cache" and "office: meeting" are both office,
+// and the lines add up to the week's own total.
+std::vector<TopTotal> topTotals(const SheetWeek &week);
+
 // The tag an entry sits under and what is left of it once that tag has been taken off.
 void splitEntry(const std::string &text, const std::vector<std::string> &tags, std::string *tag, std::string *description);
 

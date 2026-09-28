@@ -26,6 +26,33 @@ void splitEntry(const std::string &text, const std::vector<std::string> &tags, s
       *description = text.substr(best.size() + 2);
 }
 
+std::vector<TopTotal> topTotals(const SheetWeek &week)
+{
+   std::vector<TopTotal> found;
+   for (const auto &day : week.days)
+   {
+      for (const auto &entry : day.entries)
+      {
+         // An entry no configured tag covers keeps the whole of its text as its description, so
+         // the name is read off whichever of the two the entry has.
+         const std::string name = categoryOf(entry.tag.empty() ? entry.description : entry.tag);
+
+         auto held = std::find_if(found.begin(), found.end(), [&name](const TopTotal &one)
+                                  { return one.name == name; });
+         if (held == found.end())
+         {
+            found.push_back(TopTotal { name, entry.minutes });
+            continue;
+         }
+         held->minutes += entry.minutes;
+      }
+   }
+
+   std::stable_sort(found.begin(), found.end(), [](const TopTotal &one, const TopTotal &other)
+                    { return one.minutes > other.minutes; });
+   return found;
+}
+
 int sinceLast(const std::vector<Entry> &entries, const std::string &date, int minute)
 {
    if (entries.empty() || !isDate(date)) return 0;
