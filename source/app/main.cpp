@@ -9,6 +9,7 @@
 
 #include <QDir>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QImage>
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
@@ -189,6 +190,7 @@ int main(int argc, char *argv[])
    QGuiApplication application(argc, argv);
    application.setApplicationName("timelog");
    application.setOrganizationName("timelog");
+   application.setWindowIcon(QIcon(":/timelog.png"));
 
    if (timelog::Store::homeFromEnvironment().empty())
    {

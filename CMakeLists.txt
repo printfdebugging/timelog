@@ -107,6 +107,7 @@ target_link_libraries(timelog PRIVATE
    Qt6::Core Qt6::Gui Qt6::Quick Qt6::QuickControls2
 )
 set_target_properties(timelog PROPERTIES WIN32_EXECUTABLE FALSE MACOSX_BUNDLE FALSE)
+qt_add_resources(timelog "icon" PREFIX "/" FILES timelog.png)
 
 enable_testing()
 add_executable(timelog-tests tests/main.cpp)
