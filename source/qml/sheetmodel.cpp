@@ -177,12 +177,19 @@ QVariantList SheetModel::totalsOf(int row) const
    QVariantList found;
    if (row < 0 || row >= static_cast<int>(theRows.size())) return found;
 
-   const std::string &week = theRows[static_cast<size_t>(row)].week;
-   const auto held = std::find_if(theWeeks.begin(), theWeeks.end(), [&week](const SheetWeek &one)
-                                  { return one.first == week; });
+   const Row &asked = theRows[static_cast<size_t>(row)];
+   const auto held = std::find_if(theWeeks.begin(), theWeeks.end(), [&asked](const SheetWeek &one)
+                                  { return one.first == asked.week; });
    if (held == theWeeks.end()) return found;
 
-   const std::vector<TopTotal> totals = topTotals(held->days);
+   std::vector<SheetDay> days = held->days;
+   if (asked.kind == DayRow)
+   {
+      const std::string date = asked.first.toStdString();
+      std::erase_if(days, [&date](const SheetDay &one) { return one.date != date; });
+   }
+
+   const std::vector<TopTotal> totals = topTotals(days);
    const int longest = totals.empty() ? 0 : totals.front().minutes;
 
    for (const auto &one : totals)

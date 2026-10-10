@@ -98,8 +98,8 @@ Item {
       return true;
    }
 
-   // What the week the row belongs to went on, hanging off the mark at the end of that week's
-   // row so that it reads as belonging to the row rather than to the window.
+   // What the day or the week went on, hanging off the mark at the end of its row so that it reads
+   // as belonging to the row rather than to the window.
    function totals(at) {
       const said = page.sheet.totalsOf(at);
       if (said.length === 0)
@@ -114,7 +114,7 @@ Item {
       sums.height = said.length * (sums.lineHeight + 2) - 2 + 2 * sums.padding;
 
       const row = rows.itemAtIndex(at);
-      const spot = row === null ? Qt.point(page.width - 16, 80) : page.mapFromItem(row, row.width - 16, row.height);
+      const spot = row === null ? Qt.point(page.width - 16, 80) : page.mapFromItem(row, row.width - row.markInset, row.height);
       sums.x = Math.max(8, spot.x - sums.width);
 
       // Below the mark, and above it where there is no room below.
@@ -251,6 +251,9 @@ Item {
             // row that closes a panel carries the eight pixels its rounded end is inset by, so what
             // stands on it has the same room as any other row.
             readonly property int closing: row.last && !row.isWeek ? 8 : 0
+            // A day's box is inset 20 pixels, so its mark sits halfway between the figure and the
+            // edge of that box rather than in the column the week's mark takes.
+            readonly property int markInset: row.isDay ? 28 : 16
 
             height: (row.isWeek ? 58 : (row.isDay ? 42 : Math.max(38, said.implicitHeight + 16))) + row.closing
             padding: 0
@@ -521,17 +524,17 @@ Item {
                   }
                }
 
-               // What the week went on, at the end of the row that says what it came to. It is
-               // drawn the way the mark that writes an entry again is: there all the time in the
-               // dimmest of the greys, and lit under the pointer.
+               // What the week or the day went on, at the end of the row that says what it came
+               // to. It is drawn the way the mark that writes an entry again is: there all the time
+               // in the dimmest of the greys, and lit under the pointer.
                Info {
                   id: sum
 
-                  visible: row.isWeek
+                  visible: row.isWeek || row.isDay
                   anchors.right: parent.right
-                  anchors.rightMargin: 16
+                  anchors.rightMargin: row.markInset
                   anchors.verticalCenter: parent.verticalCenter
-                  anchors.verticalCenterOffset: -3
+                  anchors.verticalCenterOffset: number.anchors.verticalCenterOffset
                   size: 17
                   thickness: 1.25
                   colour: asked.containsMouse ? Ink.lit : Ink.edge
