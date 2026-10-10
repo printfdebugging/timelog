@@ -92,6 +92,7 @@ class TimelogTests : public QObject
    void theLogReadsAsWeeksAndDaysNewestFirst();
    void aDayAddsUpTheStretchesItsStampsMeasure();
    void aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain();
+   void aDayGathersOnlyItsOwnMinutes();
 
    void aServerIsNamedForACategory();
    void aServerIsMarkedForSubmitting();
@@ -407,6 +408,20 @@ void TimelogTests::aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain()
 
    // A week with nothing in it has nothing under it either.
    QVERIFY(topTotals({}).empty());
+}
+
+void TimelogTests::aDayGathersOnlyItsOwnMinutes()
+{
+   const SheetDay day = sheetOf(fixtureEntries(), fixtureConfig().chains()).front().days.front();
+   const std::vector<TopTotal> totals = topTotals({ day });
+
+   QCOMPARE(static_cast<int>(totals.size()), 6);
+   QCOMPARE(totals[0].name, std::string("office"));
+   QCOMPARE(totals[0].minutes, 475);
+
+   int whole = 0;
+   for (const auto &one : totals) whole += one.minutes;
+   QCOMPARE(whole, day.minutes);
 }
 
 void TimelogTests::aServerIsMarkedForSubmitting()
