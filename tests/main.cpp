@@ -382,7 +382,7 @@ void TimelogTests::aServerIsNamedForACategory()
 void TimelogTests::aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain()
 {
    const std::vector<SheetWeek> sheet = sheetOf(fixtureEntries(), fixtureConfig().chains());
-   const std::vector<TopTotal> totals = topTotals(sheet.front());
+   const std::vector<TopTotal> totals = topTotals(sheet.front().days);
 
    // Only the first piece counts, so everything under office is office however deep it was
    // written, and the names the log used stand for themselves where the configuration lists none.
@@ -406,7 +406,7 @@ void TimelogTests::aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain()
    QCOMPARE(whole, sheet.front().minutes);
 
    // A week with nothing in it has nothing under it either.
-   QVERIFY(topTotals(SheetWeek()).empty());
+   QVERIFY(topTotals({}).empty());
 }
 
 void TimelogTests::aServerIsMarkedForSubmitting()

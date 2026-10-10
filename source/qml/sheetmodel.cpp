@@ -182,7 +182,7 @@ QVariantList SheetModel::totalsOf(int row) const
                                   { return one.first == week; });
    if (held == theWeeks.end()) return found;
 
-   const std::vector<TopTotal> totals = topTotals(*held);
+   const std::vector<TopTotal> totals = topTotals(held->days);
    const int longest = totals.empty() ? 0 : totals.front().minutes;
 
    for (const auto &one : totals)

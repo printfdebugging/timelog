@@ -26,10 +26,10 @@ void splitEntry(const std::string &text, const std::vector<std::string> &tags, s
       *description = text.substr(best.size() + 2);
 }
 
-std::vector<TopTotal> topTotals(const SheetWeek &week)
+std::vector<TopTotal> topTotals(const std::vector<SheetDay> &days)
 {
    std::vector<TopTotal> found;
-   for (const auto &day : week.days)
+   for (const auto &day : days)
    {
       for (const auto &entry : day.entries)
       {

@@ -60,10 +60,10 @@ struct TopTotal
    int minutes = 0;
 };
 
-// What a week came to under each of the names it was logged under, longest first. Only the first
-// piece of a chain counts, so "office: cool: tile cache" and "office: meeting" are both office,
-// and the lines add up to the week's own total.
-std::vector<TopTotal> topTotals(const SheetWeek &week);
+// What a run of days came to under each of the names it was logged under, longest first. Only the
+// first piece of a chain counts, so "office: cool: tile cache" and "office: meeting" are both
+// office, and the lines add up to the total of the days.
+std::vector<TopTotal> topTotals(const std::vector<SheetDay> &days);
 
 // The tag an entry sits under and what is left of it once that tag has been taken off.
 void splitEntry(const std::string &text, const std::vector<std::string> &tags, std::string *tag, std::string *description);
