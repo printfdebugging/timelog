@@ -127,6 +127,18 @@ Item {
       return true;
    }
 
+   // What the whole log went on, hanging off the mark beside the heading of the window.
+   function totalsOfLog(mark) {
+      const said = page.sheet.totalsOfLog();
+      if (said.length === 0)
+         return false;
+
+      const spot = page.mapFromItem(mark, 0, mark.height);
+      page.hang(said, spot.x, spot.y + 4, spot.y + 4);
+
+      return true;
+   }
+
    // What would be sent for the stretch the row covers: the week for a week, the day for a day
    // and for an entry logged on it. It answers false where the configuration marks no server, so
    // nothing at all happens on a machine that submits nowhere.

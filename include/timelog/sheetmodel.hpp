@@ -83,6 +83,9 @@ class SheetModel : public QAbstractListModel
    // it comes back empty.
    Q_INVOKABLE QVariantList totalsOf(int row) const;
 
+   // The same lines as totalsOf, for every day of the log.
+   Q_INVOKABLE QVariantList totalsOfLog() const;
+
    // The stretch the row covers, as the first and the last day of it. A row of neither kind
    // covers nothing, and both come back empty.
    Q_INVOKABLE QString firstOf(int row) const;

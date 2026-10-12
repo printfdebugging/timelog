@@ -58,6 +58,8 @@ ApplicationWindow {
       }
 
       Label {
+         id: heading
+
          anchors.left: parent.left
          anchors.leftMargin: 24
          anchors.verticalCenter: parent.verticalCenter
@@ -68,6 +70,26 @@ ApplicationWindow {
          font.weight: Font.DemiBold
       }
 
+      Info {
+         id: whole
+
+         anchors.left: heading.right
+         anchors.leftMargin: 10
+         anchors.verticalCenter: parent.verticalCenter
+         size: 17
+         thickness: 1.25
+         colour: wholeAsked.containsMouse ? Ink.lit : Ink.edge
+
+         MouseArea {
+            id: wholeAsked
+
+            anchors.fill: parent
+            anchors.margins: -5
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: sheet.totalsOfLog(whole)
+         }
+      }
    }
 
    Rectangle {

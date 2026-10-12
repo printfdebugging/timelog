@@ -214,6 +214,14 @@ QVariantList SheetModel::totalsOf(int row) const
    return linesOf(days);
 }
 
+QVariantList SheetModel::totalsOfLog() const
+{
+   std::vector<SheetDay> days;
+   for (const auto &week : theWeeks) days.insert(days.end(), week.days.begin(), week.days.end());
+
+   return linesOf(days);
+}
+
 int SheetModel::lineOf(int row) const
 {
    if (row < 0 || row >= static_cast<int>(theRows.size())) return 0;
