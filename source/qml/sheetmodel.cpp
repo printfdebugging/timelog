@@ -7,6 +7,29 @@
 namespace timelog
 {
 
+namespace
+{
+
+QVariantList linesOf(const std::vector<SheetDay> &days)
+{
+   QVariantList found;
+   const std::vector<TopTotal> totals = topTotals(days);
+   const int longest = totals.empty() ? 0 : totals.front().minutes;
+
+   for (const auto &one : totals)
+   {
+      QVariantMap line;
+      line["name"] = QString::fromStdString(one.name);
+      line["spent"] = QString::fromStdString(durationText(one.minutes));
+      // A bar is the row against the longest row, which is the only comparison left to draw.
+      line["share"] = longest > 0 ? static_cast<double>(one.minutes) / longest : 0.0;
+      found.append(line);
+   }
+   return found;
+}
+
+}  // namespace
+
 SheetModel::SheetModel(QObject *parent)
     : QAbstractListModel(parent)
 {
@@ -174,13 +197,12 @@ QString SheetModel::lastOf(int row) const
 
 QVariantList SheetModel::totalsOf(int row) const
 {
-   QVariantList found;
-   if (row < 0 || row >= static_cast<int>(theRows.size())) return found;
+   if (row < 0 || row >= static_cast<int>(theRows.size())) return QVariantList();
 
    const Row &asked = theRows[static_cast<size_t>(row)];
    const auto held = std::find_if(theWeeks.begin(), theWeeks.end(), [&asked](const SheetWeek &one)
                                   { return one.first == asked.week; });
-   if (held == theWeeks.end()) return found;
+   if (held == theWeeks.end()) return QVariantList();
 
    std::vector<SheetDay> days = held->days;
    if (asked.kind == DayRow)
@@ -189,19 +211,7 @@ QVariantList SheetModel::totalsOf(int row) const
       std::erase_if(days, [&date](const SheetDay &one) { return one.date != date; });
    }
 
-   const std::vector<TopTotal> totals = topTotals(days);
-   const int longest = totals.empty() ? 0 : totals.front().minutes;
-
-   for (const auto &one : totals)
-   {
-      QVariantMap line;
-      line["name"] = QString::fromStdString(one.name);
-      line["spent"] = QString::fromStdString(durationText(one.minutes));
-      // A bar is the row against the longest row, which is the only comparison left to draw.
-      line["share"] = longest > 0 ? static_cast<double>(one.minutes) / longest : 0.0;
-      found.append(line);
-   }
-   return found;
+   return linesOf(days);
 }
 
 int SheetModel::lineOf(int row) const
