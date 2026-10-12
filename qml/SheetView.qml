@@ -98,6 +98,19 @@ Item {
       return true;
    }
 
+   // Opens the totals popup with its left edge at x and its top at below, or with its bottom at
+   // above where there is no room below.
+   function hang(said, x, below, above) {
+      page.lines = said;
+
+      // The height is worked out from the lines rather than read off the popup, because what the
+      // popup is going to measure has not been laid out at the moment it has to be placed.
+      sums.height = said.length * (sums.lineHeight + 2) - 2 + 2 * sums.padding;
+      sums.x = Math.max(8, x);
+      sums.y = below + sums.height > page.height ? Math.max(8, above - sums.height) : below;
+      sums.open();
+   }
+
    // What the day or the week went on, hanging off the mark at the end of its row so that it reads
    // as belonging to the row rather than to the window.
    function totals(at) {
@@ -105,23 +118,12 @@ Item {
       if (said.length === 0)
          return false;
 
-      page.lines = said;
       page.current = at;
-
-      // The size is worked out from the lines rather than read off the popup, because what the
-      // popup is going to measure has not been laid out at the moment it has to be placed.
-      sums.width = sums.lineWidth + 2 * sums.padding;
-      sums.height = said.length * (sums.lineHeight + 2) - 2 + 2 * sums.padding;
 
       const row = rows.itemAtIndex(at);
       const spot = row === null ? Qt.point(page.width - 16, 80) : page.mapFromItem(row, row.width - row.markInset, row.height);
-      sums.x = Math.max(8, spot.x - sums.width);
+      page.hang(said, spot.x - sums.width, spot.y + 4, spot.y - (row === null ? 58 : row.height) - 4);
 
-      // Below the mark, and above it where there is no room below.
-      const under = spot.y + 4;
-      const over = spot.y - (row === null ? 58 : row.height) - 4 - sums.height;
-      sums.y = under + sums.height > page.height ? Math.max(8, over) : under;
-      sums.open();
       return true;
    }
 
@@ -623,6 +625,7 @@ Item {
       readonly property int lineWidth: 320
       readonly property int lineHeight: 24
 
+      width: sums.lineWidth + 2 * sums.padding
       padding: 12
       // It holds the keyboard while it stands, so that escape reaches it rather than the page.
       focus: true
