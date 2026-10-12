@@ -4,7 +4,7 @@ export CXX     := clang++
 # The machine this is built on is shared, so the job count is named here rather
 # than left to whatever cmake would pick.
 JOBS ?= 16
-PREFIX ?= install
+PREFIX ?= $(HOME)/.local
 
 # The debug build carries the sanitizers, and the leak checker reports the same
 # three kilobytes of Qt's on every exit. The file names what is the toolkit's, so
