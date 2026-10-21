@@ -27,7 +27,7 @@ Rectangle {
 
    visible: false
    color: Ink.panel
-   radius: 8
+   radius: 0
    border.width: 1
    border.color: Ink.edge
 
@@ -100,7 +100,7 @@ Rectangle {
             font.weight: Font.DemiBold
 
             background: Rectangle {
-               radius: 4
+               radius: 0
                color: !keep.enabled ? Ink.raised : (keep.down ? Qt.darker(Ink.accent, 1.3) : (keep.hovered ? Qt.lighter(Ink.accent, 1.25) : Ink.accent))
             }
 
@@ -122,7 +122,7 @@ Rectangle {
             font.pixelSize: Ink.size
 
             background: Rectangle {
-               radius: 4
+               radius: 0
                color: shut.down ? Ink.strip : (shut.hovered ? Ink.raised : "transparent")
                border.width: 1
                border.color: shut.hovered ? Ink.faint : Ink.edge

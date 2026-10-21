@@ -11,9 +11,11 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 
+#include <fstream>
 #include <string>
 #include <vector>
 
+#include "timelog/calendar.hpp"
 #include "timelog/civil.hpp"
 #include "timelog/config.hpp"
 #include "timelog/log.hpp"
@@ -21,6 +23,7 @@
 #include "timelog/sheet.hpp"
 #include "timelog/store.hpp"
 #include "timelog/submitter.hpp"
+#include "timelog/tasks.hpp"
 
 using namespace timelog;
 
@@ -110,6 +113,16 @@ class TimelogTests : public QObject
    void writingAnEntryPutsItOnTheEndOfTheLog();
    void editingAnEntryLeavesItsStampAlone();
    void removingAnEntryGivesItsTimeToTheOneAfterIt();
+
+   void aWeeklyEventRepeatsOnTheDaysItNames();
+   void anEventMovedOrTakenOutOfARunIsShownOnlyWhereItNowIs();
+   void anEventTitleIsMatchedByItsFirstWord();
+
+   void tasksStandUnderTheirCategoryWithTheOneForNowOnTop();
+   void theLastColonAndSpaceSeparateTheTagsFromTheTask();
+   void aCategoryMostOfWhoseTasksStandHigherComesFirst();
+   void aNewTaskJoinsTheOthersOfItsCategory();
+   void tickingAndRewordingATaskChangesOnlyItsLine();
 };
 
 void TimelogTests::theFixtureIsReadable()
@@ -770,6 +783,176 @@ void TimelogTests::removingAnEntryGivesItsTimeToTheOneAfterIt()
 
    QCOMPARE(minutesOf(store, "reading"), 60);
    QCOMPARE(minutesOf(store, "upkeep: care"), 95);
+}
+
+namespace
+{
+
+const char *weeklyCalendar =
+    "BEGIN:VCALENDAR\n"
+    "BEGIN:VEVENT\n"
+    "UID:standup\n"
+    "DTSTART:20261019T090000\n"
+    "DTEND:20261019T093000\n"
+    "SUMMARY:office: standup\n"
+    "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR\n"
+    "EXDATE:20261023T090000\n"
+    "BEGIN:VALARM\n"
+    "SUMMARY:not the title\n"
+    "END:VALARM\n"
+    "END:VEVENT\n"
+    "BEGIN:VEVENT\n"
+    "UID:standup\n"
+    "RECURRENCE-ID:20261021T090000\n"
+    "DTSTART:20261021T110000\n"
+    "DTEND:20261021T113000\n"
+    "SUMMARY:office: standup, moved\n"
+    "END:VEVENT\n"
+    "END:VCALENDAR\n";
+
+std::time_t localMoment(int day, int hour)
+{
+   std::tm held {};
+   held.tm_year = 2026 - 1900;
+   held.tm_mon = 9;
+   held.tm_mday = day;
+   held.tm_hour = hour;
+   held.tm_isdst = -1;
+   return std::mktime(&held);
+}
+
+}  // namespace
+
+void TimelogTests::aWeeklyEventRepeatsOnTheDaysItNames()
+{
+   const auto events = parseCalendar(weeklyCalendar);
+   QCOMPARE(events.size(), size_t(2));
+   QCOMPARE(events[0].summary, std::string("office: standup"));
+
+   // Monday the 26th and Wednesday the 28th, and nothing on the Tuesday between them.
+   const auto found = occurrences(events, localMoment(26, 0), localMoment(29, 0));
+   QCOMPARE(found.size(), size_t(2));
+   QCOMPARE(found[0].start, localMoment(26, 9));
+   QCOMPARE(found[1].start, localMoment(28, 9));
+   QCOMPARE(found[1].finish - found[1].start, std::time_t(1800));
+}
+
+void TimelogTests::anEventMovedOrTakenOutOfARunIsShownOnlyWhereItNowIs()
+{
+   // The Wednesday of the first week was moved to eleven, and its Friday was taken out.
+   const auto found = occurrences(parseCalendar(weeklyCalendar), localMoment(19, 0), localMoment(24, 0));
+   QCOMPARE(found.size(), size_t(2));
+   QCOMPARE(found[0].start, localMoment(19, 9));
+   QCOMPARE(found[1].start, localMoment(21, 11));
+   QCOMPARE(found[1].summary, std::string("office: standup, moved"));
+}
+
+void TimelogTests::anEventTitleIsMatchedByItsFirstWord()
+{
+   QCOMPARE(firstWord("office: standup"), std::string("office"));
+   QCOMPARE(firstWord("Office standup"), std::string("office"));
+   QCOMPARE(firstWord("  gym"), std::string("gym"));
+}
+
+void TimelogTests::tasksStandUnderTheirCategoryWithTheOneForNowOnTop()
+{
+   const auto tasks = parseTasks(
+       "upkeep: food: buy groceries\n"
+       "# a note, not a task\n"
+       "x office: send the report\n"
+       "office: cool: review the patch\n"
+       "\n"
+       "upkeep: care: call the dentist\n"
+       "office: cool: answer the comments\n"
+       "run 5k\n"
+   );
+   QCOMPARE(tasks.size(), size_t(6));
+   QVERIFY(tasks[1].done);
+   QCOMPARE(tasks[1].text, std::string("office: send the report"));
+
+   // Upkeep stands higher in the file on average, and the task with no tags lowest of all.
+   const auto calm = groupTasks(tasks, {});
+   QCOMPARE(calm.size(), size_t(3));
+   QCOMPARE(calm[0].category, std::string("upkeep"));
+   QCOMPARE(calm[0].sections.size(), size_t(2));
+   QCOMPARE(calm[0].sections[0].name, std::string("food"));
+   QCOMPARE(calm[1].category, std::string("office"));
+   QCOMPARE(calm[2].category, std::string());
+
+   // A meeting called "Office" brings the office tasks to the top. The task with only the one
+   // tag stands under no last tag of its own.
+   const auto busy = groupTasks(tasks, { "Office" });
+   QCOMPARE(busy[0].category, std::string("office"));
+   QVERIFY(busy[0].now);
+   QCOMPARE(busy[0].sections.size(), size_t(2));
+   QCOMPARE(busy[0].sections[0].name, std::string());
+   QVERIFY(busy[0].sections[0].tasks[0].done);
+   QCOMPARE(busy[0].sections[1].name, std::string("cool"));
+   QCOMPARE(busy[0].sections[1].tags, std::string("office: cool"));
+   QCOMPARE(busy[0].sections[1].tasks.size(), size_t(2));
+   QCOMPARE(busy[1].category, std::string("upkeep"));
+}
+
+void TimelogTests::theLastColonAndSpaceSeparateTheTagsFromTheTask()
+{
+   const std::vector<std::string> tags = { "office", "cool" };
+   QCOMPARE(taskTags("office: cool: review the patch"), tags);
+   QCOMPARE(taskEntry("office: cool: review the patch"), std::string("review the patch"));
+   QCOMPARE(taskEntry("office: cool: half past 3:15"), std::string("half past 3:15"));
+   QVERIFY(taskTags("run 5k").empty());
+   QCOMPARE(taskEntry("run 5k"), std::string("run 5k"));
+}
+
+void TimelogTests::aCategoryMostOfWhoseTasksStandHigherComesFirst()
+{
+   // Office has the first line, but most of its tasks stand below those of upkeep.
+   const auto groups = groupTasks(parseTasks(
+       "office: one\n"
+       "upkeep: two\n"
+       "upkeep: three\n"
+       "upkeep: four\n"
+       "office: five\n"
+       "office: six\n"
+   ), {});
+   QCOMPARE(groups[0].category, std::string("upkeep"));
+   QCOMPARE(groups[1].category, std::string("office"));
+}
+
+void TimelogTests::aNewTaskJoinsTheOthersOfItsCategory()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "office: one\nupkeep: two\noffice: three\nreading: four\n";
+   }
+
+   QVERIFY(addTask(path, "office: five"));
+   QVERIFY(addTask(path, "exercise: six"));
+
+   std::vector<std::string> said;
+   for (const auto &task : readTasks(path)) said.push_back(task.text);
+   const std::vector<std::string> wanted = { "office: one", "upkeep: two", "office: three", "office: five", "reading: four", "exercise: six" };
+   QCOMPARE(said, wanted);
+}
+
+void TimelogTests::tickingAndRewordingATaskChangesOnlyItsLine()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "office: one\nupkeep: two\n";
+   }
+
+   QVERIFY(setTaskDone(path, 2, true));
+   QVERIFY(editTask(path, 2, "upkeep: care: two, done"));
+   QCOMPARE(readTasks(path)[1].text, std::string("upkeep: care: two, done"));
+   QVERIFY(readTasks(path)[1].done);
+   QVERIFY(setTaskDone(path, 2, false));
+   QVERIFY(!readTasks(path)[1].done);
+   QVERIFY(removeTask(path, 1));
+   QCOMPARE(readTasks(path).size(), size_t(1));
 }
 
 // A guiless main rather than an appless one, because the wire cases need an event loop to run

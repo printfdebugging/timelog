@@ -1,4 +1,5 @@
-// The window: the timesheet, the row that writes an entry, and the panels that open over them.
+// The window: the timesheet and the row that writes an entry on the left half, the calendar over
+// the task list on the right half, and the panels that open over them.
 
 import QtQuick
 import QtQuick.Controls
@@ -9,8 +10,8 @@ ApplicationWindow {
 
    property alias controller: sheet.controller
 
-   width: 1060
-   height: 780
+   width: 1680
+   height: 1000
    visible: true
    title: "timelog"
    color: Ink.page
@@ -36,19 +37,25 @@ ApplicationWindow {
    palette.highlightedText: Ink.bright
    palette.mid: Ink.edge
    palette.midlight: Ink.rule
-   palette.dark: Ink.panel
+   // The Basic style draws the edge of a tooltip in this colour, so a tooltip is a square of the
+   // popup ground with a thin edge, the way a completion popup is.
+   palette.dark: Ink.edge
    palette.light: Ink.edge
    palette.shadow: Ink.page
    palette.toolTipBase: Ink.raised
    palette.toolTipText: Ink.text
+
+   // Every control takes the one face from here, a tooltip and a menu among them.
+   font.family: Ink.face
+   font.pixelSize: Ink.small
 
    Controller {
       id: log
    }
 
    header: Rectangle {
-      height: 52
-      color: Ink.raised
+      height: Ink.line + 8
+      color: Ink.page
 
       Rectangle {
          anchors.bottom: parent.bottom
@@ -63,10 +70,10 @@ ApplicationWindow {
          anchors.left: parent.left
          anchors.leftMargin: 24
          anchors.verticalCenter: parent.verticalCenter
-         text: "Timelog"
+         text: "timelog"
          color: Ink.text
          font.family: Ink.face
-         font.pixelSize: Ink.size + 3
+         font.pixelSize: Ink.size
          font.weight: Font.DemiBold
       }
 
@@ -90,33 +97,20 @@ ApplicationWindow {
             onClicked: sheet.totalsOfLog(whole)
          }
       }
-   }
 
-   Rectangle {
-      id: bar
-
-      anchors.bottom: parent.bottom
-      width: parent.width
-      height: 32
-      color: Ink.raised
-
-      Rectangle {
-         width: parent.width
-         height: 1
-         color: Ink.edge
-      }
-
+      // The keys, and in their place whatever the window has to say: trouble with the files, or
+      // what came back from a submission, which stands until the next one is asked for.
       Text {
-         id: keyList
-
-         anchors.left: parent.left
-         anchors.leftMargin: 12
+         anchors.left: whole.right
+         anchors.leftMargin: 24
+         anchors.right: parent.right
+         anchors.rightMargin: 24
          anchors.verticalCenter: parent.verticalCenter
+         horizontalAlignment: Text.AlignRight
+         elide: Text.ElideLeft
          text: {
             if (log.error.length > 0)
                return log.error;
-            // What came back from a submission is said here, where the window says everything
-            // else it has to say, and stands until the next one is asked for.
             if (log.submission.outcome.length > 0)
                return log.submission.outcome;
             return "a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
@@ -128,22 +122,6 @@ ApplicationWindow {
                return log.submission.outcomeGood ? Ink.good : Ink.bad;
             return Ink.faint;
          }
-         font.family: Ink.face
-         font.pixelSize: Ink.small
-      }
-
-      Text {
-         // A long path is cut in the middle rather than allowed to run over the keys, which keeps
-         // the start of the directory and the name of it both readable.
-         anchors.left: keyList.right
-         anchors.leftMargin: 24
-         anchors.right: parent.right
-         anchors.rightMargin: 12
-         anchors.verticalCenter: parent.verticalCenter
-         horizontalAlignment: Text.AlignRight
-         elide: Text.ElideMiddle
-         text: log.directory
-         color: Ink.edge
          font.family: Ink.face
          font.pixelSize: Ink.small
       }
@@ -164,11 +142,59 @@ ApplicationWindow {
       SheetView {
          id: sheet
 
-         anchors.fill: parent
-         anchors.bottomMargin: bar.height
+         anchors.left: parent.left
+         anchors.top: parent.top
+         anchors.bottom: parent.bottom
+         width: Math.round(parent.width / 2)
          controller: log
 
          onKeyboard: keys.forceActiveFocus()
+      }
+
+      Rectangle {
+         id: split
+
+         anchors.left: sheet.right
+         anchors.top: parent.top
+         anchors.bottom: sheet.bottom
+         width: 1
+         color: Ink.edge
+      }
+
+      CalendarPane {
+         id: calendar
+
+         anchors.left: split.right
+         anchors.right: parent.right
+         anchors.top: parent.top
+         height: Math.round(sheet.height / 2)
+         planner: log.planner
+      }
+
+      Rectangle {
+         id: across
+
+         anchors.left: calendar.left
+         anchors.right: parent.right
+         anchors.top: calendar.bottom
+         height: 1
+         color: Ink.edge
+      }
+
+      // A ticked task goes to the row that writes an entry, so the next thing to type is what
+      // was done.
+      TaskPane {
+         anchors.left: calendar.left
+         anchors.right: parent.right
+         anchors.top: across.bottom
+         anchors.bottom: sheet.bottom
+         controller: log
+         planner: log.planner
+
+         onTicked: function (text) {
+            sheet.write(text);
+         }
+         onFinished: keys.forceActiveFocus()
       }
 
       Keys.onPressed: function (event) {
@@ -183,6 +209,7 @@ ApplicationWindow {
             break;
          case Qt.Key_R:
             log.reload();
+            log.planner.refresh();
             break;
          case Qt.Key_A:
             sheet.focusTag();
@@ -224,7 +251,7 @@ ApplicationWindow {
 
       background: Rectangle {
          color: Ink.panel
-         radius: 8
+         radius: 0
          border.width: 1
          border.color: Ink.edge
       }
@@ -256,7 +283,7 @@ ApplicationWindow {
                font.weight: Font.DemiBold
 
                background: Rectangle {
-                  radius: 4
+                  radius: 0
                   color: go.down ? Qt.darker(Ink.accent, 1.3) : (go.hovered ? Qt.lighter(Ink.accent, 1.25) : Ink.accent)
                }
 
@@ -277,7 +304,7 @@ ApplicationWindow {
                font.pixelSize: Ink.size
 
                background: Rectangle {
-                  radius: 4
+                  radius: 0
                   color: stop.down ? Ink.strip : (stop.hovered ? Ink.raised : "transparent")
                   border.width: 1
                   border.color: stop.hovered ? Ink.faint : Ink.edge

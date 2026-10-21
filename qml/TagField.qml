@@ -17,6 +17,10 @@ TextField {
    // What was last taken from the list, so taking it does not put the list straight back up.
    property string took: ""
 
+   // What is put after a chain once it is taken. With ": " the next piece of the chain can be
+   // typed straight away.
+   property string joiner: ""
+
    // Escape with nothing on offer, and tab with nothing left to complete, which is the way on to
    // the next field.
    signal cancelled
@@ -26,6 +30,9 @@ TextField {
    font.family: Ink.face
    font.pixelSize: Ink.size
    selectByMouse: true
+   background: Underline {
+      focused: field.activeFocus
+   }
 
    function take() {
       field.forceActiveFocus();
@@ -108,8 +115,8 @@ TextField {
       } else if (event.key === Qt.Key_Tab) {
          const one = field.marked();
          if (one.length > 0) {
-            field.took = one;
-            field.text = one;
+            field.took = one + field.joiner;
+            field.text = one + field.joiner;
             field.cursorPosition = field.text.length;
             // Nothing is on offer once it has been taken, so the next tab is the way on rather
             // than the same completion again.
@@ -130,9 +137,9 @@ TextField {
       widest: Math.max(field.width, field.Window.width - field.mapToItem(null, 0, 0).x - 24)
 
       onTaken: function (said) {
-         field.took = said;
-         field.text = said;
-         field.cursorPosition = said.length;
+         field.took = said + field.joiner;
+         field.text = said + field.joiner;
+         field.cursorPosition = field.text.length;
          choices.dismiss();
       }
    }

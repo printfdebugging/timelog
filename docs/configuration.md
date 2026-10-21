@@ -1,14 +1,16 @@
 # The configuration
 
 Everything the application reads lives in one directory, named by the `LOGS_HOME` environment
-variable. Two files sit in it.
+variable. These files sit in it.
 
     log.txt       what happened
     config.toml   what the names in the log stand for
+    tasks.txt     what there is to do
+    calendar.ics  what is planned, where the configuration names no calendar of its own
 
 `docs/config.example.toml` is a working configuration to copy into that directory. Running the
-application against a directory that has no `config.toml` reports so on the bar along the bottom
-and draws nothing.
+application against a directory that has no `config.toml` reports so at the right of the strip along
+the top and draws nothing.
 
 ## log.txt
 
@@ -28,6 +30,32 @@ An entry that runs through midnight is two entries, split at midnight. The eveni
 the day it began and the morning part to the day it ended. An entry ending exactly at midnight is
 the last of the day it ran in, drawn as `24:00`.
 
+## tasks.txt
+
+One task a line, written as tags and then the task, each piece separated from the next by a colon
+and a space: `office: cool: review the patch`. The last `: ` separates the tags from the task, so a
+colon with no space after it, as in `3:15`, stays part of the words. A line with no `: ` is a task
+with no tags. A line that opens with `x ` is a task that is done. Blank lines and lines that open
+with `#` are left alone.
+
+The list reads as an outline. The first tag is a heading, the last tag a heading under it, and
+the task an item with a box to tick. A task with only the one tag stands straight under the first
+heading, ahead of the headings under it. A heading stands above another when its tasks, on
+average, stand higher in the file.
+
+A first tag that is the first word of an event going on now in the calendar stands at the top, so
+a meeting called `office: standup` or `Office standup` brings up the office tasks.
+
+Ticking a task marks its line done and splits it at the last `: `: the tags go in the tag field
+and the task in the description, ready to be logged. The `+` beside a heading starts the field at
+the top with its tags, and tab there completes a tag and adds the `: ` after it. A double click on
+a task opens its whole line for changing in place.
+
+## The calendar
+
+The next three days, read from iCalendar files. Where the configuration names none, the file is
+`calendar.ics` in the directory.
+
 ## config.toml
 
 ### tasks
@@ -39,6 +67,14 @@ rest of the line is the description. A category listing nothing stands on its ow
     [tasks]
     office = ["cool"]
     upkeep = ["food", "care"]
+
+### calendar
+
+The iCalendar files the calendar is drawn from, each marked in a colour of its own. A path may
+open with `~/`.
+
+    [calendar]
+    files = ["~/.local/share/calendar/personal.ics", "~/.local/share/calendar/work.ics"]
 
 ### server
 
@@ -159,7 +195,8 @@ What goes on the wire is one `POST` (or whatever `method` says) to `url`, with t
 `application/x-www-form-urlencoded`: one field per day, named by the date and holding that day's
 lines. `auth_header` goes in the `Authorization` header. That is what the editor plugins send.
 
-The outcome goes along the bottom bar, where the window says everything else it has to say: what
+The outcome goes at the right of the strip along the top, where the window says everything else
+it has to say: what
 was sent and where, or what went wrong and the HTTP status where the far end gave one. It stands
 until the next report is asked for. **Nothing is called sent unless the reply said so.** A
 reply that never arrives is not a success, and neither is a 500.

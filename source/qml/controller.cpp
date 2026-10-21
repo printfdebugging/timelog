@@ -6,6 +6,8 @@
 #include <QClipboard>
 #include <QGuiApplication>
 
+#include <algorithm>
+
 namespace timelog
 {
 
@@ -14,6 +16,7 @@ Controller::Controller(QObject *parent)
     , theStore(Store::homeFromEnvironment())
     , theSheet(std::make_unique<SheetModel>())
     , theSubmission(std::make_unique<Submission>())
+    , thePlanner(std::make_unique<Planner>())
 {
    reload();
 }
@@ -37,7 +40,15 @@ void Controller::reload()
 {
    theStore.reload();
    refill(true);
+   plan();
    emit changed();
+}
+
+void Controller::plan()
+{
+   std::vector<std::string> calendars = theStore.config().calendars;
+   if (calendars.empty()) calendars.push_back(theStore.pathOf("calendar.ics"));
+   thePlanner->setFiles(calendars, theStore.pathOf("tasks.txt"));
 }
 
 void Controller::refill(bool reread)
@@ -100,8 +111,12 @@ QString Controller::sinceText() const
 
 QStringList Controller::matchingChains(const QString &typed) const
 {
+   std::vector<std::string> choices = theStore.config().chains();
+   for (const auto &one : thePlanner->chains())
+      if (std::find(choices.begin(), choices.end(), one) == choices.end()) choices.push_back(one);
+
    QStringList held;
-   for (const auto &one : matching(theStore.config().chains(), typed.toStdString())) held.append(QString::fromStdString(one));
+   for (const auto &one : matching(choices, typed.toStdString())) held.append(QString::fromStdString(one));
    return held;
 }
 
@@ -117,6 +132,7 @@ QString Controller::saveConfig(const QString &text)
 
    // Everything on the page is worked out from the file, so everything is worked out again.
    refill(true);
+   plan();
    emit changed();
    return QString();
 }

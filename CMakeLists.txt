@@ -43,8 +43,8 @@ target_compile_options(timelog-flags INTERFACE
 )
 
 # Everything that can be measured without a display: the parser, the box state machine, the
-# timeline layout, the month and year grids and the report.
-set(CORE_SOURCES civil.cpp config.cpp log.cpp sheet.cpp report.cpp store.cpp)
+# timeline layout, the month and year grids, the report, the calendar and the task list.
+set(CORE_SOURCES calendar.cpp civil.cpp config.cpp log.cpp sheet.cpp report.cpp store.cpp tasks.cpp)
 list(TRANSFORM CORE_SOURCES PREPEND source/core/)
 add_library(timelog-core STATIC "${CORE_SOURCES}")
 target_include_directories(timelog-core PUBLIC
@@ -65,9 +65,9 @@ target_link_libraries(timelog-net PRIVATE timelog-flags)
 
 # The models the interface reads. They hold no arithmetic of their own; every number in them comes
 # out of timelog-core.
-set(MODEL_SOURCES controller.cpp sheetmodel.cpp submission.cpp)
+set(MODEL_SOURCES controller.cpp planner.cpp sheetmodel.cpp submission.cpp)
 list(TRANSFORM MODEL_SOURCES PREPEND source/qml/)
-set(MODEL_HEADERS controller.hpp sheetmodel.hpp submission.hpp)
+set(MODEL_HEADERS controller.hpp planner.hpp sheetmodel.hpp submission.hpp)
 list(TRANSFORM MODEL_HEADERS PREPEND include/timelog/)
 qt_add_library(timelog-models STATIC "${MODEL_SOURCES}" "${MODEL_HEADERS}")
 target_include_directories(timelog-models PUBLIC
@@ -89,7 +89,6 @@ qt_add_qml_module(timelog-models
    QML_FILES
       qml/Main.qml
       qml/Chevron.qml
-      qml/SquareText.qml
       qml/ClipboardList.qml
       qml/CloudUpload.qml
       qml/Info.qml
@@ -99,6 +98,9 @@ qt_add_qml_module(timelog-models
       qml/TagField.qml
       qml/Ink.qml
       qml/ChoiceList.qml
+      qml/CalendarPane.qml
+      qml/TaskPane.qml
+      qml/Underline.qml
 )
 
 qt_add_executable(timelog source/app/main.cpp)

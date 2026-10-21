@@ -10,6 +10,7 @@
 
 #include <memory>
 
+#include "timelog/planner.hpp"
 #include "timelog/sheetmodel.hpp"
 #include "timelog/submission.hpp"
 #include "timelog/store.hpp"
@@ -28,6 +29,7 @@ class Controller : public QObject
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
    Q_PROPERTY(timelog::SheetModel *sheet READ sheet CONSTANT)
    Q_PROPERTY(timelog::Submission *submission READ submission CONSTANT)
+   Q_PROPERTY(timelog::Planner *planner READ planner CONSTANT)
 
    public:
    explicit Controller(QObject *parent = nullptr);
@@ -48,6 +50,10 @@ class Controller : public QObject
    {
       return theSubmission.get();
    }
+   Planner *planner() const
+   {
+      return thePlanner.get();
+   }
 
    // Reads the three files again and fills the models.
    Q_INVOKABLE void reload();
@@ -66,7 +72,8 @@ class Controller : public QObject
    Q_INVOKABLE QString sinceText() const;
 
    // The chains that hold what was typed, wherever they hold it, longest-matching first. The one
-   // list, matched the one way, for the entry field and the panel alike.
+   // list, matched the one way, for the entry field, the task field and the panel alike. It holds
+   // the chains the configuration lists and then the ones the tasks open with.
    Q_INVOKABLE QStringList matchingChains(const QString &typed) const;
 
    // The configuration as it stands, and putting it back. Saving answers with an empty string
@@ -84,11 +91,16 @@ class Controller : public QObject
    // Reread says whether the log itself changed, since only then is the chart gathered again.
    void refill(bool reread);
 
+   // Points the planner at the calendars the configuration names, or at calendar.ics in the
+   // directory where it names none, and at tasks.txt in the directory.
+   void plan();
+
    Store theStore;
    QStringList theChains;
 
    std::unique_ptr<SheetModel> theSheet;
    std::unique_ptr<Submission> theSubmission;
+   std::unique_ptr<Planner> thePlanner;
 };
 
 }  // namespace timelog

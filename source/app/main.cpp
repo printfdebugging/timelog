@@ -31,14 +31,11 @@
 namespace
 {
 
-// The Fluent style ships with Qt 6.8 and later, and gives the same look on every platform. A
-// build of Qt without it falls back to the one style that is always there.
+// The Basic style draws a control as a plain square in the colours of the palette, so with the
+// page's own colours and one monospaced face the window reads as a text editor in a terminal.
 void chooseStyle()
 {
-   const QDir styles(QLibraryInfo::path(QLibraryInfo::QmlImportsPath) + "/QtQuick/Controls");
-   const bool fluent = styles.exists("FluentWinUI3");
-   QQuickStyle::setStyle(fluent ? "FluentWinUI3" : "Basic");
-   QQuickStyle::setFallbackStyle("Basic");
+   QQuickStyle::setStyle("Basic");
 }
 
 // Presses a key on the page before it is grabbed, so a key that has to reach the page through

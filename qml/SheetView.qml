@@ -31,6 +31,10 @@ Item {
       bar.take();
    }
 
+   function write(tag) {
+      bar.begin(tag);
+   }
+
    // Everything the page can do, named once, so a key and the control printed with it cannot come
    // apart.
    function activate(what) {
@@ -261,15 +265,16 @@ Item {
             readonly property bool marked: page.current === row.index
 
             width: rows.width
-            // An entry is as tall as its words need, so a long one wraps rather than being cut. The
-            // row that closes a panel carries the eight pixels its rounded end is inset by, so what
-            // stands on it has the same room as any other row.
+            // The row that closes a panel carries the eight pixels of room left under a panel, so
+            // what stands on it has the same room as any other row.
             readonly property int closing: row.last && !row.isWeek ? 8 : 0
             // A day's box is inset 20 pixels, so its mark sits halfway between the figure and the
             // edge of that box rather than in the column the week's mark takes.
             readonly property int markInset: row.isDay ? 28 : 16
 
-            height: (row.isWeek ? 58 : (row.isDay ? 42 : Math.max(38, said.implicitHeight + 16))) + row.closing
+            // Every row is one line of text tall, a week as much as an entry, so the page reads
+            // as a terminal does.
+            height: Ink.line + row.closing
             padding: 0
             hoverEnabled: true
 
@@ -302,109 +307,33 @@ Item {
                words.selectAll();
             }
 
-            // A week is a panel standing off the page, and everything under it stands on that
-            // panel. The corners are rounded at the two ends of a panel and square where one row
-            // runs into the next.
-            background: Item {
-               // The panel a day's own box stands on, which has to be drawn behind it now that the
-               // box no longer covers the width of the row.
-               Rectangle {
-                  anchors.fill: parent
-                  visible: row.isDay
-                  color: Ink.panel
-               }
-
-               // A day is a box of its own standing on the panel, inset the way the line between two
-               // entries is, rather than a band running the whole width of it.
-               Rectangle {
-                  anchors.fill: parent
-                  anchors.bottomMargin: row.last ? 8 : 0
-                  anchors.leftMargin: row.isDay ? 20 : 0
-                  anchors.rightMargin: row.isDay ? 20 : 0
-                  radius: row.isDay ? 0 : 8
-                  color: {
-                     if (row.isWeek)
-                        return (row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel;
-                     if (row.isDay)
-                        return Ink.strip;
-                     return (row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel;
-                  }
-               }
-
-               // The rounding belongs to the ends of the panel, so the inside corners are covered
-               // back up rather than drawn round.
-               Rectangle {
-                  anchors.left: parent.left
-                  anchors.right: parent.right
-                  anchors.top: parent.top
-                  height: 8
-                  visible: !row.isWeek && !row.isDay
-                  color: (row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel
-               }
-
-               Rectangle {
-                  anchors.left: parent.left
-                  anchors.right: parent.right
-                  anchors.bottom: parent.bottom
-                  anchors.bottomMargin: row.last ? 8 : 0
-                  height: 8
-                  visible: !row.last && !row.isDay
-                  color: row.isWeek || !row.isDay
-                     ? ((row.hovered && page.pointing) || row.marked ? Ink.raised : Ink.panel)
-                     : Ink.strip
-               }
-
-               // The line between two entries of a day, which is what keeps a run of them
-               // readable without a box around each.
-               Rectangle {
-                  anchors.left: parent.left
-                  anchors.right: parent.right
-                  anchors.bottom: parent.bottom
-                  anchors.leftMargin: 20
-                  anchors.rightMargin: 20
-                  height: 1
-                  visible: (row.isEntry && row.divides) || row.isDay
-                  color: Ink.edge
-               }
-
-               // The cursor, which is what the keyboard is standing on.
-               Rectangle {
-                  anchors.left: parent.left
-                  anchors.top: parent.top
-                  anchors.bottom: parent.bottom
-                  anchors.bottomMargin: row.last ? 8 : 0
-                  width: 3
-                  visible: row.marked
-                  color: Ink.lit
-               }
+            // The line the cursor or the pointer is on is lit across the whole row, the way an
+            // editor lights its current line. Every other row is the page.
+            background: Rectangle {
+               anchors.fill: parent
+               anchors.bottomMargin: row.closing
+               color: (row.hovered && page.pointing) || row.marked ? Ink.raised : "transparent"
             }
 
             contentItem: Item {
 
-               // A week opens and closes by the mark at its left, which says which way it is now.
-               Chevron {
-                  id: chevron
-
-                  visible: row.isWeek
-                  x: 20
-                  anchors.verticalCenter: parent.verticalCenter
-                  anchors.verticalCenterOffset: -3
-                  open: row.open
-                  colour: (row.hovered && page.pointing) || row.marked ? Ink.text : Ink.faint
-               }
-
-               // A week names itself in the middle of its own panel, which is where a heading
-               // belongs when the row is a heading and nothing else.
+               // The page reads as an outline: a week is a heading of the first level, a day a
+               // heading of the second set in under it, and an entry an item of a list set in under
+               // its day. Each heading opens with the bullet of its level in place of its stars,
+               // and a closed week ends in three dots, the way a folded heading does in an
+               // outline.
                Label {
                   id: title
 
                   visible: row.isWeek
-                  anchors.centerIn: parent
-                  anchors.verticalCenterOffset: -3
-                  text: row.title
-                  color: Ink.bright
+                  x: 20
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: Math.max(0, number.x - x - 16)
+                  elide: Text.ElideRight
+                  text: "\u25C9 " + row.title + (row.open ? "" : " ...")
+                  color: Ink.level1
                   font.family: Ink.face
-                  font.pixelSize: Ink.size + 3
+                  font.pixelSize: Ink.size
                   font.weight: Font.DemiBold
                }
 
@@ -412,46 +341,35 @@ Item {
                   id: name
 
                   visible: row.isDay
-                  x: 34
+                  x: 36
                   anchors.verticalCenter: parent.verticalCenter
-                  text: row.title
-                  color: Ink.text
+                  text: "\u25CB " + row.title
+                  color: Ink.level2
                   font.family: Ink.face
-                  font.pixelSize: Ink.small
+                  font.pixelSize: Ink.size
                   font.weight: Font.DemiBold
+               }
+
+               Label {
+                  visible: row.isEntry && !row.changing
+                  x: 64
+                  anchors.verticalCenter: parent.verticalCenter
+                  anchors.verticalCenterOffset: -row.closing / 2
+                  text: "-"
+                  color: Ink.faint
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size
                }
 
                // What the entry was filed under, and then what was done. The tag stands in a
                // column of its own, so a run of descriptions reads down the page as one column
                // however long the tags beside them are.
-               SquareText {
-                  id: again
-
-                  visible: row.isEntry && !row.changing
-                  x: 20
-                  size: 15
-                  thickness: 1.25
-                  anchors.verticalCenter: parent.verticalCenter
-                  anchors.verticalCenterOffset: -row.closing / 2
-                  colour: repeat.containsMouse ? Ink.lit : Ink.edge
-
-                  MouseArea {
-                     id: repeat
-
-                     anchors.fill: parent
-                     anchors.margins: -4
-                     hoverEnabled: true
-                     cursorShape: Qt.PointingHandCursor
-                     onClicked: page.controller.addEntry(row.tag.length > 0 ? row.tag + ": " + row.title : row.title)
-                  }
-               }
-
                Label {
                   id: filed
 
                   visible: row.isEntry && !row.changing
-                  x: 44
-                  width: 200
+                  x: 84
+                  width: 170
                   anchors.verticalCenter: parent.verticalCenter
                   anchors.verticalCenterOffset: -row.closing / 2
                   elide: Text.ElideRight
@@ -469,7 +387,7 @@ Item {
                   width: Math.max(0, number.x - x - 16)
                   anchors.verticalCenter: parent.verticalCenter
                   anchors.verticalCenterOffset: -row.closing / 2
-                  wrapMode: Text.WordWrap
+                  elide: Text.ElideRight
                   text: row.title
                   color: Ink.text
                   font.family: Ink.face
@@ -486,6 +404,9 @@ Item {
                   maximumLength: 255
                   font.family: Ink.face
                   font.pixelSize: Ink.size
+                  background: Underline {
+                     focused: words.activeFocus
+                  }
 
                   Keys.onPressed: function (event) {
                      if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -515,13 +436,13 @@ Item {
                   anchors.right: parent.right
                   anchors.rightMargin: 52
                   anchors.verticalCenter: parent.verticalCenter
-                  anchors.verticalCenterOffset: row.isWeek ? -3 : -row.closing / 2
+                  anchors.verticalCenterOffset: row.isWeek ? 0 : -row.closing / 2
                   spacing: 8
 
                   Label {
                      anchors.baseline: total.baseline
                      visible: !row.isEntry
-                     text: row.isWeek ? "Total time logged in:" : "Total:"
+                     text: "total"
                      color: Ink.faint
                      font.family: Ink.face
                      font.pixelSize: Ink.small
@@ -644,7 +565,7 @@ Item {
       closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside | Popup.CloseOnReleaseOutside
 
       background: Rectangle {
-         radius: 10
+         radius: 0
          color: Ink.raised
          border.width: 1
          border.color: Ink.edge
@@ -711,11 +632,11 @@ Item {
    Menu {
       id: menu
 
-      // Two short rows rather than the tall ones a menu of many items wants, and corners of the
-      // roundness the panels on the page are drawn with.
+      // Two short rows rather than the tall ones a menu of many items wants, in a square box like
+      // every other popup on the page.
       background: Rectangle {
          implicitWidth: 180
-         radius: 6
+         radius: 0
          color: Ink.raised
          border.width: 1
          border.color: Ink.edge
@@ -737,7 +658,7 @@ Item {
             Rectangle {
                anchors.fill: parent
                anchors.margins: 3
-               radius: 4
+               radius: 0
                color: item.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
             }
 

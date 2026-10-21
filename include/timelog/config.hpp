@@ -30,6 +30,9 @@ struct Config
 {
    std::map<std::string, std::vector<std::string>> tasks;
    std::vector<ServerTarget> servers;
+   // The iCalendar files the calendar is drawn from, with a leading "~/" already turned into the
+   // home directory. Empty where the configuration names none.
+   std::vector<std::string> calendars;
 
    // Every chain that may be completed, as "category: task", with a category that lists nothing
    // standing on its own.

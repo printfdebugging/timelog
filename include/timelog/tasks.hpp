@@ -1,0 +1,77 @@
+// Reading and changing tasks.txt, the list of things to do.
+//
+// Each line is one task, written as tags and then the task itself, each piece separated from the
+// next by a colon and a space: "office: cool: review the patch". The last ": " separates the tags
+// from the task, so that line has the tags "office" and "cool" and the task "review the patch". A
+// line with no ": " is a task with no tags. A line that opens with "x " is a task that is done.
+// Blank lines and lines that open with "#" are not tasks.
+
+#pragma once
+
+#include <string>
+#include <vector>
+
+namespace timelog
+{
+
+struct Task
+{
+   // The line of tasks.txt the task was read from, counting from one.
+   int line = 0;
+   // The whole line, tags and task, without the mark that says it is done.
+   std::string text;
+   bool done = false;
+};
+
+// The tasks under one first tag that share a last tag.
+struct TaskSection
+{
+   // The last tag, and empty for the tasks that have only the one tag.
+   std::string name;
+   // The tags of the first task in the section, joined by ": ".
+   std::string tags;
+   // The open tasks first and then the done ones, each in the order of the file.
+   std::vector<Task> tasks;
+};
+
+// The tasks that share a first tag.
+struct TaskGroup
+{
+   // The first tag as the first task under it writes it, and empty for the tasks with no tags.
+   std::string category;
+   // True where the first tag is the first word of an event happening now.
+   bool now = false;
+   std::vector<TaskSection> sections;
+};
+
+std::vector<Task> parseTasks(const std::string &contents);
+std::vector<Task> readTasks(const std::string &path);
+
+// The tags of a task, first to last, and the task itself.
+std::vector<std::string> taskTags(const std::string &text);
+std::string taskEntry(const std::string &text);
+
+// The tasks under their first tag, and under that, their last tag.
+//
+// A group that matches one of the given words comes first. A first tag matches a word when the
+// two are the same apart from case. Otherwise one group comes before another when, on average,
+// its tasks stand higher in the file, so a group most of whose tasks are written above the tasks
+// of another is listed above it. Inside a group, the tasks with only the first tag come first,
+// and the sections after them are ordered the same way as the groups.
+std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks, const std::vector<std::string> &nowWords);
+
+// Marks the task on that line as done or as open again.
+bool setTaskDone(const std::string &path, int line, bool done);
+
+// Puts new words on the task on that line. A task that was done stays done.
+bool editTask(const std::string &path, int line, const std::string &text);
+
+// Puts a new open task in the file. It goes under the last task with the same tags, or failing
+// that under the last task with the same first tag, so tasks that belong together stay together.
+// It goes at the end of the file where no task shares its first tag.
+bool addTask(const std::string &path, const std::string &text);
+
+// Takes the line out of the file.
+bool removeTask(const std::string &path, int line);
+
+}  // namespace timelog

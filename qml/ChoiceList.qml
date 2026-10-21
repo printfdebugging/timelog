@@ -91,10 +91,12 @@ Popup {
       return choices.names[list.currentIndex];
    }
 
+   // A square of the popup ground with a thin edge, the way a completion menu stands in an
+   // editor in a terminal.
    background: Rectangle {
-      color: Ink.panel
+      color: Ink.raised
       border.width: 1
-      border.color: Ink.faint
+      border.color: Ink.edge
    }
 
    ListView {
@@ -112,11 +114,11 @@ Popup {
          required property string modelData
 
          width: list.width
-         height: 22
+         height: 24
 
          Rectangle {
             anchors.fill: parent
-            color: Ink.faint
+            color: Ink.accent
             visible: list.currentIndex === row.index
          }
 
@@ -128,7 +130,7 @@ Popup {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: row.modelData
-            color: list.currentIndex === row.index ? Ink.page : Ink.text
+            color: list.currentIndex === row.index ? Ink.bright : Ink.text
             font.family: Ink.figures
             font.pixelSize: Ink.size - 1
          }

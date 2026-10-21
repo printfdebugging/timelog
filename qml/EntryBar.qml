@@ -1,4 +1,4 @@
-// The one row that writes an entry: what it was, in a word and in a sentence, and the button that
+// The two lines that write an entry: what it was, in a word and in a sentence, and the button that
 // puts it on the end of the log.
 //
 // An entry is stamped with the moment it is saved, so there is no date to pick and no length to
@@ -21,7 +21,7 @@ Rectangle {
    signal dismissed
 
    color: Ink.page
-   implicitHeight: 96
+   implicitHeight: 2 * Ink.line + 28
 
    // An entry says what was done, so there is nothing to write without words. The tag may be left
    // off; the description may not.
@@ -29,6 +29,21 @@ Rectangle {
 
    function take() {
       tag.take();
+   }
+
+   // Splits a chain at its last colon and space: what stands before it goes in the tag field and
+   // what follows it in the description, with the keyboard at the end of the description.
+   // "office: cool: review the patch" becomes "office: cool" and "review the patch". A chain with
+   // no colon and space is a description on its own.
+   function begin(chain) {
+      const at = chain.lastIndexOf(": ");
+      const name = at < 0 ? "" : chain.substring(0, at).trim();
+      const words = at < 0 ? chain.trim() : chain.substring(at + 2).trim();
+      tag.took = name;
+      tag.text = name;
+      sentence.text = words;
+      sentence.forceActiveFocus();
+      sentence.cursorPosition = sentence.text.length;
    }
 
    function save() {
@@ -76,73 +91,76 @@ Rectangle {
       color: Ink.rule
    }
 
-   RowLayout {
+   // Two lines, each opening with a word that says what goes on it, the way an editor asks for
+   // something at the bottom of its window. The tag and the day go on the first, and what was done,
+   // what it is worth and the button that writes it on the second.
+   // What stands at the right of each line is the same width on both, so the two fields under
+   // the prompts start and end in the same columns.
+   readonly property int tail: 170
+
+   component Prompt: Label {
+      Layout.preferredWidth: 48
+      Layout.preferredHeight: Ink.line
+      verticalAlignment: Text.AlignVCenter
+      color: Ink.faint
+      font.family: Ink.face
+      font.pixelSize: Ink.size
+   }
+
+   ColumnLayout {
       anchors.fill: parent
       anchors.leftMargin: 24
       anchors.rightMargin: 24
-      anchors.topMargin: 18
-      anchors.bottomMargin: 18
-      spacing: 22
+      anchors.topMargin: 12
+      anchors.bottomMargin: 14
+      spacing: 2
 
-      // The date is not a control. An entry is stamped with the moment it is saved, so today is
-      // the only day one can be written on.
-      ColumnLayout {
-         spacing: 6
+      RowLayout {
+         spacing: 12
 
-         Label {
-            text: "Date"
-            color: Ink.faint
-            font.family: Ink.face
-            font.pixelSize: Ink.small
-         }
-
-         Label {
-            Layout.preferredHeight: tag.height
-            verticalAlignment: Text.AlignVCenter
-            text: bar.controller.today
-            color: Ink.text
-            font.family: Ink.figures
-            font.pixelSize: Ink.size
-         }
-      }
-
-      ColumnLayout {
-         spacing: 6
-
-         Label {
-            text: "Tag"
-            color: Ink.faint
-            font.family: Ink.face
-            font.pixelSize: Ink.small
+         Prompt {
+            text: "tag"
          }
 
          TagField {
             id: tag
 
-            Layout.preferredWidth: 320
+            Layout.fillWidth: true
+            Layout.preferredHeight: Ink.line
             controller: bar.controller
+            placeholderText: "category: task"
 
             onAccepted: bar.save()
             onCancelled: bar.dismissed()
             onThrough: sentence.forceActiveFocus()
          }
+
+         // The date is not a control. An entry is stamped with the moment it is saved, so today
+         // is the only day one can be written on.
+         Label {
+            Layout.preferredWidth: bar.tail
+            Layout.preferredHeight: Ink.line
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            text: bar.controller.today
+            color: Ink.faint
+            font.family: Ink.figures
+            font.pixelSize: Ink.size
+         }
       }
 
-      ColumnLayout {
-         Layout.fillWidth: true
-         spacing: 6
+      RowLayout {
+         spacing: 12
 
-         Label {
-            text: "Description"
-            color: Ink.faint
-            font.family: Ink.face
-            font.pixelSize: Ink.small
+         Prompt {
+            text: "desc"
          }
 
          TextField {
             id: sentence
 
             Layout.fillWidth: true
+            Layout.preferredHeight: Ink.line
             // A description is a line about what was done, not a document, so it stops where a
             // timesheet field stops.
             maximumLength: 255
@@ -150,6 +168,9 @@ Rectangle {
             selectByMouse: true
             font.family: Ink.face
             font.pixelSize: Ink.size
+            background: Underline {
+               focused: sentence.activeFocus
+            }
 
             // The field answers return itself, so the key goes no further than the entry it
             // wrote.
@@ -163,58 +184,46 @@ Rectangle {
                }
             }
          }
-      }
 
-      ColumnLayout {
-         spacing: 6
-
+         // What the entry is about to be worth: the gap from the last stamp to now.
          Label {
-            text: "Duration"
-            color: Ink.faint
-            font.family: Ink.face
-            font.pixelSize: Ink.small
-         }
-
-         Label {
-            Layout.preferredHeight: tag.height
-            Layout.preferredWidth: 72
+            Layout.preferredWidth: bar.tail - keep.width - 12
+            Layout.preferredHeight: Ink.line
+            horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: bar.since
             color: Ink.text
             font.family: Ink.figures
-            font.pixelSize: Ink.size + 2
-         }
-      }
-
-      Button {
-         id: keep
-
-         Layout.alignment: Qt.AlignBottom
-         Layout.preferredHeight: tag.height
-         Layout.preferredWidth: 116
-         text: "Save"
-         enabled: bar.ready
-         // The fill is set here rather than by the style, so it has to be dimmed here as well.
-         opacity: bar.ready ? 1 : 0.4
-         highlighted: true
-         // The one control whose colour is the design rather than the style's business, so it is
-         // filled here. Everything else on the row is drawn by the style.
-         palette.buttonText: Ink.bright
-         palette.brightText: Ink.bright
-         font.family: Ink.face
-         font.pixelSize: Ink.size
-         font.weight: Font.DemiBold
-
-         background: Rectangle {
-            radius: 4
-            color: keep.down ? Qt.darker(Ink.accent, 1.3) : (keep.hovered ? Qt.lighter(Ink.accent, 1.25) : Ink.accent)
+            font.pixelSize: Ink.size
          }
 
-         onClicked: bar.save()
+         Button {
+            id: keep
 
-         ToolTip.visible: keep.hovered
-         ToolTip.text: "return"
-         ToolTip.delay: 600
+            Layout.preferredHeight: Ink.line
+            text: "[save]"
+            enabled: bar.ready
+            // The fill is set here rather than by the style, so it has to be dimmed here as well.
+            opacity: bar.ready ? 1 : 0.4
+            highlighted: true
+            // A button is a word in brackets, the way a text editor draws one, and it lights
+            // under the pointer.
+            palette.buttonText: keep.hovered ? Ink.bright : Ink.lit
+            palette.brightText: keep.hovered ? Ink.bright : Ink.lit
+            font.family: Ink.face
+            font.pixelSize: Ink.size
+            font.weight: Font.DemiBold
+
+            background: Rectangle {
+               color: keep.down ? Ink.accent : (keep.hovered ? Ink.raised : "transparent")
+            }
+
+            onClicked: bar.save()
+
+            ToolTip.visible: keep.hovered
+            ToolTip.text: "return"
+            ToolTip.delay: 600
+         }
       }
    }
 }
