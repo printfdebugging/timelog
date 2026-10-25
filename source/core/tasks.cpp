@@ -79,38 +79,6 @@ std::string lineOf(const Task &task)
    return task.text;
 }
 
-// The open tasks that are in the order of what to do next, first to last. Two that carry the same
-// number stand in the order of the file.
-std::vector<Task> nextOf(const std::vector<std::string> &lines)
-{
-   std::vector<Task> held;
-   for (size_t at = 0; at < lines.size(); ++at)
-   {
-      const Task task = readLine(lines[at], static_cast<int>(at + 1));
-      if (!task.text.empty() && !task.done && task.next > 0) held.push_back(task);
-   }
-   std::stable_sort(held.begin(), held.end(), [](const Task &a, const Task &b) { return a.next < b.next; });
-   return held;
-}
-
-// Numbers the open tasks in the order of what to do next from one with no gaps, and takes the
-// number off a done task, before the lines are written.
-bool writeTasks(const std::string &path, std::vector<std::string> &lines)
-{
-   int number = 0;
-   for (Task task : nextOf(lines))
-   {
-      task.next = ++number;
-      lines[static_cast<size_t>(task.line - 1)] = lineOf(task);
-   }
-   for (size_t at = 0; at < lines.size(); ++at)
-   {
-      const Task task = readLine(lines[at], static_cast<int>(at + 1));
-      if (task.done && task.next > 0) lines[at] = lineOf(task);
-   }
-   return writeLines(path, lines);
-}
-
 std::string joined(const std::vector<std::string> &pieces)
 {
    std::string held;
@@ -128,6 +96,49 @@ std::string lastTag(const std::string &text)
 {
    const std::vector<std::string> tags = taskTags(text);
    return tags.size() < 2 ? std::string() : tags.back();
+}
+
+// The open tasks under one first tag, in lower case, in the order of what to do next, first to
+// last. Two that carry the same number stand in the order of the file.
+std::vector<Task> nextOf(const std::vector<std::string> &lines, const std::string &first)
+{
+   std::vector<Task> held;
+   for (size_t at = 0; at < lines.size(); ++at)
+   {
+      const Task task = readLine(lines[at], static_cast<int>(at + 1));
+      if (!task.text.empty() && !task.done && task.next > 0 && lower(firstTag(task.text)) == first) held.push_back(task);
+   }
+   std::stable_sort(held.begin(), held.end(), [](const Task &a, const Task &b) { return a.next < b.next; });
+   return held;
+}
+
+// Numbers the open tasks of each first tag in the order of what to do next from one with no gaps,
+// and takes the number off a done task, before the lines are written.
+bool writeTasks(const std::string &path, std::vector<std::string> &lines)
+{
+   std::vector<std::string> firsts;
+   for (size_t at = 0; at < lines.size(); ++at)
+   {
+      const Task task = readLine(lines[at], static_cast<int>(at + 1));
+      if (task.text.empty() || task.next == 0) continue;
+      if (task.done)
+      {
+         lines[at] = lineOf(task);
+         continue;
+      }
+      const std::string first = lower(firstTag(task.text));
+      if (std::find(firsts.begin(), firsts.end(), first) == firsts.end()) firsts.push_back(first);
+   }
+   for (const auto &first : firsts)
+   {
+      int number = 0;
+      for (Task task : nextOf(lines, first))
+      {
+         task.next = ++number;
+         lines[static_cast<size_t>(task.line - 1)] = lineOf(task);
+      }
+   }
+   return writeLines(path, lines);
 }
 
 }  // namespace
@@ -361,7 +372,7 @@ bool setTaskNext(const std::string &path, int line, bool next)
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
    Task task = readLine(lines[static_cast<size_t>(line - 1)], line);
    if (task.text.empty() || task.done) return false;
-   const std::vector<Task> order = nextOf(lines);
+   const std::vector<Task> order = nextOf(lines, lower(firstTag(task.text)));
    task.next = next ? (order.empty() ? 1 : order.back().next + 1) : 0;
    lines[static_cast<size_t>(line - 1)] = lineOf(task);
    return writeTasks(path, lines);
@@ -370,29 +381,17 @@ bool setTaskNext(const std::string &path, int line, bool next)
 bool moveNext(const std::string &path, int line, int to)
 {
    std::vector<std::string> lines = readLines(path);
-   const std::vector<Task> all = nextOf(lines);
-   const auto at = [&all](int number) { return std::find_if(all.begin(), all.end(), [number](const Task &task) { return task.line == number; }); };
-   if (at(line) == all.end() || at(to) == all.end()) return false;
-   const std::string first = lower(firstTag(at(line)->text));
-   if (lower(firstTag(at(to)->text)) != first) return false;
-
-   // The tasks under the first tag change places among the numbers they already hold, so every
-   // task under another tag keeps its place.
-   std::vector<Task> order;
-   std::vector<int> numbers;
-   for (const auto &task : all)
-   {
-      if (lower(firstTag(task.text)) != first) continue;
-      order.push_back(task);
-      numbers.push_back(task.next);
-   }
+   if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
+   const Task one = readLine(lines[static_cast<size_t>(line - 1)], line);
+   std::vector<Task> order = nextOf(lines, lower(firstTag(one.text)));
    const auto from = std::find_if(order.begin(), order.end(), [line](const Task &task) { return task.line == line; });
    const auto into = std::find_if(order.begin(), order.end(), [to](const Task &task) { return task.line == to; });
+   if (from == order.end() || into == order.end()) return false;
    if (from < into) std::rotate(from, from + 1, into + 1);
    else std::rotate(into, from, from + 1);
    for (size_t place = 0; place < order.size(); ++place)
    {
-      order[place].next = numbers[place];
+      order[place].next = static_cast<int>(place + 1);
       lines[static_cast<size_t>(order[place].line - 1)] = lineOf(order[place]);
    }
    return writeTasks(path, lines);

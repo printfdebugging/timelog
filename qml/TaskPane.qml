@@ -13,8 +13,8 @@
 //
 // An open task can be dragged up or down among the open tasks of its own section, which writes the
 // new order to the file. Under the outline stand the tasks in the order of what to do next, under
-// a heading for each first tag and with the last tag in front of the task. The heading with the
-// first task in the order comes first. They are dragged into a new order the same way.
+// a heading for each first tag and with the last tag in front of the task. The headings stand in
+// the order of the outline. The tasks are dragged into a new order the same way.
 
 import QtQuick
 import QtQuick.Controls
@@ -95,16 +95,17 @@ Rectangle {
                });
          }
       }
-      const categories = [];
       const under = {};
       for (const task of pane.planner.upNext) {
          const key = task.category.toLowerCase();
-         if (!(key in under)) {
-            categories.push(key);
+         if (!(key in under))
             under[key] = [];
-         }
          under[key].push(task);
       }
+      const categories = [];
+      for (const group of pane.planner.groups)
+         if (group.category.toLowerCase() in under)
+            categories.push(group.category.toLowerCase());
       const next = [];
       for (const key of categories) {
          const category = under[key][0].category;

@@ -41,7 +41,7 @@ class Planner : public QObject
    // Each first tag a map with category, now and sections. A section is the tasks that share a
    // last tag, as a map with name, tags and tasks. A task holds line, text, entry, done and next.
    Q_PROPERTY(QVariantList groups READ groups NOTIFY changed)
-   // The open tasks in the order of what to do next, first to last, each holding line, text,
+   // The open tasks in the order of what to do next under each first tag, each holding line, text,
    // entry, next, category, its first tag, and section, its last tag where it has two or more.
    Q_PROPERTY(QVariantList upNext READ upNext NOTIFY changed)
    // The calendar files that could not be found, joined with commas, and empty where all were.

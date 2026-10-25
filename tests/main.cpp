@@ -995,7 +995,7 @@ void TimelogTests::theOrderOfWhatToDoNextIsNumberedWithNoGaps()
    const std::string path = room.filePath("tasks.txt").toStdString();
    {
       std::ofstream file(path);
-      file << "[4] office: one\nupkeep: two\n[7] office: three\nreading: four\n";
+      file << "[4] office: one\nupkeep: two\n[7] office: three\n[5] upkeep: four\n";
    }
    const auto read = [&path]
    {
@@ -1009,21 +1009,20 @@ void TimelogTests::theOrderOfWhatToDoNextIsNumberedWithNoGaps()
    QCOMPARE(tasks[0].next, 4);
    QCOMPARE(tasks[0].text, std::string("office: one"));
 
-   // A task joins at the end, and every number is written again from one.
+   // A task joins at the end of its first tag, and each first tag is numbered again from one.
    QVERIFY(setTaskNext(path, 2, true));
-   QCOMPARE(read(), std::string("[1] office: one\n[3] upkeep: two\n[2] office: three\nreading: four\n"));
+   QCOMPARE(read(), std::string("[1] office: one\n[2] upkeep: two\n[2] office: three\n[1] upkeep: four\n"));
 
-   // Three goes before one, and they swap the places they held, so upkeep keeps its own. A task
-   // does not move past one under another tag.
+   // Three goes before one. A task does not move past one under another first tag.
    QVERIFY(moveNext(path, 3, 1));
-   QCOMPARE(read(), std::string("[2] office: one\n[3] upkeep: two\n[1] office: three\nreading: four\n"));
+   QCOMPARE(read(), std::string("[2] office: one\n[2] upkeep: two\n[1] office: three\n[1] upkeep: four\n"));
    QVERIFY(!moveNext(path, 2, 1));
 
    // A done task leaves the order, and so does one taken out of it.
-   QVERIFY(setTaskDone(path, 2, true));
+   QVERIFY(setTaskDone(path, 4, true));
    QVERIFY(setTaskNext(path, 1, false));
-   QCOMPARE(read(), std::string("office: one\nx upkeep: two\n[1] office: three\nreading: four\n"));
-   QVERIFY(!setTaskNext(path, 2, true));
+   QCOMPARE(read(), std::string("office: one\n[1] upkeep: two\n[1] office: three\nx upkeep: four\n"));
+   QVERIFY(!setTaskNext(path, 4, true));
 }
 
 // A guiless main rather than an appless one, because the wire cases need an event loop to run
