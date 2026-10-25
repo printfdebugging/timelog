@@ -211,6 +211,9 @@ Rectangle {
       onMoved: function (line, to) {
          pane.planner.move(line, to);
       }
+      onRemoved: function (line) {
+         pane.planner.remove(line);
+      }
       onQueued: function (line, next) {
          pane.planner.setNext(line, next);
       }
@@ -266,6 +269,11 @@ Rectangle {
       onCancelled: pane.finished()
       onMoved: function (line, to) {
          pane.planner.moveNext(line, to);
+      }
+      // Up next only holds the order, so "rm" there takes the task out of the order and leaves it
+      // in the file.
+      onRemoved: function (line) {
+         pane.planner.setNext(line, false);
       }
       onQueued: function (line, next) {
          pane.planner.setNext(line, next);

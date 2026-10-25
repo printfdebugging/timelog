@@ -35,6 +35,8 @@ ListView {
    signal moved(int line, int to)
    // An open task was put in the order of what to do next, or taken out of it.
    signal queued(int line, bool next)
+   // The "rm" at the end of a task was pressed.
+   signal removed(int line)
 
    // The open tasks of a section stand together at its top, so the rows a task may land on run
    // from the first open task of its section to the last.
@@ -404,7 +406,7 @@ ListView {
          }
       }
 
-      // Taking a task out of the file, offered under the pointer only.
+      // Taking a task away, offered under the pointer only.
       Text {
          id: remove
 
@@ -427,7 +429,7 @@ ListView {
             hoverEnabled: true
             preventStealing: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: list.planner.remove(row.modelData.line)
+            onClicked: list.removed(row.modelData.line)
          }
       }
    }
