@@ -51,11 +51,18 @@ class Mirror : public QObject
    // Sends every file written here from now on, and fetches every file the server changes.
    void start();
 
+   // Whether the last request to the server was answered.
+   bool online() const
+   {
+      return theOnline;
+   }
+
    signals:
    // A file was fetched from the server, so the directory holds something new.
    void changed();
    // Something went wrong in keeping the two in step, said in a line.
    void trouble(const QString &what);
+   void onlineChanged();
 
    private:
    QNetworkRequest request(const QString &path) const;
@@ -67,6 +74,7 @@ class Mirror : public QObject
    QString pathOf(const QString &name) const;
    QString localVersion(const QString &name) const;
    void watch();
+   void setOnline(bool online);
 
    QUrl theServer;
    QString theDirectory;
@@ -80,6 +88,7 @@ class Mirror : public QObject
    // The files on their way to the server, and those written again while they were.
    QSet<QString> theSending;
    QSet<QString> theWaiting;
+   bool theOnline = false;
 };
 
 }  // namespace timelog

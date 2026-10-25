@@ -84,6 +84,7 @@ QString Mirror::pull()
 {
    std::unique_ptr<QNetworkReply> listing(theNetwork.get(request("/files")));
    await(listing.get(), waitMilliseconds);
+   setOnline(listing->error() == QNetworkReply::NoError);
    if (listing->error() != QNetworkReply::NoError) return "cannot reach the server: " + listing->errorString();
    theKnown = listing->rawHeader("X-Versions");
 
@@ -162,6 +163,7 @@ void Mirror::push(const QString &name)
       reply->deleteLater();
       theSending.remove(name);
       const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+      setOnline(status != 0);
       if (status == 200)
          theVersions[name] = QString::fromLatin1(reply->rawHeader("ETag"));
       else if (status == 412)
@@ -192,6 +194,7 @@ void Mirror::listen()
    connect(reply, &QNetworkReply::finished, this, [this, reply]
            {
       reply->deleteLater();
+      setOnline(reply->error() == QNetworkReply::NoError);
       if (reply->error() != QNetworkReply::NoError)
       {
          emit trouble("cannot reach the server: " + reply->errorString());
@@ -209,6 +212,13 @@ void Mirror::listen()
          if (at.value().toString() != known && localVersion(at.key()) == known) fetch(at.key());
       }
       listen(); });
+}
+
+void Mirror::setOnline(bool online)
+{
+   if (online == theOnline) return;
+   theOnline = online;
+   emit onlineChanged();
 }
 
 void Mirror::fetch(const QString &name)
