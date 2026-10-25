@@ -23,15 +23,15 @@ Controller::Controller(QObject *parent)
     , thePlanner(std::make_unique<Planner>())
 {
    // A server that cannot be reached still leaves the copy from last time to read.
-   const Source saved = readSource(sourcePath());
-   if (!saved.server.empty())
+   theSource = readSource(sourcePath());
+   if (!theSource.server.empty())
    {
-      auto mirror = std::make_unique<Mirror>(Mirror::addressOf(QString::fromStdString(saved.server)));
+      auto mirror = std::make_unique<Mirror>(Mirror::addressOf(QString::fromStdString(theSource.server)));
       theMirrorTrouble = mirror->pull();
       serve(std::move(mirror));
    }
    else
-      theStore = Store(saved.directory);
+      theStore = Store(theSource.directory);
    reload();
 }
 
@@ -52,6 +52,7 @@ void Controller::serve(std::unique_ptr<Mirror> mirror)
            {
       theMirrorTrouble = what;
       emit changed(); });
+   connect(theMirror.get(), &Mirror::onlineChanged, this, &Controller::changed);
    theMirror->start();
 }
 
@@ -61,7 +62,9 @@ QString Controller::useServer(const QString &address)
    auto mirror = std::make_unique<Mirror>(Mirror::addressOf(address));
    const QString trouble = mirror->pull();
    if (!trouble.isEmpty()) return trouble;
-   if (!writeSource(sourcePath(), { address.trimmed().toStdString(), std::string() })) return "cannot write " + QString::fromStdString(sourcePath());
+   const Source source { address.trimmed().toStdString(), std::string() };
+   if (!writeSource(sourcePath(), source)) return "cannot write " + QString::fromStdString(sourcePath());
+   theSource = source;
    theMirrorTrouble.clear();
    serve(std::move(mirror));
    reload();
@@ -73,12 +76,20 @@ QString Controller::useDirectory(const QString &path)
    const QString directory = QDir::cleanPath(path.trimmed().startsWith("~") ? QDir::homePath() + path.trimmed().mid(1) : path.trimmed());
    if (directory.isEmpty()) return "type the path of the directory";
    if (!QFileInfo(directory).isDir()) return "there is no directory at " + directory;
-   if (!writeSource(sourcePath(), { std::string(), directory.toStdString() })) return "cannot write " + QString::fromStdString(sourcePath());
+   const Source source { std::string(), directory.toStdString() };
+   if (!writeSource(sourcePath(), source)) return "cannot write " + QString::fromStdString(sourcePath());
+   theSource = source;
    theMirror.reset();
    theMirrorTrouble.clear();
    theStore = Store(directory.toStdString());
    reload();
    return QString();
+}
+
+bool Controller::reachable() const
+{
+   if (theMirror) return theMirror->online();
+   return ready() && theStore.error().empty();
 }
 
 QString Controller::directory() const

@@ -1,5 +1,6 @@
 // Where the log is, asked for once: the address of a timelog server, or a directory on this machine
-// that holds the files. What is chosen is kept, so the window starts there every time after.
+// that holds the files. What is chosen is kept, so the window starts there every time after. It is
+// opened again from the mark in the strip along the top, with the choice as it stands.
 
 import QtQuick
 import QtQuick.Controls
@@ -11,6 +12,8 @@ Rectangle {
    required property Controller controller
 
    property string trouble: ""
+   // Opened to change a choice already made, rather than to make the first one.
+   property bool asked: false
    readonly property TextField server: serverChoice.field
    readonly property TextField directory: directoryChoice.field
 
@@ -19,17 +22,41 @@ Rectangle {
    border.color: Ink.edge
    implicitHeight: column.implicitHeight + 48
 
+   signal closed
+
    function useServer() {
       panel.trouble = panel.controller.useServer(panel.server.text);
+      if (panel.trouble.length === 0)
+         panel.leave();
    }
 
    function useDirectory() {
       panel.trouble = panel.controller.useDirectory(panel.directory.text);
+      if (panel.trouble.length === 0)
+         panel.leave();
+   }
+
+   function ask() {
+      panel.server.text = panel.controller.server;
+      panel.directory.text = panel.controller.chosenDirectory;
+      panel.trouble = "";
+      panel.asked = true;
+   }
+
+   // A first choice has to be made, so only a panel opened again can be closed.
+   function leave() {
+      if (!panel.controller.ready)
+         return;
+      panel.asked = false;
+      panel.closed();
    }
 
    function begin() {
-      if (panel.visible)
-         panel.server.forceActiveFocus();
+      if (!panel.visible)
+         return;
+      const field = panel.controller.chosenDirectory.length > 0 ? panel.directory : panel.server;
+      field.forceActiveFocus();
+      field.cursorPosition = field.text.length;
    }
 
    // The window gives the keyboard to its own keys when it starts, so the field takes it after.
@@ -74,6 +101,9 @@ Rectangle {
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                choice.chosen();
                event.accepted = true;
+            } else if (event.key === Qt.Key_Escape) {
+               panel.leave();
+               event.accepted = true;
             }
          }
       }
@@ -114,6 +144,17 @@ Rectangle {
          font.family: Ink.face
          font.pixelSize: Ink.size + 1
          font.weight: Font.DemiBold
+
+         Text {
+            x: column.width - width
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            visible: panel.controller.ready
+            text: "escape closes"
+            color: Ink.faint
+            font.family: Ink.face
+            font.pixelSize: Ink.small
+         }
       }
 
       Choice {

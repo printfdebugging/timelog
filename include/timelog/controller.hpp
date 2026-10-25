@@ -16,6 +16,7 @@
 #include "timelog/mirror.hpp"
 #include "timelog/planner.hpp"
 #include "timelog/sheetmodel.hpp"
+#include "timelog/source.hpp"
 #include "timelog/submission.hpp"
 #include "timelog/store.hpp"
 
@@ -30,6 +31,11 @@ class Controller : public QObject
    Q_PROPERTY(QString directory READ directory NOTIFY changed)
    // Whether there is a directory to read at all, which there is not until one has been chosen.
    Q_PROPERTY(bool ready READ ready NOTIFY changed)
+   // The server or the directory chosen, one of them empty, and whether it can be read now: the
+   // server answered the last request, or the directory holds a configuration that reads.
+   Q_PROPERTY(QString server READ server NOTIFY changed)
+   Q_PROPERTY(QString chosenDirectory READ chosenDirectory NOTIFY changed)
+   Q_PROPERTY(bool reachable READ reachable NOTIFY changed)
    Q_PROPERTY(QString today READ today NOTIFY changed)
    Q_PROPERTY(QString error READ error NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
@@ -49,6 +55,15 @@ class Controller : public QObject
    {
       return !theStore.directory().empty();
    }
+   QString server() const
+   {
+      return QString::fromStdString(theSource.server);
+   }
+   QString chosenDirectory() const
+   {
+      return QString::fromStdString(theSource.directory);
+   }
+   bool reachable() const;
    QString today() const;
    QString error() const;
    QStringList chains() const
@@ -122,6 +137,7 @@ class Controller : public QObject
    // in keeping it in step.
    std::unique_ptr<Mirror> theMirror;
    QString theMirrorTrouble;
+   Source theSource;
 
    Store theStore;
    QStringList theChains;

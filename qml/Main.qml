@@ -98,10 +98,43 @@ ApplicationWindow {
          }
       }
 
+      // Where the log is read from, green while it can be read and red while it cannot. A click
+      // opens the choice again.
+      SourceMark {
+         id: source
+
+         anchors.left: whole.right
+         anchors.leftMargin: 14
+         anchors.verticalCenter: parent.verticalCenter
+         visible: log.ready
+         server: log.server.length > 0
+         size: 16
+         thickness: 1.5
+         colour: log.reachable ? Ink.good : Ink.bad
+
+         MouseArea {
+            id: sourceAsked
+
+            anchors.fill: parent
+            anchors.margins: -5
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: sourcePanel.ask()
+
+            ToolTip.visible: sourceAsked.containsMouse
+            ToolTip.delay: 400
+            ToolTip.text: {
+               if (log.server.length > 0)
+                  return (log.reachable ? "connected to " : "cannot reach ") + log.server;
+               return (log.reachable ? "reading " : "cannot read ") + log.chosenDirectory;
+            }
+         }
+      }
+
       // The keys, and in their place whatever the window has to say: trouble with the files, or
       // what came back from a submission, which stands until the next one is asked for.
       Text {
-         anchors.left: whole.right
+         anchors.left: source.right
          anchors.leftMargin: 24
          anchors.right: parent.right
          anchors.rightMargin: 24
@@ -340,19 +373,17 @@ ApplicationWindow {
       }
    }
 
-   // Until there is a log to read, the window asks where it is and holds nothing else.
+   // Until there is a log to read, the window asks where it is and holds nothing else. The mark
+   // beside the heading opens it again.
    SourcePanel {
       id: sourcePanel
 
       anchors.centerIn: parent
       width: Math.min(parent.width - 120, 620)
-      visible: !log.ready
+      visible: !log.ready || sourcePanel.asked
       controller: log
 
-      onVisibleChanged: {
-         if (!sourcePanel.visible)
-            keys.forceActiveFocus();
-      }
+      onClosed: keys.forceActiveFocus()
    }
 
    ConfigPanel {

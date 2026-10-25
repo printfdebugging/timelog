@@ -102,6 +102,7 @@ qt_add_qml_module(timelog-models
       qml/TaskPane.qml
       qml/TaskList.qml
       qml/SourcePanel.qml
+      qml/SourceMark.qml
       qml/Underline.qml
 )
 
