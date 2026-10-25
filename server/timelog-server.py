@@ -27,6 +27,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The window takes this port where TIMELOG_SERVER names none, so the two are changed together.
+PORT = 8765
 NAME = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]*\.(txt|toml|ics)$")
 TOKEN = os.environ.get("TIMELOG_TOKEN", "")
 # How long an events request is held before it is answered with nothing new.
@@ -134,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     said = argparse.ArgumentParser(description="Serve the timelog files in " + HERE)
     said.add_argument("--host", default="0.0.0.0", help="the address to listen on")
-    said.add_argument("--port", type=int, default=8765)
+    said.add_argument("--port", type=int, default=PORT)
     given = said.parse_args()
     server = ThreadingHTTPServer((given.host, given.port), Handler)
     server.daemon_threads = True

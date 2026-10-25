@@ -43,9 +43,11 @@ void await(QNetworkReply *reply, int milliseconds)
 
 std::unique_ptr<Mirror> Mirror::fromEnvironment()
 {
-   const QString server = qEnvironmentVariable("TIMELOG_SERVER");
+   const QString server = qEnvironmentVariable("TIMELOG_SERVER").trimmed();
    if (server.isEmpty()) return nullptr;
-   return std::make_unique<Mirror>(QUrl(server));
+   QUrl address(server.contains("://") ? server : "http://" + server);
+   if (address.port() < 0) address.setPort(thePort);
+   return std::make_unique<Mirror>(address);
 }
 
 Mirror::Mirror(const QUrl &server, QObject *parent)
@@ -53,7 +55,7 @@ Mirror::Mirror(const QUrl &server, QObject *parent)
     , theServer(server)
     , theToken(qgetenv("TIMELOG_TOKEN"))
 {
-   const QString place = QString("%1-%2").arg(server.host()).arg(server.port(80));
+   const QString place = QString("%1-%2").arg(server.host()).arg(server.port());
    theDirectory = QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).filePath("server-" + place);
    QDir().mkpath(theDirectory);
 }

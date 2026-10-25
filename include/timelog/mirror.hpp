@@ -29,8 +29,12 @@ class Mirror : public QObject
    Q_OBJECT
 
    public:
-   // The mirror of the server TIMELOG_SERVER names, as "http://host:port", and none where the
-   // variable is not set.
+   // The port the server listens on unless it is told otherwise. It is PORT in
+   // server/timelog-server.py, so the two are changed together.
+   static constexpr int thePort = 8765;
+
+   // The mirror of the server TIMELOG_SERVER names, and none where the variable is not set. The
+   // variable holds the address of the server, with a port after a colon where it is not thePort.
    static std::unique_ptr<Mirror> fromEnvironment();
 
    explicit Mirror(const QUrl &server, QObject *parent = nullptr);
