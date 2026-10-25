@@ -1,6 +1,7 @@
 // The rows of a task list, drawn as an outline: headings of two levels and the tasks under them,
 // each task with a box to tick. An open task can be dragged up or down among the open tasks next to
-// it that share its section, and the list says where it was dropped.
+// it that share its section, and the list says where it was dropped. An open task can be put in the
+// order of what to do next, or taken out of it, from the mark at its end.
 
 import QtQuick
 import QtQuick.Controls
@@ -32,6 +33,8 @@ ListView {
    signal cancelled
    // An open task was dropped on the line of another.
    signal moved(int line, int to)
+   // An open task was put in the order of what to do next, or taken out of it.
+   signal queued(int line, bool next)
 
    // The open tasks of a section stand together at its top, so the rows a task may land on run
    // from the first open task of its section to the last.
@@ -301,11 +304,27 @@ ListView {
          }
       }
 
+      // The first tag of a task, on a list that does not stand under its headings.
       Text {
-         visible: row.task && !row.changing
+         id: category
+
+         visible: row.task && row.modelData.label.length > 0
          anchors.left: box.right
          anchors.leftMargin: 10
-         anchors.right: remove.left
+         height: parent.height
+         verticalAlignment: Text.AlignVCenter
+         text: row.modelData.label
+         color: Ink.level1
+         font.family: Ink.face
+         font.pixelSize: Ink.small
+         font.weight: Font.DemiBold
+      }
+
+      Text {
+         visible: row.task && !row.changing
+         anchors.left: category.visible ? category.right : box.right
+         anchors.leftMargin: 10
+         anchors.right: queue.left
          anchors.rightMargin: 12
          height: parent.height
          verticalAlignment: Text.AlignVCenter
@@ -353,6 +372,36 @@ ListView {
                list.cancelled();
                event.accepted = true;
             }
+         }
+      }
+
+      // The place of a task in the order of what to do next, which takes it out of the order,
+      // and under the pointer on a task outside it, the mark that puts it at the end.
+      Text {
+         id: queue
+
+         readonly property bool inOrder: row.modelData.next > 0
+
+         visible: row.task && !row.modelData.done && !row.changing
+         opacity: queue.inOrder || (hover.hovered && list.dragFrom < 0) ? 1 : 0
+         anchors.right: remove.left
+         anchors.rightMargin: 14
+         height: parent.height
+         verticalAlignment: Text.AlignVCenter
+         text: queue.inOrder ? "#" + row.modelData.next : "next"
+         color: order.containsMouse ? Ink.lit : (queue.inOrder ? Ink.warn : Ink.faint)
+         font.family: Ink.face
+         font.pixelSize: Ink.small
+
+         MouseArea {
+            id: order
+
+            anchors.fill: parent
+            anchors.margins: -4
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: list.queued(row.modelData.line, !queue.inOrder)
          }
       }
 

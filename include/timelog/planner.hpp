@@ -39,8 +39,11 @@ class Planner : public QObject
    Q_PROPERTY(double nowRow READ nowRow NOTIFY changed)
    Q_PROPERTY(QString nowText READ nowText NOTIFY changed)
    // Each first tag a map with category, now and sections. A section is the tasks that share a
-   // last tag, as a map with name, tags and tasks. A task holds line, text, entry and done.
+   // last tag, as a map with name, tags and tasks. A task holds line, text, entry, done and next.
    Q_PROPERTY(QVariantList groups READ groups NOTIFY changed)
+   // The open tasks in the order of what to do next, first to last, each holding line, text,
+   // entry, next and category, its first tag.
+   Q_PROPERTY(QVariantList upNext READ upNext NOTIFY changed)
    // The calendar files that could not be found, joined with commas, and empty where all were.
    Q_PROPERTY(QString missing READ missing NOTIFY changed)
 
@@ -75,6 +78,10 @@ class Planner : public QObject
    {
       return theGroups;
    }
+   QVariantList upNext() const
+   {
+      return theUpNext;
+   }
    QString missing() const
    {
       return theMissing;
@@ -96,6 +103,8 @@ class Planner : public QObject
    Q_INVOKABLE bool add(const QString &text);
    Q_INVOKABLE bool remove(int line);
    Q_INVOKABLE bool move(int line, int to);
+   Q_INVOKABLE bool setNext(int line, bool next);
+   Q_INVOKABLE bool moveNext(int line, int to);
 
    signals:
    void changed();
@@ -119,6 +128,7 @@ class Planner : public QObject
 
    QVariantList theDays;
    QVariantList theGroups;
+   QVariantList theUpNext;
    int theFirstHour = 0;
    int theRows = 0;
    double theNowRow = 0;

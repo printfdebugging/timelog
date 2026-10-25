@@ -253,6 +253,23 @@ void Planner::layOutTasks(std::time_t now)
       if (!task.done) keep(task.text);
    }
 
+   std::vector<Task> ordered;
+   for (const auto &task : tasks)
+      if (!task.done && task.next > 0) ordered.push_back(task);
+   std::stable_sort(ordered.begin(), ordered.end(), [](const Task &a, const Task &b) { return a.next < b.next; });
+   theUpNext.clear();
+   for (const auto &task : ordered)
+   {
+      const std::vector<std::string> tags = taskTags(task.text);
+      theUpNext.append(QVariantMap {
+          { "line", task.line },
+          { "text", QString::fromStdString(task.text) },
+          { "entry", QString::fromStdString(taskEntry(task.text)) },
+          { "next", task.next },
+          { "category", QString::fromStdString(tags.empty() ? std::string() : tags.front()) },
+      });
+   }
+
    theGroups.clear();
    for (const auto &group : groupTasks(tasks, nowWords))
    {
@@ -267,6 +284,7 @@ void Planner::layOutTasks(std::time_t now)
                 { "text", QString::fromStdString(task.text) },
                 { "entry", QString::fromStdString(taskEntry(task.text)) },
                 { "done", task.done },
+                { "next", task.next },
             });
          }
          sections.append(QVariantMap {
@@ -314,6 +332,20 @@ bool Planner::remove(int line)
 bool Planner::move(int line, int to)
 {
    const bool written = moveTask(theTasksPath, line, to);
+   refresh();
+   return written;
+}
+
+bool Planner::setNext(int line, bool next)
+{
+   const bool written = setTaskNext(theTasksPath, line, next);
+   refresh();
+   return written;
+}
+
+bool Planner::moveNext(int line, int to)
+{
+   const bool written = timelog::moveNext(theTasksPath, line, to);
    refresh();
    return written;
 }

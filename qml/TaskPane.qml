@@ -12,7 +12,8 @@
 // task opens its whole line for changing in place.
 //
 // An open task can be dragged up or down among the open tasks of its own section, which writes the
-// new order to the file.
+// new order to the file. Under the outline stand the tasks in the order of what to do next, across
+// every tag, each with its first tag, and they are dragged into a new order the same way.
 
 import QtQuick
 import QtQuick.Controls
@@ -48,6 +49,8 @@ Rectangle {
          open: 0,
          depth: 0,
          line: 0,
+         next: 0,
+         label: "",
          section: "",
          text: "",
          entry: "",
@@ -83,6 +86,7 @@ Rectangle {
                   kind: "task",
                   depth: under ? 2 : 1,
                   line: task.line,
+                  next: task.next,
                   section: groupAt + "/" + sectionAt,
                   text: task.text,
                   entry: task.entry,
@@ -90,11 +94,23 @@ Rectangle {
                });
          }
       }
-      const said = JSON.stringify(rows);
+      const next = [];
+      for (const task of pane.planner.upNext)
+         next.push(Object.assign({}, blank, {
+            kind: "task",
+            line: task.line,
+            next: task.next,
+            label: task.category,
+            section: "next",
+            text: task.text,
+            entry: task.entry
+         }));
+      const said = JSON.stringify([rows, next]);
       if (said === pane.shown)
          return;
       pane.shown = said;
       list.model = rows;
+      upNext.model = next;
    }
 
    function add() {
@@ -153,7 +169,7 @@ Rectangle {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: adder.bottom
-      anchors.bottom: parent.bottom
+      anchors.bottom: rule.top
       // The list reaches nearer the edges than the field above it, so the lit line stands out past
       // the text on both sides and the text lines up with the field.
       anchors.margins: 16
@@ -174,5 +190,71 @@ Rectangle {
       onMoved: function (line, to) {
          pane.planner.move(line, to);
       }
+      onQueued: function (line, next) {
+         pane.planner.setNext(line, next);
+      }
+   }
+
+   Rectangle {
+      id: rule
+
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      anchors.bottomMargin: Math.round(pane.height * 0.4)
+      height: 1
+      color: Ink.edge
+   }
+
+   Text {
+      id: nextHeading
+
+      anchors.left: parent.left
+      anchors.leftMargin: 16
+      anchors.top: rule.bottom
+      height: Ink.line + 12
+      verticalAlignment: Text.AlignVCenter
+      text: "up next"
+      color: Ink.warn
+      font.family: Ink.face
+      font.pixelSize: Ink.size
+      font.weight: Font.DemiBold
+   }
+
+   TaskList {
+      id: upNext
+
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: nextHeading.bottom
+      anchors.bottom: parent.bottom
+      anchors.leftMargin: 6
+      anchors.rightMargin: 6
+      anchors.bottomMargin: 16
+      planner: pane.planner
+
+      onTicked: function (text) {
+         pane.ticked(text);
+      }
+      onEdited: function (line, text) {
+         pane.edit(line, text);
+      }
+      onCancelled: pane.finished()
+      onMoved: function (line, to) {
+         pane.planner.moveNext(line, to);
+      }
+      onQueued: function (line, next) {
+         pane.planner.setNext(line, next);
+      }
+   }
+
+   Text {
+      anchors.left: nextHeading.left
+      anchors.top: nextHeading.bottom
+      visible: upNext.count === 0
+      text: "\"next\" at the end of a task puts it here"
+      color: Ink.faint
+      font.family: Ink.face
+      font.pixelSize: Ink.small
    }
 }
