@@ -86,7 +86,8 @@ bool moveTask(const std::string &path, int line, int to);
 bool setTaskNext(const std::string &path, int line, bool next);
 
 // Moves the task on that line to the place in the order of what to do next that the task on the
-// other line holds, and those between the two along by one.
+// other line holds, and those between the two along by one. Both have to share a first tag. The
+// tasks under that tag change places among the numbers they hold, so the others keep theirs.
 bool moveNext(const std::string &path, int line, int to);
 
 // Takes the line out of the file.

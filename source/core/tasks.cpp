@@ -370,16 +370,30 @@ bool setTaskNext(const std::string &path, int line, bool next)
 bool moveNext(const std::string &path, int line, int to)
 {
    std::vector<std::string> lines = readLines(path);
-   std::vector<Task> order = nextOf(lines);
+   const std::vector<Task> all = nextOf(lines);
+   const auto at = [&all](int number) { return std::find_if(all.begin(), all.end(), [number](const Task &task) { return task.line == number; }); };
+   if (at(line) == all.end() || at(to) == all.end()) return false;
+   const std::string first = lower(firstTag(at(line)->text));
+   if (lower(firstTag(at(to)->text)) != first) return false;
+
+   // The tasks under the first tag change places among the numbers they already hold, so every
+   // task under another tag keeps its place.
+   std::vector<Task> order;
+   std::vector<int> numbers;
+   for (const auto &task : all)
+   {
+      if (lower(firstTag(task.text)) != first) continue;
+      order.push_back(task);
+      numbers.push_back(task.next);
+   }
    const auto from = std::find_if(order.begin(), order.end(), [line](const Task &task) { return task.line == line; });
    const auto into = std::find_if(order.begin(), order.end(), [to](const Task &task) { return task.line == to; });
-   if (from == order.end() || into == order.end()) return false;
    if (from < into) std::rotate(from, from + 1, into + 1);
    else std::rotate(into, from, from + 1);
-   for (size_t at = 0; at < order.size(); ++at)
+   for (size_t place = 0; place < order.size(); ++place)
    {
-      order[at].next = static_cast<int>(at + 1);
-      lines[static_cast<size_t>(order[at].line - 1)] = lineOf(order[at]);
+      order[place].next = numbers[place];
+      lines[static_cast<size_t>(order[place].line - 1)] = lineOf(order[place]);
    }
    return writeTasks(path, lines);
 }

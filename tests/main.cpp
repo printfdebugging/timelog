@@ -1013,9 +1013,11 @@ void TimelogTests::theOrderOfWhatToDoNextIsNumberedWithNoGaps()
    QVERIFY(setTaskNext(path, 2, true));
    QCOMPARE(read(), std::string("[1] office: one\n[3] upkeep: two\n[2] office: three\nreading: four\n"));
 
-   // Upkeep goes first, and one and three move down a place.
-   QVERIFY(moveNext(path, 2, 1));
-   QCOMPARE(read(), std::string("[2] office: one\n[1] upkeep: two\n[3] office: three\nreading: four\n"));
+   // Three goes before one, and they swap the places they held, so upkeep keeps its own. A task
+   // does not move past one under another tag.
+   QVERIFY(moveNext(path, 3, 1));
+   QCOMPARE(read(), std::string("[2] office: one\n[3] upkeep: two\n[1] office: three\nreading: four\n"));
+   QVERIFY(!moveNext(path, 2, 1));
 
    // A done task leaves the order, and so does one taken out of it.
    QVERIFY(setTaskDone(path, 2, true));
