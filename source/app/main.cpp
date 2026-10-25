@@ -8,6 +8,7 @@
 // once it works through them one after another, so a run of clicks can be made.
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QImage>
@@ -221,7 +222,7 @@ int main(int argc, char *argv[])
       // its own, and the grab comes a frame after the last of them, once what they changed has
       // been drawn.
       auto frame = std::make_shared<int>(0);
-      auto settled = std::make_shared<bool>(false);
+      auto settled = std::make_shared<QElapsedTimer>();
       QObject::connect(
           window, &QQuickWindow::afterRendering, &application, [window, shot, pointers, keys, frame, settle, settled]
           {
@@ -249,13 +250,15 @@ int main(int argc, char *argv[])
                return;
             }
             // Anything the page set going of its own accord, a request above all, is given its
-            // time to come back before the page is grabbed.
-            if (settle > 0 && !*settled)
+            // time to come back before the page is grabbed. The time counts from the first frame
+            // that could be grabbed, however often the page is drawn while it runs.
+            if (settle > 0 && !settled->isValid())
             {
-               *settled = true;
+               settled->start();
                QTimer::singleShot(settle, window, [window] { window->update(); });
                return;
             }
+            if (settle > 0 && !settled->hasExpired(settle)) return;
             const QImage held = window->grabWindow();
             if (!held.save(shot)) QCoreApplication::exit(1);
             else QCoreApplication::quit(); },
