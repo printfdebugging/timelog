@@ -1,4 +1,4 @@
-// What the day is meant to be, read from config.toml under LOGS_HOME.
+// What the day is meant to be, read from config.toml in the directory of the log.
 //
 // The tasks table is what may be completed when an entry is written, and it is what an entry is
 // filed under: the longest chain in it that the entry sits under. The servers table says where a

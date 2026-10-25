@@ -15,16 +15,6 @@
 namespace timelog
 {
 
-namespace
-{
-
-std::string sourcePath()
-{
-   return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath("timelog/config.toml").toStdString();
-}
-
-}  // namespace
-
 Controller::Controller(QObject *parent)
     : QObject(parent)
     , theStore(std::string())
@@ -32,25 +22,22 @@ Controller::Controller(QObject *parent)
     , theSubmission(std::make_unique<Submission>())
     , thePlanner(std::make_unique<Planner>())
 {
-   const Source saved = readSource(sourcePath());
-   QString server = qEnvironmentVariable("TIMELOG_SERVER");
-   std::string directory = Store::homeFromEnvironment();
-   if (server.isEmpty() && directory.empty())
-   {
-      server = QString::fromStdString(saved.server);
-      directory = saved.directory;
-   }
-
    // A server that cannot be reached still leaves the copy from last time to read.
-   if (!server.isEmpty())
+   const Source saved = readSource(sourcePath());
+   if (!saved.server.empty())
    {
-      auto mirror = std::make_unique<Mirror>(Mirror::addressOf(server));
+      auto mirror = std::make_unique<Mirror>(Mirror::addressOf(QString::fromStdString(saved.server)));
       theMirrorTrouble = mirror->pull();
       serve(std::move(mirror));
    }
    else
-      theStore = Store(directory);
+      theStore = Store(saved.directory);
    reload();
+}
+
+std::string Controller::sourcePath()
+{
+   return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath("timelog/config.toml").toStdString();
 }
 
 void Controller::serve(std::unique_ptr<Mirror> mirror)

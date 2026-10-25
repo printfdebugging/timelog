@@ -31,7 +31,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# The window takes this port where TIMELOG_SERVER names none, so the two are changed together.
+# The window takes this port where the address it is given names none, so the two are changed
+# together.
 PORT = 8765
 NAME = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]*\.(txt|toml|ics)$")
 TOKEN = os.environ.get("TIMELOG_TOKEN", "")

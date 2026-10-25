@@ -1,6 +1,5 @@
 #include "timelog/store.hpp"
 
-#include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
@@ -42,12 +41,6 @@ Store::Store(std::string directory)
 {
 }
 
-std::string Store::homeFromEnvironment()
-{
-   const char *held = std::getenv("LOGS_HOME");
-   return held == nullptr ? std::string() : std::string(held);
-}
-
 std::string Store::pathOf(const std::string &name) const
 {
    if (theDirectory.empty()) return std::string();
@@ -62,7 +55,7 @@ void Store::reload()
 
    if (theDirectory.empty())
    {
-      theError = "LOGS_HOME is not set";
+      theError = "no directory has been chosen";
       return;
    }
 
@@ -95,7 +88,7 @@ bool Store::writeConfig(const std::string &text, std::string *error)
    };
 
    const std::string path = pathOf("config.toml");
-   if (path.empty()) return say("LOGS_HOME is not set");
+   if (path.empty()) return say("no directory has been chosen");
 
    std::string trouble;
    parseConfig(text, &trouble);

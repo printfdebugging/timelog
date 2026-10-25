@@ -4,8 +4,7 @@ Everything the application reads lives in one directory. On the first start the 
 where it is: a directory on this machine, or the address of a timelog server that holds it. The
 answer is kept in `timelog/config.toml` under the configuration directory of the user,
 `~/.config` on Linux, and the window starts there every time after. Edit or remove that file to
-choose again. The `LOGS_HOME` and `TIMELOG_SERVER` environment variables, where set, are taken
-instead. These files sit in the directory.
+choose again. These files sit in the directory.
 
     log.txt       what happened
     config.toml   what the names in the log stand for
@@ -24,7 +23,7 @@ how to run it. On every other machine, give the window its address when it asks.
 with another `--port` is named with the port after a colon, `192.168.1.50:9000`.
 
 The window keeps a copy of the directory in its cache and reads that, as it would a directory
-named by `LOGS_HOME`. A file written there, an entry, a ticked task or the configuration, is sent
+chosen on this machine. A file written there, an entry, a ticked task or the configuration, is sent
 to the server straight away, and a file changed on the server, from another machine or by hand,
 reaches every window within a second. Where two machines change the same file at the same
 moment, the server keeps the one that arrived first and the other window says that its change
@@ -251,7 +250,9 @@ until the answer comes back.
 a run of clicks can be made before the page is grabbed. A click is a drag of nought.
 
 `--check` and `--shot` need no display, so a machine with none can still say whether the log is
-being read the way it should be. Under X11 or Wayland `--shot` needs the platform to be forced to
-one that draws off screen:
+being read the way it should be. Both read the log chosen in the window, and `--check` reads only
+a directory, not a server. Under X11 or Wayland `--shot` needs the platform to be forced to one
+that draws off screen. Pointing `XDG_CONFIG_HOME` at a directory holding a `timelog/config.toml`
+of its own reads another log:
 
-    LOGS_HOME=~/logs QT_QPA_PLATFORM=offscreen timelog --shot page.png
+    QT_QPA_PLATFORM=offscreen timelog --shot page.png

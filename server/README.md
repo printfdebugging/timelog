@@ -17,9 +17,8 @@ The server can also be started by hand with `python3 timelog-server.py`. It list
 on every address, so any machine on the same network or on the same Tailscale network can reach
 it. `--host` narrows that to one address and `--port` moves it.
 
-On the machines that run the window:
-
-    TIMELOG_SERVER=192.168.1.50 timelog
+On the machines that run the window, give it the address of this machine, `192.168.1.50`, when
+it asks where the log is.
 
 ## Keeping the history
 

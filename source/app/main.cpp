@@ -27,6 +27,8 @@
 #include <memory>
 
 #include "timelog/civil.hpp"
+#include "timelog/controller.hpp"
+#include "timelog/source.hpp"
 #include "timelog/store.hpp"
 
 namespace
@@ -123,7 +125,8 @@ int check()
 {
    QTextStream out(stdout);
 
-   timelog::Store store(timelog::Store::homeFromEnvironment());
+   // A log kept on a server is read only through the window, which keeps the copy of it.
+   timelog::Store store(timelog::readSource(timelog::Controller::sourcePath()).directory);
    store.reload();
 
    out << "directory  " << QString::fromStdString(store.directory()) << "\n";

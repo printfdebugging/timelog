@@ -1,6 +1,6 @@
 // A copy on this machine of the directory a timelog server holds, kept in step with it both ways.
 //
-// The window reads and writes the copy as it would a directory named by LOGS_HOME. A file written
+// The window reads and writes the copy as it would a directory chosen on this machine. A file written
 // here is sent to the server along with the version it was changed from, and the server refuses it
 // where another machine changed the file in between. A file changed on the server, by another
 // machine or by hand, is fetched as soon as the server says so. The protocol is described at the

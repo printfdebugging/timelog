@@ -1,9 +1,8 @@
 // What the interface talks to. It holds the directory, reads it, and hands the views the rows they
 // draw. No arithmetic of its own lives here.
 //
-// The directory is the one LOGS_HOME names, or a copy of the one held by the server
-// TIMELOG_SERVER names. Where neither is set, it is the server or the directory last chosen in the
-// window, kept in timelog/config.toml in the configuration directory of the user.
+// The directory is the one last chosen in the window, or a copy of the one held by the server last
+// chosen there.
 
 #pragma once
 
@@ -40,6 +39,10 @@ class Controller : public QObject
 
    public:
    explicit Controller(QObject *parent = nullptr);
+
+   // The file that keeps the server or the directory chosen, timelog/config.toml in the
+   // configuration directory of the user.
+   static std::string sourcePath();
 
    QString directory() const;
    bool ready() const
@@ -115,7 +118,7 @@ class Controller : public QObject
    // directory where it names none, and at tasks.txt in the directory.
    void plan();
 
-   // The copy of the server's directory where TIMELOG_SERVER names one, and what last went wrong
+   // The copy of the server's directory where a server was chosen, and what last went wrong
    // in keeping it in step.
    std::unique_ptr<Mirror> theMirror;
    QString theMirrorTrouble;

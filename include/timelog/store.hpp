@@ -1,4 +1,4 @@
-// The directory named by LOGS_HOME, and what may be done to the files in it.
+// The directory of the log, and what may be done to the files in it.
 //
 // Nothing is kept anywhere but those files, so every view is derived and the same log produces the
 // same screen on another machine.
@@ -18,9 +18,6 @@ class Store
 {
    public:
    explicit Store(std::string directory);
-
-   // The directory named by LOGS_HOME, and an empty string where the variable is not set.
-   static std::string homeFromEnvironment();
 
    const std::string &directory() const
    {

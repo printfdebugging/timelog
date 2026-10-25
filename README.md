@@ -39,8 +39,10 @@ the whole of what it found, run the binary with `LSAN_OPTIONS=` set to nothing.
 
 ## Looking at it without a display
 
-    LOGS_HOME=$PWD/tests/fixtures ./build/Debug/bin/timelog --check
-    LOGS_HOME=$PWD/tests/fixtures QT_QPA_PLATFORM=offscreen \
+    mkdir -p /tmp/fixtures/timelog
+    echo "directory = '$PWD/tests/fixtures'" > /tmp/fixtures/timelog/config.toml
+    XDG_CONFIG_HOME=/tmp/fixtures ./build/Debug/bin/timelog --check
+    XDG_CONFIG_HOME=/tmp/fixtures QT_QPA_PLATFORM=offscreen \
        ./build/Debug/bin/timelog --key space --shot week.png
 
 `tests/fixtures` holds a short log and a configuration to read it against, which is also what the
