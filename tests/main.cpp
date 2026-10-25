@@ -23,6 +23,7 @@
 #include "timelog/sheet.hpp"
 #include "timelog/store.hpp"
 #include "timelog/submitter.hpp"
+#include "timelog/source.hpp"
 #include "timelog/tasks.hpp"
 
 using namespace timelog;
@@ -125,6 +126,7 @@ class TimelogTests : public QObject
    void tickingAndRewordingATaskChangesOnlyItsLine();
    void aTaskMovesOnlyAmongTheOpenTasksOfItsSection();
    void theOrderOfWhatToDoNextIsNumberedWithNoGaps();
+   void theSourceChosenOnceIsReadBackNextTime();
 };
 
 void TimelogTests::theFixtureIsReadable()
@@ -1023,6 +1025,21 @@ void TimelogTests::theOrderOfWhatToDoNextIsNumberedWithNoGaps()
    QVERIFY(setTaskNext(path, 1, false));
    QCOMPARE(read(), std::string("office: one\n[1] upkeep: two\n[1] office: three\nx upkeep: four\n"));
    QVERIFY(!setTaskNext(path, 4, true));
+}
+
+void TimelogTests::theSourceChosenOnceIsReadBackNextTime()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("timelog/config.toml").toStdString();
+
+   QVERIFY(readSource(path).server.empty());
+   QVERIFY(writeSource(path, { "192.168.1.50", "" }));
+   QCOMPARE(readSource(path).server, std::string("192.168.1.50"));
+   QVERIFY(readSource(path).directory.empty());
+
+   QVERIFY(writeSource(path, { "", "/home/me/logs" }));
+   QCOMPARE(readSource(path).directory, std::string("/home/me/logs"));
+   QVERIFY(readSource(path).server.empty());
 }
 
 // A guiless main rather than an appless one, because the wire cases need an event loop to run

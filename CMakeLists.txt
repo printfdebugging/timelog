@@ -44,7 +44,7 @@ target_compile_options(timelog-flags INTERFACE
 
 # Everything that can be measured without a display: the parser, the box state machine, the
 # timeline layout, the month and year grids, the report, the calendar and the task list.
-set(CORE_SOURCES calendar.cpp civil.cpp config.cpp log.cpp sheet.cpp report.cpp store.cpp tasks.cpp)
+set(CORE_SOURCES calendar.cpp civil.cpp config.cpp log.cpp sheet.cpp report.cpp source.cpp store.cpp tasks.cpp)
 list(TRANSFORM CORE_SOURCES PREPEND source/core/)
 add_library(timelog-core STATIC "${CORE_SOURCES}")
 target_include_directories(timelog-core PUBLIC
