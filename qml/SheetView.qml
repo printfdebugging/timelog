@@ -31,8 +31,8 @@ Item {
       bar.take();
    }
 
-   function write(tag) {
-      bar.begin(tag);
+   function write(entry) {
+      bar.log(entry);
    }
 
    // Everything the page can do, named once, so a key and the control printed with it cannot come

@@ -182,8 +182,7 @@ ApplicationWindow {
          color: Ink.edge
       }
 
-      // A ticked task goes to the row that writes an entry, so the next thing to type is what
-      // was done.
+      // A ticked task is logged as done now, under its own tags.
       TaskPane {
          anchors.left: beforeTasks.right
          anchors.right: parent.right

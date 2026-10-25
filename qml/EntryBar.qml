@@ -31,19 +31,10 @@ Rectangle {
       tag.take();
    }
 
-   // Splits a chain at its last colon and space: what stands before it goes in the tag field and
-   // what follows it in the description, with the keyboard at the end of the description.
-   // "office: cool: review the patch" becomes "office: cool" and "review the patch". A chain with
-   // no colon and space is a description on its own.
-   function begin(chain) {
-      const at = chain.lastIndexOf(": ");
-      const name = at < 0 ? "" : chain.substring(0, at).trim();
-      const words = at < 0 ? chain.trim() : chain.substring(at + 2).trim();
-      tag.took = name;
-      tag.text = name;
-      sentence.text = words;
-      sentence.forceActiveFocus();
-      sentence.cursorPosition = sentence.text.length;
+   // Writes a whole entry, tags and words, stamped now, and leaves the fields as they are.
+   function log(entry) {
+      if (bar.controller.addEntry(entry))
+         bar.tick();
    }
 
    function save() {

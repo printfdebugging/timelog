@@ -46,10 +46,10 @@ average, stand higher in the file.
 A first tag that is the first word of an event going on now in the calendar stands at the top, so
 a meeting called `office: standup` or `Office standup` brings up the office tasks.
 
-Ticking a task marks its line done and splits it at the last `: `: the tags go in the tag field
-and the task in the description, ready to be logged. The `+` beside a heading starts the field at
-the top with its tags, and tab there completes a tag and adds the `: ` after it. A double click on
-a task opens its whole line for changing in place.
+Ticking a task marks its line done and logs it as an entry stamped now, with its tags and its
+words. The `+` beside a heading starts the field at the top with its tags, and tab there completes
+a tag and adds the `: ` after it. A double click on a task opens its whole line for changing in
+place.
 
 ## The calendar
 

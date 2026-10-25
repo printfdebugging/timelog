@@ -4,8 +4,8 @@
 //
 // A first tag that is the first word of an event going on now stands at the top. Otherwise a
 // heading stands above another when its tasks, on average, stand higher in the file. Ticking a task
-// marks it done in the file and hands it to the row that writes an entry, so what was done is
-// logged straight after. A task under any heading can be ticked or unticked, whichever is on top.
+// marks it done in the file and logs it as an entry stamped now. A task under any heading can be
+// ticked or unticked, whichever is on top.
 //
 // A new task is typed in the field at the top as tags and a task, with the same completion the tag
 // of an entry has. The plus beside a heading starts the field with its tags. A double click on a
