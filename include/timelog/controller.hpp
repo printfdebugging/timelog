@@ -1,5 +1,6 @@
 // What the interface talks to. It holds the directory, reads it, and hands the views the rows they
-// draw. No arithmetic of its own lives here.
+// draw. No arithmetic of its own lives here. The directory is the one LOGS_HOME names, or a copy of
+// the one held by the server TIMELOG_SERVER names.
 
 #pragma once
 
@@ -10,6 +11,7 @@
 
 #include <memory>
 
+#include "timelog/mirror.hpp"
 #include "timelog/planner.hpp"
 #include "timelog/sheetmodel.hpp"
 #include "timelog/submission.hpp"
@@ -94,6 +96,11 @@ class Controller : public QObject
    // Points the planner at the calendars the configuration names, or at calendar.ics in the
    // directory where it names none, and at tasks.txt in the directory.
    void plan();
+
+   // The copy of the server's directory where TIMELOG_SERVER names one, and what last went wrong
+   // in keeping it in step.
+   std::unique_ptr<Mirror> theMirror;
+   QString theMirrorTrouble;
 
    Store theStore;
    QStringList theChains;

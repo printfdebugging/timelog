@@ -12,6 +12,32 @@ variable. These files sit in it.
 application against a directory that has no `config.toml` reports so at the right of the strip along
 the top and draws nothing.
 
+## One directory for several machines
+
+The directory can instead live on one machine and be served to the others over the network.
+Copy `server/timelog-server.py` into it, beside the files, and start it there:
+
+    python3 timelog-server.py --port 8765
+
+It listens on every address by default, so any machine on the same network or on the same
+Tailscale network can reach it. `--host` narrows that to one address. Where `TIMELOG_TOKEN` is
+set for the server, every request has to carry the same token, so set it on both sides when the
+network is shared with anyone else.
+
+On every other machine, name the server instead of a directory:
+
+    TIMELOG_SERVER=http://192.168.1.50:8765 timelog
+
+The window keeps a copy of the directory in its cache and reads that, as it would a directory
+named by `LOGS_HOME`. A file written there, an entry, a ticked task or the configuration, is sent
+to the server straight away, and a file changed on the server, from another machine or by hand,
+reaches every window within a second. Where two machines change the same file at the same
+moment, the server keeps the one that arrived first and the other window says that its change
+was not kept.
+
+A report is sent from the machine the window runs on, through its own network, so the server
+does not need to reach the far end itself.
+
 ## log.txt
 
 A line is a timestamp, a colon, a space, and the entry.

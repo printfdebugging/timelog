@@ -13,11 +13,25 @@ namespace timelog
 
 Controller::Controller(QObject *parent)
     : QObject(parent)
-    , theStore(Store::homeFromEnvironment())
+    , theMirror(Mirror::fromEnvironment())
+    , theStore(theMirror ? theMirror->directory().toStdString() : Store::homeFromEnvironment())
     , theSheet(std::make_unique<SheetModel>())
     , theSubmission(std::make_unique<Submission>())
     , thePlanner(std::make_unique<Planner>())
 {
+   if (theMirror)
+   {
+      theMirrorTrouble = theMirror->pull();
+      connect(theMirror.get(), &Mirror::changed, this, [this]
+              {
+         theMirrorTrouble.clear();
+         reload(); });
+      connect(theMirror.get(), &Mirror::trouble, this, [this](const QString &what)
+              {
+         theMirrorTrouble = what;
+         emit changed(); });
+      theMirror->start();
+   }
    reload();
 }
 
@@ -33,7 +47,8 @@ QString Controller::today() const
 
 QString Controller::error() const
 {
-   return QString::fromStdString(theStore.error());
+   if (!theStore.error().empty()) return QString::fromStdString(theStore.error());
+   return theMirrorTrouble;
 }
 
 void Controller::reload()
