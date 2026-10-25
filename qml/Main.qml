@@ -1,5 +1,5 @@
-// The window: the timesheet and the row that writes an entry on the left half, the calendar over
-// the task list on the right half, and the panels that open over them.
+// The window: the calendar in a narrow column on the left, then the timesheet with the row that
+// writes an entry, then the task list, and the panels that open over them.
 
 import QtQuick
 import QtQuick.Controls
@@ -139,55 +139,56 @@ ApplicationWindow {
       anchors.fill: parent
       focus: true
 
-      SheetView {
-         id: sheet
+      CalendarPane {
+         id: calendar
 
          anchors.left: parent.left
          anchors.top: parent.top
          anchors.bottom: parent.bottom
-         width: Math.round(parent.width / 2)
+         width: 288
+         planner: log.planner
+      }
+
+      Rectangle {
+         id: beforeSheet
+
+         anchors.left: calendar.right
+         anchors.top: parent.top
+         anchors.bottom: parent.bottom
+         width: 1
+         color: Ink.edge
+      }
+
+      // The timesheet takes the larger share of what is left, so the words of an entry have room.
+      SheetView {
+         id: sheet
+
+         anchors.left: beforeSheet.right
+         anchors.top: parent.top
+         anchors.bottom: parent.bottom
+         width: Math.round((parent.width - calendar.width - 2) * 0.55)
          controller: log
 
          onKeyboard: keys.forceActiveFocus()
       }
 
       Rectangle {
-         id: split
+         id: beforeTasks
 
          anchors.left: sheet.right
          anchors.top: parent.top
-         anchors.bottom: sheet.bottom
+         anchors.bottom: parent.bottom
          width: 1
-         color: Ink.edge
-      }
-
-      CalendarPane {
-         id: calendar
-
-         anchors.left: split.right
-         anchors.right: parent.right
-         anchors.top: parent.top
-         height: Math.round(sheet.height / 2)
-         planner: log.planner
-      }
-
-      Rectangle {
-         id: across
-
-         anchors.left: calendar.left
-         anchors.right: parent.right
-         anchors.top: calendar.bottom
-         height: 1
          color: Ink.edge
       }
 
       // A ticked task goes to the row that writes an entry, so the next thing to type is what
       // was done.
       TaskPane {
-         anchors.left: calendar.left
+         anchors.left: beforeTasks.right
          anchors.right: parent.right
-         anchors.top: across.bottom
-         anchors.bottom: sheet.bottom
+         anchors.top: parent.top
+         anchors.bottom: parent.bottom
          controller: log
          planner: log.planner
 

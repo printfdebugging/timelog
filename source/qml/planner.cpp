@@ -11,9 +11,9 @@ namespace timelog
 namespace
 {
 
-// How many days are shown side by side, starting with today, and the fewest hours the timeline
-// spans. The span grows to take in every timed event on show.
-constexpr int shownDays = 3;
+// How many days are shown, starting with today, and the fewest hours the timeline spans. The span
+// grows to take in every timed event on show.
+constexpr int shownDays = 2;
 constexpr int fewestHours = 8;
 constexpr int rowSeconds = 1800;
 
