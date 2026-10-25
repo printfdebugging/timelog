@@ -14,22 +14,9 @@ the top and draws nothing.
 
 ## One directory for several machines
 
-The directory can instead live on one machine and be served to the others over the network.
-On that machine, install the server as a service of the user from `server/`:
-
-    make install DIR=~/timelog
-
-That copies `timelog-server.py` into the directory, beside the files, and starts it at boot
-whether or not anyone is logged in. `make uninstall DIR=~/timelog` stops it and takes away what
-install put in place, and leaves the files of the log alone. The server can also be started by
-hand from the directory with `python3 timelog-server.py`.
-
-It listens on port 8765 on every address, so any machine on the same network or on the same
-Tailscale network can reach it. `--host` narrows that to one address and `--port` moves it. Where `TIMELOG_TOKEN` is
-set for the server, every request has to carry the same token, so set it on both sides when the
-network is shared with anyone else.
-
-On every other machine, name the server instead of a directory:
+The directory can instead live on one machine and be served to the others. `server/` is that
+directory, ready to be taken out of this tree and made a repository of its own. Its README says
+how to run it. On every other machine, name the server instead of a directory:
 
     TIMELOG_SERVER=192.168.1.50 timelog
 
