@@ -5,6 +5,9 @@
 // from the task, so that line has the tags "office" and "cool" and the task "review the patch". A
 // line with no ": " is a task with no tags. A line that opens with "x " is a task that is done.
 // Blank lines and lines that open with "#" are not tasks.
+//
+// An open task can stand in the order of what to do next, across every tag. Its place in that
+// order is written as a number in brackets in front of it: "[2] office: cool: review the patch".
 
 #pragma once
 
@@ -21,6 +24,9 @@ struct Task
    // The whole line, tags and task, without the mark that says it is done.
    std::string text;
    bool done = false;
+   // The place of the task in the order of what to do next, counting from one, and 0 for a task
+   // that is not in it.
+   int next = 0;
 };
 
 // The tasks under one first tag that share a last tag.
@@ -75,6 +81,13 @@ bool addTask(const std::string &path, const std::string &text);
 // between the two along by one. Both have to be in the same section. The tasks of the section
 // change places among the lines they hold already, so the sections keep their order.
 bool moveTask(const std::string &path, int line, int to);
+
+// Puts the open task on that line at the end of the order of what to do next, or takes it out.
+bool setTaskNext(const std::string &path, int line, bool next);
+
+// Moves the task on that line to the place in the order of what to do next that the task on the
+// other line holds, and those between the two along by one.
+bool moveNext(const std::string &path, int line, int to);
 
 // Takes the line out of the file.
 bool removeTask(const std::string &path, int line);

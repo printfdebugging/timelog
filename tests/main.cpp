@@ -124,6 +124,7 @@ class TimelogTests : public QObject
    void aNewTaskJoinsTheOthersOfItsCategory();
    void tickingAndRewordingATaskChangesOnlyItsLine();
    void aTaskMovesOnlyAmongTheOpenTasksOfItsSection();
+   void theOrderOfWhatToDoNextIsNumberedWithNoGaps();
 };
 
 void TimelogTests::theFixtureIsReadable()
@@ -986,6 +987,41 @@ void TimelogTests::aTaskMovesOnlyAmongTheOpenTasksOfItsSection()
    QVERIFY(!moveTask(path, 5, 1));
    QVERIFY(!moveTask(path, 1, 4));
    QCOMPARE(texts(), down);
+}
+
+void TimelogTests::theOrderOfWhatToDoNextIsNumberedWithNoGaps()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "[4] office: one\nupkeep: two\n[7] office: three\nreading: four\n";
+   }
+   const auto read = [&path]
+   {
+      std::ifstream file(path);
+      std::ostringstream held;
+      held << file.rdbuf();
+      return held.str();
+   };
+
+   const auto tasks = readTasks(path);
+   QCOMPARE(tasks[0].next, 4);
+   QCOMPARE(tasks[0].text, std::string("office: one"));
+
+   // A task joins at the end, and every number is written again from one.
+   QVERIFY(setTaskNext(path, 2, true));
+   QCOMPARE(read(), std::string("[1] office: one\n[3] upkeep: two\n[2] office: three\nreading: four\n"));
+
+   // Upkeep goes first, and one and three move down a place.
+   QVERIFY(moveNext(path, 2, 1));
+   QCOMPARE(read(), std::string("[2] office: one\n[1] upkeep: two\n[3] office: three\nreading: four\n"));
+
+   // A done task leaves the order, and so does one taken out of it.
+   QVERIFY(setTaskDone(path, 2, true));
+   QVERIFY(setTaskNext(path, 1, false));
+   QCOMPARE(read(), std::string("office: one\nx upkeep: two\n[1] office: three\nreading: four\n"));
+   QVERIFY(!setTaskNext(path, 2, true));
 }
 
 // A guiless main rather than an appless one, because the wire cases need an event loop to run

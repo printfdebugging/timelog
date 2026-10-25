@@ -38,6 +38,11 @@ colon with no space after it, as in `3:15`, stays part of the words. A line with
 with no tags. A line that opens with `x ` is a task that is done. Blank lines and lines that open
 with `#` are left alone.
 
+An open task can also stand in the order of what to do next, which runs across every tag. Its
+place is a number in brackets in front of it, `[2] office: cool: review the patch`. The numbers
+are written again from one after every change, so they never have gaps, and a task that is done
+leaves the order.
+
 The list reads as an outline. The first tag is a heading, the last tag a heading under it, and
 the task an item with a box to tick. A task with only the one tag stands straight under the first
 heading, ahead of the headings under it. A heading stands above another when its tasks, on

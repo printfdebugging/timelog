@@ -60,8 +60,55 @@ Task readLine(const std::string &line, int number)
       task.done = true;
       text = trimmed(text.substr(2));
    }
+   const auto close = text.find("] ");
+   if (text.size() > 3 && text.front() == '[' && close != std::string::npos && close > 1
+       && std::all_of(text.begin() + 1, text.begin() + static_cast<long>(close), [](char one) { return std::isdigit(static_cast<unsigned char>(one)); }))
+   {
+      task.next = std::stoi(text.substr(1, close - 1));
+      text = trimmed(text.substr(close + 2));
+   }
    task.text = text;
    return task;
+}
+
+// The line a task is written as. A done task is out of the order of what to do next.
+std::string lineOf(const Task &task)
+{
+   if (task.done) return "x " + task.text;
+   if (task.next > 0) return "[" + std::to_string(task.next) + "] " + task.text;
+   return task.text;
+}
+
+// The open tasks that are in the order of what to do next, first to last. Two that carry the same
+// number stand in the order of the file.
+std::vector<Task> nextOf(const std::vector<std::string> &lines)
+{
+   std::vector<Task> held;
+   for (size_t at = 0; at < lines.size(); ++at)
+   {
+      const Task task = readLine(lines[at], static_cast<int>(at + 1));
+      if (!task.text.empty() && !task.done && task.next > 0) held.push_back(task);
+   }
+   std::stable_sort(held.begin(), held.end(), [](const Task &a, const Task &b) { return a.next < b.next; });
+   return held;
+}
+
+// Numbers the open tasks in the order of what to do next from one with no gaps, and takes the
+// number off a done task, before the lines are written.
+bool writeTasks(const std::string &path, std::vector<std::string> &lines)
+{
+   int number = 0;
+   for (Task task : nextOf(lines))
+   {
+      task.next = ++number;
+      lines[static_cast<size_t>(task.line - 1)] = lineOf(task);
+   }
+   for (size_t at = 0; at < lines.size(); ++at)
+   {
+      const Task task = readLine(lines[at], static_cast<int>(at + 1));
+      if (task.done && task.next > 0) lines[at] = lineOf(task);
+   }
+   return writeLines(path, lines);
 }
 
 std::string joined(const std::vector<std::string> &pieces)
@@ -214,10 +261,11 @@ bool setTaskDone(const std::string &path, int line, bool done)
    std::vector<std::string> lines = readLines(path);
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
    std::string &held = lines[static_cast<size_t>(line - 1)];
-   const Task task = readLine(held, line);
+   Task task = readLine(held, line);
    if (task.text.empty()) return false;
-   held = done ? "x " + task.text : task.text;
-   return writeLines(path, lines);
+   task.done = done;
+   held = lineOf(task);
+   return writeTasks(path, lines);
 }
 
 bool editTask(const std::string &path, int line, const std::string &text)
@@ -227,10 +275,11 @@ bool editTask(const std::string &path, int line, const std::string &text)
    std::vector<std::string> lines = readLines(path);
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
    std::string &held = lines[static_cast<size_t>(line - 1)];
-   const Task task = readLine(held, line);
+   Task task = readLine(held, line);
    if (task.text.empty()) return false;
-   held = task.done ? "x " + said : said;
-   return writeLines(path, lines);
+   task.text = said;
+   held = lineOf(task);
+   return writeTasks(path, lines);
 }
 
 bool addTask(const std::string &path, const std::string &text)
@@ -264,7 +313,7 @@ bool addTask(const std::string &path, const std::string &text)
    if (sharesTags) after = afterTags;
    else if (sharesFirst) after = afterFirst;
    lines.insert(lines.begin() + static_cast<long>(after), said);
-   return writeLines(path, lines);
+   return writeTasks(path, lines);
 }
 
 bool removeTask(const std::string &path, int line)
@@ -272,7 +321,7 @@ bool removeTask(const std::string &path, int line)
    std::vector<std::string> lines = readLines(path);
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
    lines.erase(lines.begin() + (line - 1));
-   return writeLines(path, lines);
+   return writeTasks(path, lines);
 }
 
 bool moveTask(const std::string &path, int line, int to)
@@ -303,7 +352,36 @@ bool moveTask(const std::string &path, int line, int to)
    else
       std::rotate(into, from, from + 1);
    for (size_t at = 0; at < places.size(); ++at) lines[places[at]] = order[at];
-   return writeLines(path, lines);
+   return writeTasks(path, lines);
+}
+
+bool setTaskNext(const std::string &path, int line, bool next)
+{
+   std::vector<std::string> lines = readLines(path);
+   if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
+   Task task = readLine(lines[static_cast<size_t>(line - 1)], line);
+   if (task.text.empty() || task.done) return false;
+   const std::vector<Task> order = nextOf(lines);
+   task.next = next ? (order.empty() ? 1 : order.back().next + 1) : 0;
+   lines[static_cast<size_t>(line - 1)] = lineOf(task);
+   return writeTasks(path, lines);
+}
+
+bool moveNext(const std::string &path, int line, int to)
+{
+   std::vector<std::string> lines = readLines(path);
+   std::vector<Task> order = nextOf(lines);
+   const auto from = std::find_if(order.begin(), order.end(), [line](const Task &task) { return task.line == line; });
+   const auto into = std::find_if(order.begin(), order.end(), [to](const Task &task) { return task.line == to; });
+   if (from == order.end() || into == order.end()) return false;
+   if (from < into) std::rotate(from, from + 1, into + 1);
+   else std::rotate(into, from, from + 1);
+   for (size_t at = 0; at < order.size(); ++at)
+   {
+      order[at].next = static_cast<int>(at + 1);
+      lines[static_cast<size_t>(order[at].line - 1)] = lineOf(order[at]);
+   }
+   return writeTasks(path, lines);
 }
 
 }  // namespace timelog
