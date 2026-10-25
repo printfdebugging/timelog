@@ -96,6 +96,7 @@ class Planner : public QObject
    Q_INVOKABLE bool edit(int line, const QString &text);
    Q_INVOKABLE bool add(const QString &text);
    Q_INVOKABLE bool remove(int line);
+   Q_INVOKABLE bool move(int line, int to);
 
    signals:
    void changed();

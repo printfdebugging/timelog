@@ -313,4 +313,11 @@ bool Planner::remove(int line)
    return written;
 }
 
+bool Planner::move(int line, int to)
+{
+   const bool written = moveTask(theTasksPath, line, to);
+   refresh();
+   return written;
+}
+
 }  // namespace timelog

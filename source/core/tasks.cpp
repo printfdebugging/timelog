@@ -275,4 +275,35 @@ bool removeTask(const std::string &path, int line)
    return writeLines(path, lines);
 }
 
+bool moveTask(const std::string &path, int line, int to)
+{
+   std::vector<std::string> lines = readLines(path);
+   const auto taskAt = [&lines](int number)
+   { return number < 1 || static_cast<size_t>(number) > lines.size() ? Task() : readLine(lines[static_cast<size_t>(number - 1)], number); };
+   const auto key = [](const Task &task)
+   { return lower(firstTag(task.text)) + "\n" + lower(lastTag(task.text)); };
+   const Task one = taskAt(line);
+   const Task target = taskAt(to);
+   if (one.text.empty() || target.text.empty() || one.done || target.done || key(one) != key(target)) return false;
+
+   // The open tasks of the section change places among the lines they already hold, so every
+   // other line stays where it is.
+   std::vector<size_t> places;
+   for (size_t at = 0; at < lines.size(); ++at)
+   {
+      const Task task = readLine(lines[at], static_cast<int>(at + 1));
+      if (!task.text.empty() && !task.done && key(task) == key(one)) places.push_back(at);
+   }
+   std::vector<std::string> order;
+   for (const size_t at : places) order.push_back(lines[at]);
+   const auto from = order.begin() + (std::find(places.begin(), places.end(), static_cast<size_t>(line - 1)) - places.begin());
+   const auto into = order.begin() + (std::find(places.begin(), places.end(), static_cast<size_t>(to - 1)) - places.begin());
+   if (from < into)
+      std::rotate(from, from + 1, into + 1);
+   else
+      std::rotate(into, from, from + 1);
+   for (size_t at = 0; at < places.size(); ++at) lines[places[at]] = order[at];
+   return writeLines(path, lines);
+}
+
 }  // namespace timelog

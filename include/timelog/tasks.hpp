@@ -71,6 +71,11 @@ bool editTask(const std::string &path, int line, const std::string &text);
 // It goes at the end of the file where no task shares its first tag.
 bool addTask(const std::string &path, const std::string &text);
 
+// Moves the open task on that line to where the open task on the other line stands, and those
+// between the two along by one. Both have to be in the same section. The tasks of the section
+// change places among the lines they hold already, so the sections keep their order.
+bool moveTask(const std::string &path, int line, int to);
+
 // Takes the line out of the file.
 bool removeTask(const std::string &path, int line);
 

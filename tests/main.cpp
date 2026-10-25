@@ -123,6 +123,7 @@ class TimelogTests : public QObject
    void aCategoryMostOfWhoseTasksStandHigherComesFirst();
    void aNewTaskJoinsTheOthersOfItsCategory();
    void tickingAndRewordingATaskChangesOnlyItsLine();
+   void aTaskMovesOnlyAmongTheOpenTasksOfItsSection();
 };
 
 void TimelogTests::theFixtureIsReadable()
@@ -953,6 +954,38 @@ void TimelogTests::tickingAndRewordingATaskChangesOnlyItsLine()
    QVERIFY(!readTasks(path)[1].done);
    QVERIFY(removeTask(path, 1));
    QCOMPARE(readTasks(path).size(), size_t(1));
+}
+
+void TimelogTests::aTaskMovesOnlyAmongTheOpenTasksOfItsSection()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "office: cool: one\nupkeep: two\noffice: cool: three\nx office: cool: four\noffice: five\noffice: cool: six\n";
+   }
+   const auto texts = [&path]
+   {
+      std::vector<std::string> said;
+      for (const auto &task : readTasks(path)) said.push_back(task.text);
+      return said;
+   };
+
+   // Six goes to the top of its section, into the place one stood in, and one moves down a place.
+   QVERIFY(moveTask(path, 6, 1));
+   const std::vector<std::string> up = { "office: cool: six", "upkeep: two", "office: cool: one", "office: cool: four", "office: five", "office: cool: three" };
+   QCOMPARE(texts(), up);
+
+   // Moving down puts the task below the one it was dropped on.
+   QVERIFY(moveTask(path, 1, 3));
+   const std::vector<std::string> down = { "office: cool: one", "upkeep: two", "office: cool: six", "office: cool: four", "office: five", "office: cool: three" };
+   QCOMPARE(texts(), down);
+
+   // A task does not leave its section, and does not go among the done tasks.
+   QVERIFY(!moveTask(path, 1, 2));
+   QVERIFY(!moveTask(path, 5, 1));
+   QVERIFY(!moveTask(path, 1, 4));
+   QCOMPARE(texts(), down);
 }
 
 // A guiless main rather than an appless one, because the wire cases need an event loop to run
