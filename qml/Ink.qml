@@ -13,13 +13,13 @@ QtObject {
    // The ground the window stands on, the ground a panel makes for itself over it, and the strip
    // a heading sits in inside one.
    //
-   // All three are the one colour, the background of the terminal, so the page reads as one
-   // buffer of text. The names stay apart so a part of the page can still be told apart again.
-   // The background and the text are the terminal's own. The other colours are the ones the
-   // editor's Solarized theme gives the same parts of its screen.
-   readonly property color page: "#121314"
-   readonly property color panel: "#121314"
-   readonly property color strip: "#121314"
+   // All three are the one colour, black, so the page reads as one buffer of text. The names stay
+   // apart so a part of the page can still be told apart again. The text is the terminal's own.
+   // The other colours are the ones the editor's Solarized theme gives the same parts of its
+   // screen.
+   readonly property color page: "#000000"
+   readonly property color panel: "#000000"
+   readonly property color strip: "#000000"
    // The line the cursor or the pointer is on, and the ground of a popup.
    readonly property color raised: "#242526"
 
