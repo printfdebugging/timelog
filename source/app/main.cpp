@@ -83,6 +83,9 @@ void pressKey(QQuickWindow *window, const QString &said)
    else
    {
       key = named.value(wanted.toLower(), 0);
+      // A named key that types a character carries it, so a field takes it as typed.
+      if (key == Qt::Key_Period) text = QStringLiteral(".");
+      if (key == Qt::Key_Space) text = QStringLiteral(" ");
    }
    if (key == 0) return;
 
