@@ -21,6 +21,18 @@ On the machines that run the window:
 
     TIMELOG_SERVER=192.168.1.50 timelog
 
+## Keeping the history
+
+Where this directory is a git repository, every change written through the server is committed
+a couple of seconds after the writes stop, and pushed where the branch has an upstream. The
+service runs as the user, so it commits with the user's git name and pushes with the user's
+keys. A key that asks for a passphrase cannot be used without a login, so the push needs one
+that does not, or a remote over HTTPS with stored credentials. A failed push is printed to the
+journal (`journalctl --user -u timelog-server`) and the next commit tries again.
+
+A file edited here by hand reaches every window at once, and is committed with the next change
+that comes through the server.
+
 ## Keeping it to yourself
 
 Anyone who can reach the port can read and change the files. Where the network is shared, set

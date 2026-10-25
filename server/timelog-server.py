@@ -2,6 +2,9 @@
 # Serves the files of timelog from the directory this script stands in, so that every machine that
 # runs the window reads and writes the one log, the one task list and the one configuration.
 #
+# Where that directory is a git repository, every change written through the server is committed
+# a couple of seconds after the writes stop, and pushed where the branch has an upstream.
+#
 #     GET  /files              the name and version of every file, as JSON
 #     GET  /files/<name>       a file, with its version in the ETag header
 #     PUT  /files/<name>       a new file, refused with 412 unless If-Match names its version now
@@ -20,6 +23,7 @@ import hmac
 import json
 import os
 import re
+import subprocess
 import threading
 import time
 from http import HTTPStatus
@@ -34,6 +38,9 @@ TOKEN = os.environ.get("TIMELOG_TOKEN", "")
 # How long an events request is held before it is answered with nothing new.
 HOLD = 25
 WRITING = threading.Lock()
+# Set by every write. The writes of the last QUIET seconds go into one commit.
+WRITTEN = threading.Event()
+QUIET = 2
 
 
 def version(data):
@@ -52,6 +59,32 @@ def versions():
 
 def digest(held):
     return version(json.dumps(held, sort_keys=True).encode())
+
+
+def git(*words):
+    return subprocess.run(["git", "-C", HERE, *words], capture_output=True, text=True)
+
+
+# Commits what was written and pushes it, one run of writes at a time. Trouble with either is
+# printed and the server goes on serving.
+def record():
+    while True:
+        WRITTEN.wait()
+        time.sleep(QUIET)
+        WRITTEN.clear()
+        names = list(versions())
+        git("add", "--", *names)
+        if git("diff", "--cached", "--quiet").returncode == 0:
+            continue
+        changed = git("diff", "--cached", "--name-only").stdout.split()
+        done = git("commit", "-m", "record " + ", ".join(changed))
+        if done.returncode != 0:
+            print(done.stderr.strip(), flush=True)
+            continue
+        if git("rev-parse", "--abbrev-ref", "@{upstream}").returncode == 0:
+            sent = git("push")
+            if sent.returncode != 0:
+                print(sent.stderr.strip(), flush=True)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -130,6 +163,7 @@ class Handler(BaseHTTPRequestHandler):
             with open(spare, "wb") as file:
                 file.write(data)
             os.replace(spare, path)
+        WRITTEN.set()
         self.answer(HTTPStatus.OK, tag=version(data))
 
 
@@ -140,6 +174,8 @@ def main():
     given = said.parse_args()
     server = ThreadingHTTPServer((given.host, given.port), Handler)
     server.daemon_threads = True
+    if git("rev-parse", "--is-inside-work-tree").returncode == 0:
+        threading.Thread(target=record, daemon=True).start()
     print(f"serving {HERE} on {given.host}:{given.port}", flush=True)
     server.serve_forever()
 
