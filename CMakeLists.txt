@@ -111,7 +111,16 @@ target_link_libraries(timelog PRIVATE
    timelog-flags timelog-core timelog-models timelog-modelsplugin
    Qt6::Core Qt6::Gui Qt6::Quick Qt6::QuickControls2
 )
-set_target_properties(timelog PROPERTIES WIN32_EXECUTABLE FALSE MACOSX_BUNDLE FALSE)
+# A window of its own on Windows rather than one under a console, and an application bundle on
+# macOS.
+set_target_properties(timelog PROPERTIES
+   WIN32_EXECUTABLE TRUE
+   MACOSX_BUNDLE TRUE
+   MACOSX_BUNDLE_GUI_IDENTIFIER org.timelog.timelog
+   MACOSX_BUNDLE_BUNDLE_NAME timelog
+   MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+   MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+)
 qt_add_resources(timelog "icon" PREFIX "/" FILES timelog.png)
 
 enable_testing()
@@ -136,7 +145,23 @@ endif()
 install(
    TARGETS timelog
    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT dist
+   BUNDLE DESTINATION . COMPONENT dist
 )
+
+# Windows and macOS have no Qt of the system's to load, so the libraries and QML modules the
+# window needs are copied in beside it. Linux takes the Qt the distribution installs, and the
+# launcher finds the window through its desktop entry.
+if(WIN32 OR APPLE)
+   qt_generate_deploy_qml_app_script(
+      TARGET timelog
+      OUTPUT_SCRIPT deploy
+      NO_UNSUPPORTED_PLATFORM_ERROR
+   )
+   install(SCRIPT ${deploy} COMPONENT dist)
+else()
+   install(FILES tooling/timelog.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT dist)
+   install(FILES timelog.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/48x48/apps COMPONENT dist)
+endif()
 
 install(
    FILES docs/config.example.toml

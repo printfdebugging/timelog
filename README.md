@@ -29,6 +29,23 @@ hold and which keys the window takes.
 Qt 6.5 or later comes from the system. The one thing vendored is the TOML reader, which is a git
 submodule under `vendor/`.
 
+## Installing
+
+    make install
+
+The same command on every platform, run from the shell `tooling/dependencies.sh` sets up: the
+MSYS2 clang64 shell on Windows, Homebrew's tools on macOS. It installs under `PREFIX`, which is
+`~/.local` unless given.
+
+- Linux: `bin/timelog`, with a desktop entry and an icon, so the launcher lists it. Qt is the
+  one the distribution installs.
+- Windows: `bin/timelog.exe` with the Qt libraries and QML modules it needs copied beside it, so
+  the directory runs on a machine with no Qt of its own.
+- macOS: `timelog.app`, with Qt inside the bundle.
+
+On first start the window asks where the log is, and remembers it in `timelog/config.toml` in
+the configuration directory of the platform.
+
 ## The sanitizers
 
 The debug build carries the address and undefined-behaviour sanitizers, so `make run` and
