@@ -1,6 +1,9 @@
 // What the interface talks to. It holds the directory, reads it, and hands the views the rows they
-// draw. No arithmetic of its own lives here. The directory is the one LOGS_HOME names, or a copy of
-// the one held by the server TIMELOG_SERVER names.
+// draw. No arithmetic of its own lives here.
+//
+// The directory is the one LOGS_HOME names, or a copy of the one held by the server
+// TIMELOG_SERVER names. Where neither is set, it is the server or the directory last chosen in the
+// window, kept in timelog/config.toml in the configuration directory of the user.
 
 #pragma once
 
@@ -26,6 +29,8 @@ class Controller : public QObject
    QML_ELEMENT
 
    Q_PROPERTY(QString directory READ directory NOTIFY changed)
+   // Whether there is a directory to read at all, which there is not until one has been chosen.
+   Q_PROPERTY(bool ready READ ready NOTIFY changed)
    Q_PROPERTY(QString today READ today NOTIFY changed)
    Q_PROPERTY(QString error READ error NOTIFY changed)
    Q_PROPERTY(QStringList chains READ chains NOTIFY changed)
@@ -37,6 +42,10 @@ class Controller : public QObject
    explicit Controller(QObject *parent = nullptr);
 
    QString directory() const;
+   bool ready() const
+   {
+      return !theStore.directory().empty();
+   }
    QString today() const;
    QString error() const;
    QStringList chains() const
@@ -59,6 +68,12 @@ class Controller : public QObject
 
    // Reads the three files again and fills the models.
    Q_INVOKABLE void reload();
+
+   // Reads the log from that server, or from that directory, from now on and at every start. The
+   // answer is empty where it worked, and says what went wrong where it did not, in which case
+   // nothing changes.
+   Q_INVOKABLE QString useServer(const QString &address);
+   Q_INVOKABLE QString useDirectory(const QString &path);
 
    // Writes an entry with the time now, which closes whatever was being done since the line above
    // it in the log.
@@ -92,6 +107,9 @@ class Controller : public QObject
    private:
    // Reread says whether the log itself changed, since only then is the chart gathered again.
    void refill(bool reread);
+
+   // Reads from the copy the mirror keeps, once it has fetched what the server holds.
+   void serve(std::unique_ptr<Mirror> mirror);
 
    // Points the planner at the calendars the configuration names, or at calendar.ics in the
    // directory where it names none, and at tasks.txt in the directory.

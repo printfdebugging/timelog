@@ -1,7 +1,11 @@
 # The configuration
 
-Everything the application reads lives in one directory, named by the `LOGS_HOME` environment
-variable. These files sit in it.
+Everything the application reads lives in one directory. On the first start the window asks
+where it is: a directory on this machine, or the address of a timelog server that holds it. The
+answer is kept in `timelog/config.toml` under the configuration directory of the user,
+`~/.config` on Linux, and the window starts there every time after. Edit or remove that file to
+choose again. The `LOGS_HOME` and `TIMELOG_SERVER` environment variables, where set, are taken
+instead. These files sit in the directory.
 
     log.txt       what happened
     config.toml   what the names in the log stand for
@@ -16,11 +20,8 @@ the top and draws nothing.
 
 The directory can instead live on one machine and be served to the others. `server/` is that
 directory, ready to be taken out of this tree and made a repository of its own. Its README says
-how to run it. On every other machine, name the server instead of a directory:
-
-    TIMELOG_SERVER=192.168.1.50 timelog
-
-A server started with another `--port` is named with the port after a colon, `192.168.1.50:9000`.
+how to run it. On every other machine, give the window its address when it asks. A server started
+with another `--port` is named with the port after a colon, `192.168.1.50:9000`.
 
 The window keeps a copy of the directory in its cache and reads that, as it would a directory
 named by `LOGS_HOME`. A file written there, an entry, a ticked task or the configuration, is sent

@@ -2,37 +2,96 @@
 
 #include "timelog/civil.hpp"
 #include "timelog/sheet.hpp"
+#include "timelog/source.hpp"
 
 #include <QClipboard>
+#include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
+#include <QStandardPaths>
 
 #include <algorithm>
 
 namespace timelog
 {
 
+namespace
+{
+
+std::string sourcePath()
+{
+   return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath("timelog/config.toml").toStdString();
+}
+
+}  // namespace
+
 Controller::Controller(QObject *parent)
     : QObject(parent)
-    , theMirror(Mirror::fromEnvironment())
-    , theStore(theMirror ? theMirror->directory().toStdString() : Store::homeFromEnvironment())
+    , theStore(std::string())
     , theSheet(std::make_unique<SheetModel>())
     , theSubmission(std::make_unique<Submission>())
     , thePlanner(std::make_unique<Planner>())
 {
-   if (theMirror)
+   const Source saved = readSource(sourcePath());
+   QString server = qEnvironmentVariable("TIMELOG_SERVER");
+   std::string directory = Store::homeFromEnvironment();
+   if (server.isEmpty() && directory.empty())
    {
-      theMirrorTrouble = theMirror->pull();
-      connect(theMirror.get(), &Mirror::changed, this, [this]
-              {
-         theMirrorTrouble.clear();
-         reload(); });
-      connect(theMirror.get(), &Mirror::trouble, this, [this](const QString &what)
-              {
-         theMirrorTrouble = what;
-         emit changed(); });
-      theMirror->start();
+      server = QString::fromStdString(saved.server);
+      directory = saved.directory;
    }
+
+   // A server that cannot be reached still leaves the copy from last time to read.
+   if (!server.isEmpty())
+   {
+      auto mirror = std::make_unique<Mirror>(Mirror::addressOf(server));
+      theMirrorTrouble = mirror->pull();
+      serve(std::move(mirror));
+   }
+   else
+      theStore = Store(directory);
    reload();
+}
+
+void Controller::serve(std::unique_ptr<Mirror> mirror)
+{
+   theMirror = std::move(mirror);
+   theStore = Store(theMirror->directory().toStdString());
+   connect(theMirror.get(), &Mirror::changed, this, [this]
+           {
+      theMirrorTrouble.clear();
+      reload(); });
+   connect(theMirror.get(), &Mirror::trouble, this, [this](const QString &what)
+           {
+      theMirrorTrouble = what;
+      emit changed(); });
+   theMirror->start();
+}
+
+QString Controller::useServer(const QString &address)
+{
+   if (address.trimmed().isEmpty()) return "type the address of the server";
+   auto mirror = std::make_unique<Mirror>(Mirror::addressOf(address));
+   const QString trouble = mirror->pull();
+   if (!trouble.isEmpty()) return trouble;
+   if (!writeSource(sourcePath(), { address.trimmed().toStdString(), std::string() })) return "cannot write " + QString::fromStdString(sourcePath());
+   theMirrorTrouble.clear();
+   serve(std::move(mirror));
+   reload();
+   return QString();
+}
+
+QString Controller::useDirectory(const QString &path)
+{
+   const QString directory = QDir::cleanPath(path.trimmed().startsWith("~") ? QDir::homePath() + path.trimmed().mid(1) : path.trimmed());
+   if (directory.isEmpty()) return "type the path of the directory";
+   if (!QFileInfo(directory).isDir()) return "there is no directory at " + directory;
+   if (!writeSource(sourcePath(), { std::string(), directory.toStdString() })) return "cannot write " + QString::fromStdString(sourcePath());
+   theMirror.reset();
+   theMirrorTrouble.clear();
+   theStore = Store(directory.toStdString());
+   reload();
+   return QString();
 }
 
 QString Controller::directory() const
@@ -47,6 +106,7 @@ QString Controller::today() const
 
 QString Controller::error() const
 {
+   if (!ready()) return QString();
    if (!theStore.error().empty()) return QString::fromStdString(theStore.error());
    return theMirrorTrouble;
 }

@@ -101,6 +101,7 @@ qt_add_qml_module(timelog-models
       qml/CalendarPane.qml
       qml/TaskPane.qml
       qml/TaskList.qml
+      qml/SourcePanel.qml
       qml/Underline.qml
 )
 

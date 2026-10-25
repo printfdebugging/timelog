@@ -41,13 +41,12 @@ void await(QNetworkReply *reply, int milliseconds)
 
 }  // namespace
 
-std::unique_ptr<Mirror> Mirror::fromEnvironment()
+QUrl Mirror::addressOf(const QString &said)
 {
-   const QString server = qEnvironmentVariable("TIMELOG_SERVER").trimmed();
-   if (server.isEmpty()) return nullptr;
+   const QString server = said.trimmed();
    QUrl address(server.contains("://") ? server : "http://" + server);
    if (address.port() < 0) address.setPort(thePort);
-   return std::make_unique<Mirror>(address);
+   return address;
 }
 
 Mirror::Mirror(const QUrl &server, QObject *parent)

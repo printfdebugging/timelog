@@ -7,7 +7,9 @@ above it to its own stamp and a duration is never stored. The window reads that 
 each holding its days and each day the entries logged on it, and writes to it from one row along
 the top: a tag, a sentence, and a button that stamps the moment it is pressed.
 
-    LOGS_HOME=~/logs ./build/Debug/bin/timelog
+    ./build/Debug/bin/timelog
+
+The first start asks where the log is, a directory or a timelog server, and keeps the answer.
 
 Right-clicking a week or a day offers to copy or send what would be sent for it, where the
 configuration says, and the mark at the end of a week says where that week went. `c` opens the

@@ -229,7 +229,7 @@ ApplicationWindow {
       anchors.fill: parent
       color: Ink.page
       opacity: 0.93
-      visible: configPanel.visible
+      visible: configPanel.visible || sourcePanel.visible
 
       MouseArea {
          anchors.fill: parent
@@ -336,6 +336,21 @@ ApplicationWindow {
 
       onVisibleChanged: {
          if (!ask.visible)
+            keys.forceActiveFocus();
+      }
+   }
+
+   // Until there is a log to read, the window asks where it is and holds nothing else.
+   SourcePanel {
+      id: sourcePanel
+
+      anchors.centerIn: parent
+      width: Math.min(parent.width - 120, 620)
+      visible: !log.ready
+      controller: log
+
+      onVisibleChanged: {
+         if (!sourcePanel.visible)
             keys.forceActiveFocus();
       }
    }

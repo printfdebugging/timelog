@@ -193,12 +193,6 @@ int main(int argc, char *argv[])
    application.setOrganizationName("timelog");
    application.setWindowIcon(QIcon(":/timelog.png"));
 
-   if (timelog::Store::homeFromEnvironment().empty() && qEnvironmentVariableIsEmpty("TIMELOG_SERVER"))
-   {
-      std::fprintf(stderr, "timelog: neither LOGS_HOME nor TIMELOG_SERVER is set\n");
-      return 1;
-   }
-
    chooseStyle();
 
    QQmlApplicationEngine engine;

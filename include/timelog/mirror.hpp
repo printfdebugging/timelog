@@ -17,8 +17,6 @@
 #include <QString>
 #include <QUrl>
 
-#include <memory>
-
 class QNetworkReply;
 
 namespace timelog
@@ -33,9 +31,9 @@ class Mirror : public QObject
    // server/timelog-server.py, so the two are changed together.
    static constexpr int thePort = 8765;
 
-   // The mirror of the server TIMELOG_SERVER names, and none where the variable is not set. The
-   // variable holds the address of the server, with a port after a colon where it is not thePort.
-   static std::unique_ptr<Mirror> fromEnvironment();
+   // The address of a server as it is typed, with a port after a colon where it is not thePort,
+   // made into the URL it is reached at.
+   static QUrl addressOf(const QString &said);
 
    explicit Mirror(const QUrl &server, QObject *parent = nullptr);
 
