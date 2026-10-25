@@ -12,8 +12,9 @@
 // task opens its whole line for changing in place.
 //
 // An open task can be dragged up or down among the open tasks of its own section, which writes the
-// new order to the file. Under the outline stand the tasks in the order of what to do next, across
-// every tag, each with its first tag, and they are dragged into a new order the same way.
+// new order to the file. Under the outline stand the tasks in the order of what to do next, under
+// a heading for each first tag and with the last tag in front of the task. The heading with the
+// first task in the order comes first. They are dragged into a new order the same way.
 
 import QtQuick
 import QtQuick.Controls
@@ -94,17 +95,36 @@ Rectangle {
                });
          }
       }
+      const categories = [];
+      const under = {};
+      for (const task of pane.planner.upNext) {
+         const key = task.category.toLowerCase();
+         if (!(key in under)) {
+            categories.push(key);
+            under[key] = [];
+         }
+         under[key].push(task);
+      }
       const next = [];
-      for (const task of pane.planner.upNext)
+      for (const key of categories) {
+         const category = under[key][0].category;
          next.push(Object.assign({}, blank, {
-            kind: "task",
-            line: task.line,
-            next: task.next,
-            label: task.category,
-            section: "next",
-            text: task.text,
-            entry: task.entry
+            kind: "heading",
+            name: category.length > 0 ? category : "untagged",
+            tags: category
          }));
+         for (const task of under[key])
+            next.push(Object.assign({}, blank, {
+               kind: "task",
+               depth: 1,
+               line: task.line,
+               next: task.next,
+               label: task.section,
+               section: "next/" + key,
+               text: task.text,
+               entry: task.entry
+            }));
+      }
       const said = JSON.stringify([rows, next]);
       if (said === pane.shown)
          return;
@@ -235,6 +255,9 @@ Rectangle {
 
       onTicked: function (text) {
          pane.ticked(text);
+      }
+      onStartTask: function (tags) {
+         pane.addUnder(tags);
       }
       onEdited: function (line, text) {
          pane.edit(line, text);

@@ -304,7 +304,7 @@ ListView {
          }
       }
 
-      // The first tag of a task, on a list that does not stand under its headings.
+      // The last tag of a task, on a list that does not stand under the headings of that tag.
       Text {
          id: category
 
@@ -313,11 +313,10 @@ ListView {
          anchors.leftMargin: 10
          height: parent.height
          verticalAlignment: Text.AlignVCenter
-         text: row.modelData.label
-         color: Ink.level1
+         text: row.modelData.label + ":"
+         color: Ink.level2
          font.family: Ink.face
-         font.pixelSize: Ink.small
-         font.weight: Font.DemiBold
+         font.pixelSize: Ink.size
       }
 
       Text {

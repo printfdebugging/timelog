@@ -42,7 +42,7 @@ class Planner : public QObject
    // last tag, as a map with name, tags and tasks. A task holds line, text, entry, done and next.
    Q_PROPERTY(QVariantList groups READ groups NOTIFY changed)
    // The open tasks in the order of what to do next, first to last, each holding line, text,
-   // entry, next and category, its first tag.
+   // entry, next, category, its first tag, and section, its last tag where it has two or more.
    Q_PROPERTY(QVariantList upNext READ upNext NOTIFY changed)
    // The calendar files that could not be found, joined with commas, and empty where all were.
    Q_PROPERTY(QString missing READ missing NOTIFY changed)

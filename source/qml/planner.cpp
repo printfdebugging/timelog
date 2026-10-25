@@ -267,6 +267,7 @@ void Planner::layOutTasks(std::time_t now)
           { "entry", QString::fromStdString(taskEntry(task.text)) },
           { "next", task.next },
           { "category", QString::fromStdString(tags.empty() ? std::string() : tags.front()) },
+          { "section", QString::fromStdString(tags.size() < 2 ? std::string() : tags.back()) },
       });
    }
 
