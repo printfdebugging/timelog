@@ -17,7 +17,8 @@ Rectangle {
    // The height of one row. It is tighter than a row of the timesheet, so a working day fits in
    // the pane.
    readonly property int row: 20
-   readonly property int gutter: 44
+   readonly property int gutter: 34
+   readonly property int hourSize: 9
    readonly property int margin: 12
    readonly property int heading: 44
    // The room between the end of one day and the rule over the next.
@@ -216,7 +217,7 @@ Rectangle {
                         // when the two would meet.
                         Text {
                            x: pane.margin
-                           width: pane.gutter - 8
+                           width: pane.gutter - 4
                            height: pane.row
                            horizontalAlignment: Text.AlignRight
                            verticalAlignment: Text.AlignVCenter
@@ -224,7 +225,7 @@ Rectangle {
                            text: (parent.hour < 10 ? "0" : "") + (parent.hour % 24) + ":00"
                            color: Ink.faint
                            font.family: Ink.face
-                           font.pixelSize: Ink.small
+                           font.pixelSize: pane.hourSize
                         }
                      }
                   }
@@ -234,8 +235,7 @@ Rectangle {
 
                      // An event is a box with round corners over the rows it covers. The track
                      // down its left side stands inside the box, held in from the top, the bottom
-                     // and the left edge by the same gap. The name is on the first row and the
-                     // time on the second, where the event covers two.
+                     // and the left edge by the same gap. The name is on the first row.
                      Item {
                         id: event
 
@@ -278,20 +278,6 @@ Rectangle {
                            font.pixelSize: Ink.small
                            font.weight: Font.DemiBold
                         }
-
-                        Text {
-                           x: 14
-                           y: pane.row
-                           width: parent.width - 14
-                           height: pane.row
-                           visible: event.modelData.span > 1
-                           verticalAlignment: Text.AlignVCenter
-                           elide: Text.ElideRight
-                           text: event.modelData.time + (event.modelData.location.length > 0 ? "  " + event.modelData.location : "")
-                           color: Ink.faint
-                           font.family: Ink.face
-                           font.pixelSize: Ink.small
-                        }
                      }
                   }
 
@@ -322,14 +308,14 @@ Rectangle {
                      Text {
                         x: pane.margin
                         y: -pane.row / 2
-                        width: pane.gutter - 8
+                        width: pane.gutter - 4
                         height: pane.row
                         horizontalAlignment: Text.AlignRight
                         verticalAlignment: Text.AlignVCenter
                         text: pane.planner.nowText
                         color: Ink.warn
                         font.family: Ink.face
-                        font.pixelSize: Ink.small
+                        font.pixelSize: pane.hourSize
                         font.weight: Font.DemiBold
                      }
                   }

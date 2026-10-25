@@ -28,10 +28,9 @@ class Planner : public QObject
    QML_UNCREATABLE("The controller owns the planner.")
 
    // The days on show, each a map with label ("WED 21"), weekday ("WEDNESDAY"), day ("21"), today,
-   // allDay and events. An all-day event holds
-   // title and source. A timed event holds title, time, location, source, past, and the row it
-   // starts on, how many rows it covers, its lane and how many lanes its run of overlapping events
-   // shares. A row is half an hour.
+   // allDay and events. An all-day event holds title and source. A timed event holds title, source,
+   // past, and the row it starts on, how many rows it covers, its lane and how many lanes its run
+   // of overlapping events shares. A row is half an hour.
    Q_PROPERTY(QVariantList days READ days NOTIFY changed)
    // The hour the first row starts at, and how many rows there are.
    Q_PROPERTY(int firstHour READ firstHour NOTIFY changed)

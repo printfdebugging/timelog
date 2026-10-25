@@ -212,8 +212,6 @@ void Planner::layOutDays(std::time_t now)
       {
          events.append(QVariantMap {
              { "title", QString::fromStdString(one.event->summary) },
-             { "location", QString::fromStdString(one.event->location) },
-             { "time", timeText(one.event->start, "%H:%M") + "-" + timeText(one.event->finish, "%H:%M") },
              { "source", one.event->source },
              { "past", one.event->finish <= now },
              { "row", one.top },
