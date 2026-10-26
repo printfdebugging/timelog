@@ -151,12 +151,26 @@ install(
 # Windows and macOS have no Qt of the system's to load, so the libraries and QML modules the
 # window needs are copied in beside it. Linux takes the Qt the distribution installs, and the
 # launcher finds the window through its desktop entry.
-if(WIN32 OR APPLE)
-   qt_generate_deploy_qml_app_script(
+if(APPLE)
+   # The QML modules come in as links that point nowhere inside the bundle, and are made files
+   # before macdeployqt runs; tooling/unlink-qml.cmake says why. The versioned name is called
+   # because the plain one hands its arguments through a macro, which expands the script's own
+   # variables here.
+   qt6_generate_deploy_script(
       TARGET timelog
       OUTPUT_SCRIPT deploy
-      NO_UNSUPPORTED_PLATFORM_ERROR
-   )
+      CONTENT "
+qt_deploy_qml_imports(TARGET timelog PLUGINS_FOUND plugins_found)
+set(bundle \"\${QT_DEPLOY_PREFIX}/$<TARGET_FILE_NAME:timelog>.app/Contents\")
+set(qml \"${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}\")
+include(\"${CMAKE_CURRENT_SOURCE_DIR}/tooling/unlink-qml.cmake\")
+qt_deploy_runtime_dependencies(
+   EXECUTABLE \"$<TARGET_FILE_NAME:timelog>.app\"
+   ADDITIONAL_MODULES \${plugins_found}
+)")
+   install(SCRIPT ${deploy} COMPONENT dist)
+elseif(WIN32)
+   qt_generate_deploy_qml_app_script(TARGET timelog OUTPUT_SCRIPT deploy)
    install(SCRIPT ${deploy} COMPONENT dist)
 else()
    install(FILES tooling/timelog.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT dist)
