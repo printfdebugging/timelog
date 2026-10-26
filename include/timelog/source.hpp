@@ -1,7 +1,7 @@
 // Where the files of the log are found on this machine, kept in a config.toml of its own in the
 // configuration directory of the user.
 //
-//     server = "192.168.1.50"
+//     server = "me@192.168.1.50"
 //
 // or
 //
@@ -16,7 +16,7 @@ namespace timelog
 
 struct Source
 {
-   // The address of a timelog server, with a port after a colon where it is not the usual one.
+   // The machine a timelog server runs on, as ssh takes it.
    std::string server;
    // A directory holding the files themselves.
    std::string directory;

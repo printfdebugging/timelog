@@ -26,7 +26,7 @@ Controller::Controller(QObject *parent)
    theSource = readSource(sourcePath());
    if (!theSource.server.empty())
    {
-      auto mirror = std::make_unique<Mirror>(Mirror::addressOf(QString::fromStdString(theSource.server)));
+      auto mirror = std::make_unique<Mirror>(QString::fromStdString(theSource.server));
       theMirrorTrouble = mirror->pull();
       serve(std::move(mirror));
    }
@@ -59,7 +59,7 @@ void Controller::serve(std::unique_ptr<Mirror> mirror)
 QString Controller::useServer(const QString &address)
 {
    if (address.trimmed().isEmpty()) return "type the address of the server";
-   auto mirror = std::make_unique<Mirror>(Mirror::addressOf(address));
+   auto mirror = std::make_unique<Mirror>(address);
    const QString trouble = mirror->pull();
    if (!trouble.isEmpty()) return trouble;
    const Source source { address.trimmed().toStdString(), std::string() };

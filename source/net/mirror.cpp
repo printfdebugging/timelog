@@ -2,14 +2,19 @@
 
 #include <QCryptographicHash>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
+#include <QHostAddress>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTimer>
 #include <QUrlQuery>
 
@@ -41,22 +46,62 @@ void await(QNetworkReply *reply, int milliseconds)
 
 }  // namespace
 
-QUrl Mirror::addressOf(const QString &said)
-{
-   const QString server = said.trimmed();
-   QUrl address(server.contains("://") ? server : "http://" + server);
-   if (address.port() < 0) address.setPort(thePort);
-   return address;
-}
-
-Mirror::Mirror(const QUrl &server, QObject *parent)
+Mirror::Mirror(const QString &destination, QObject *parent)
     : QObject(parent)
-    , theServer(server)
+    , theDestination(destination.trimmed())
     , theToken(qgetenv("TIMELOG_TOKEN"))
 {
-   const QString place = QString("%1-%2").arg(server.host()).arg(server.port());
+   QString place = theDestination;
+   place.replace(QRegularExpression("[^A-Za-z0-9._-]"), "-");
    theDirectory = QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).filePath("server-" + place);
    QDir().mkpath(theDirectory);
+}
+
+Mirror::~Mirror()
+{
+   theTunnel.kill();
+   theTunnel.waitForFinished();
+}
+
+QString Mirror::tunnel()
+{
+   if (theTunnel.state() != QProcess::NotRunning) return QString();
+
+   // A port that is free now, which ssh takes a moment later.
+   QTcpServer free;
+   free.listen(QHostAddress::LocalHost);
+   theLocalPort = free.serverPort();
+   free.close();
+
+   // There is no terminal to answer a question on, so ssh asks none. A machine it has never
+   // reached is remembered on the first connection, as answering yes would.
+   const QStringList options = {
+      "-N",
+      "-o", "BatchMode=yes",
+      "-o", "StrictHostKeyChecking=accept-new",
+      "-o", "ExitOnForwardFailure=yes",
+      "-o", "ConnectTimeout=5",
+      "-o", "ServerAliveInterval=15",
+      "-L", QString("127.0.0.1:%1:127.0.0.1:%2").arg(theLocalPort).arg(thePort),
+      theDestination,
+   };
+   theTunnel.start("ssh", options);
+   if (!theTunnel.waitForStarted(waitMilliseconds)) return "cannot run ssh: " + theTunnel.errorString();
+
+   // The port is opened once ssh has logged in, so the tunnel is up when it takes a connection.
+   QElapsedTimer waited;
+   waited.start();
+   while (!waited.hasExpired(waitMilliseconds) && !theTunnel.waitForFinished(100))
+   {
+      QTcpSocket probe;
+      probe.connectToHost(QHostAddress::LocalHost, theLocalPort);
+      if (probe.waitForConnected(100)) return QString();
+   }
+
+   const QString said = QString::fromLocal8Bit(theTunnel.readAllStandardError()).trimmed();
+   theTunnel.kill();
+   theTunnel.waitForFinished();
+   return "cannot reach " + theDestination + " over ssh" + (said.isEmpty() ? QString() : ": " + said);
 }
 
 QString Mirror::pathOf(const QString &name) const
@@ -73,7 +118,10 @@ QString Mirror::localVersion(const QString &name) const
 
 QNetworkRequest Mirror::request(const QString &path) const
 {
-   QUrl address = theServer;
+   QUrl address;
+   address.setScheme("http");
+   address.setHost("127.0.0.1");
+   address.setPort(theLocalPort);
    address.setPath(path);
    QNetworkRequest held(address);
    if (!theToken.isEmpty()) held.setRawHeader("Authorization", "Bearer " + theToken);
@@ -82,6 +130,10 @@ QNetworkRequest Mirror::request(const QString &path) const
 
 QString Mirror::pull()
 {
+   const QString closed = tunnel();
+   setOnline(closed.isEmpty());
+   if (!closed.isEmpty()) return closed;
+
    std::unique_ptr<QNetworkReply> listing(theNetwork.get(request("/files")));
    await(listing.get(), waitMilliseconds);
    setOnline(listing->error() == QNetworkReply::NoError);
@@ -185,6 +237,15 @@ void Mirror::push(const QString &name)
 
 void Mirror::listen()
 {
+   const QString closed = tunnel();
+   if (!closed.isEmpty())
+   {
+      setOnline(false);
+      emit trouble(closed);
+      QTimer::singleShot(retryMilliseconds, this, &Mirror::listen);
+      return;
+   }
+
    QNetworkRequest held = request("/events");
    QUrl address = held.url();
    address.setQuery(QUrlQuery { { "known", QString::fromLatin1(theKnown) } });

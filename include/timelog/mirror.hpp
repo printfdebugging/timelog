@@ -1,4 +1,6 @@
 // A copy on this machine of the directory a timelog server holds, kept in step with it both ways.
+// The server is reached through an ssh tunnel to the machine it runs on, so ssh decides who may
+// reach it and carries everything encrypted.
 //
 // The window reads and writes the copy as it would a directory chosen on this machine. A file written
 // here is sent to the server along with the version it was changed from, and the server refuses it
@@ -13,9 +15,9 @@
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QObject>
+#include <QProcess>
 #include <QSet>
 #include <QString>
-#include <QUrl>
 
 class QNetworkReply;
 
@@ -27,15 +29,14 @@ class Mirror : public QObject
    Q_OBJECT
 
    public:
-   // The port the server listens on unless it is told otherwise. It is PORT in
+   // The port the server listens on, on the machine it runs on. It is PORT in
    // server/timelog-server.py, so the two are changed together.
    static constexpr int thePort = 8765;
 
-   // The address of a server as it is typed, with a port after a colon where it is not thePort,
-   // made into the URL it is reached at.
-   static QUrl addressOf(const QString &said);
-
-   explicit Mirror(const QUrl &server, QObject *parent = nullptr);
+   // The machine the server runs on, written as ssh takes it: me@192.168.1.50, or a name from
+   // ~/.ssh/config.
+   explicit Mirror(const QString &destination, QObject *parent = nullptr);
+   ~Mirror() override;
 
    // The directory the copy is kept in, under the cache directory of the user and named for the
    // server.
@@ -65,6 +66,9 @@ class Mirror : public QObject
    void onlineChanged();
 
    private:
+   // Opens the tunnel where it is not open. The answer is empty where it carries a connection and
+   // says what went wrong where it does not.
+   QString tunnel();
    QNetworkRequest request(const QString &path) const;
    void push(const QString &name);
    void listen();
@@ -76,7 +80,10 @@ class Mirror : public QObject
    void watch();
    void setOnline(bool online);
 
-   QUrl theServer;
+   QString theDestination;
+   QProcess theTunnel;
+   // The port on this machine that the tunnel carries to the server.
+   quint16 theLocalPort = 0;
    QString theDirectory;
    QByteArray theToken;
    QNetworkAccessManager theNetwork;

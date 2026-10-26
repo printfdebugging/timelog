@@ -19,8 +19,13 @@ the top and draws nothing.
 
 The directory can instead live on one machine and be served to the others. `server/` is that
 directory, ready to be taken out of this tree and made a repository of its own. Its README says
-how to run it. On every other machine, give the window its address when it asks. A server started
-with another `--port` is named with the port after a colon, `192.168.1.50:9000`.
+how to run it. On every other machine, give the window that machine as ssh takes it when it asks,
+`me@192.168.1.50` or a name from `~/.ssh/config`.
+
+The window opens an ssh tunnel to that machine and talks to the server through it, so the server
+is reached with the keys ssh already uses and everything on the way is encrypted. ssh runs with no
+terminal, so the key needs no passphrase or has to be in the ssh agent. A machine reached for the
+first time is remembered, as answering yes would.
 
 The window keeps a copy of the directory in its cache and reads that, as it would a directory
 chosen on this machine. A file written there, an entry, a ticked task or the configuration, is sent
