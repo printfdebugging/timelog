@@ -1,5 +1,6 @@
-// The window: the calendar in a narrow column on the left, then the timesheet with the row that
-// writes an entry, then the task list, and the panels that open over them.
+// The window: the calendar in a narrow column on the left, then the task list or the timesheet
+// with the row that writes an entry, one at a time under a strip of tabs, and the panels that open
+// over them.
 
 import QtQuick
 import QtQuick.Controls
@@ -9,6 +10,8 @@ ApplicationWindow {
    id: window
 
    property alias controller: sheet.controller
+   // Which page stands beside the calendar: "tasks" or "timesheet".
+   property string page: "tasks"
 
    width: 1680
    height: 1000
@@ -94,7 +97,10 @@ ApplicationWindow {
             anchors.margins: -5
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: sheet.totalsOfLog(whole)
+            onClicked: {
+               window.page = "timesheet";
+               sheet.totalsOfLog(whole);
+            }
          }
       }
 
@@ -146,7 +152,9 @@ ApplicationWindow {
                return log.error;
             if (log.submission.outcome.length > 0)
                return log.submission.outcome;
-            return "a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
+            if (window.page === "tasks")
+               return "1 tasks   2 timesheet   a write   c configure   r reload   q quit";
+            return "1 tasks   2 timesheet   a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
          }
          color: {
             if (log.error.length > 0)
@@ -183,7 +191,7 @@ ApplicationWindow {
       }
 
       Rectangle {
-         id: beforeSheet
+         id: beforePages
 
          anchors.left: calendar.right
          anchors.top: parent.top
@@ -192,35 +200,93 @@ ApplicationWindow {
          color: Ink.edge
       }
 
-      // The timesheet takes the larger share of what is left, so the words of an entry have room.
+      // The tasks and the timesheet take turns at the room beside the calendar.
+      Row {
+         id: tabs
+
+         anchors.left: beforePages.right
+         anchors.leftMargin: 16
+         anchors.top: parent.top
+         height: Ink.line + 8
+         spacing: 24
+
+         Repeater {
+            model: [{ name: "tasks", key: "1" }, { name: "timesheet", key: "2" }]
+
+            Item {
+               id: tab
+
+               required property var modelData
+               readonly property bool chosen: window.page === tab.modelData.name
+
+               width: tabName.implicitWidth
+               height: tabs.height
+
+               Text {
+                  id: tabName
+
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: tab.modelData.name
+                  color: tab.chosen || tabAsked.containsMouse ? Ink.bright : Ink.faint
+                  font.family: Ink.face
+                  font.pixelSize: Ink.size
+               }
+
+               Rectangle {
+                  anchors.left: parent.left
+                  anchors.right: parent.right
+                  anchors.bottom: parent.bottom
+                  height: 2
+                  color: Ink.lit
+                  visible: tab.chosen
+               }
+
+               MouseArea {
+                  id: tabAsked
+
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: window.page = tab.modelData.name
+
+                  ToolTip.visible: tabAsked.containsMouse
+                  ToolTip.delay: 400
+                  ToolTip.text: tab.modelData.key
+               }
+            }
+         }
+      }
+
+      Rectangle {
+         id: underTabs
+
+         anchors.left: beforePages.right
+         anchors.right: parent.right
+         anchors.top: tabs.bottom
+         height: 1
+         color: Ink.edge
+      }
+
       SheetView {
          id: sheet
 
-         anchors.left: beforeSheet.right
-         anchors.top: parent.top
+         anchors.left: beforePages.right
+         anchors.right: parent.right
+         anchors.top: underTabs.bottom
          anchors.bottom: parent.bottom
-         width: Math.round((parent.width - calendar.width - 2) * 0.55)
+         visible: window.page === "timesheet"
          controller: log
 
          onKeyboard: keys.forceActiveFocus()
       }
 
-      Rectangle {
-         id: beforeTasks
-
-         anchors.left: sheet.right
-         anchors.top: parent.top
-         anchors.bottom: parent.bottom
-         width: 1
-         color: Ink.edge
-      }
-
       // A ticked task is logged as done now, under its own tags.
       TaskPane {
-         anchors.left: beforeTasks.right
+         anchors.left: beforePages.right
          anchors.right: parent.right
-         anchors.top: parent.top
+         anchors.top: underTabs.bottom
          anchors.bottom: parent.bottom
+         visible: window.page === "tasks"
          controller: log
          planner: log.planner
 
@@ -233,10 +299,16 @@ ApplicationWindow {
       Keys.onPressed: function (event) {
          event.accepted = true;
 
-         if (sheet.pressed(event.key, event.modifiers))
+         if (window.page === "timesheet" && sheet.pressed(event.key, event.modifiers))
             return;
 
          switch (event.key) {
+         case Qt.Key_1:
+            window.page = "tasks";
+            break;
+         case Qt.Key_2:
+            window.page = "timesheet";
+            break;
          case Qt.Key_C:
             configPanel.begin();
             break;
@@ -245,6 +317,7 @@ ApplicationWindow {
             log.planner.refresh();
             break;
          case Qt.Key_A:
+            window.page = "timesheet";
             sheet.focusTag();
             break;
          case Qt.Key_Q:
