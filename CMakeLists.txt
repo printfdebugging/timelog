@@ -142,15 +142,17 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
    )
 endif()
 
+# The window and whatever makes the platform's launcher list it are a component of their own, so
+# that they can be installed somewhere other than the rest: on macOS the bundle goes where
+# Spotlight looks, which is not a hidden directory such as ~/.local.
 install(
    TARGETS timelog
-   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT dist
-   BUNDLE DESTINATION . COMPONENT dist
+   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT app
+   BUNDLE DESTINATION . COMPONENT app
 )
 
 # Windows and macOS have no Qt of the system's to load, so the libraries and QML modules the
-# window needs are copied in beside it. Linux takes the Qt the distribution installs, and the
-# launcher finds the window through its desktop entry.
+# window needs are copied in beside it. Linux takes the Qt the distribution installs.
 if(APPLE)
    # The QML modules come in as links that point nowhere inside the bundle, and are made files
    # before macdeployqt runs; tooling/unlink-qml.cmake says why. The versioned name is called
@@ -168,13 +170,24 @@ qt_deploy_runtime_dependencies(
    EXECUTABLE \"$<TARGET_FILE_NAME:timelog>.app\"
    ADDITIONAL_MODULES \${plugins_found}
 )")
-   install(SCRIPT ${deploy} COMPONENT dist)
+   install(SCRIPT ${deploy} COMPONENT app)
 elseif(WIN32)
    qt_generate_deploy_qml_app_script(TARGET timelog OUTPUT_SCRIPT deploy)
-   install(SCRIPT ${deploy} COMPONENT dist)
+   install(SCRIPT ${deploy} COMPONENT app)
+   # Start lists what has a shortcut in the Programs folder of the user's Start Menu.
+   install(CODE "
+      file(TO_NATIVE_PATH \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/timelog.exe\" target)
+      execute_process(
+         COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+            -File \"${CMAKE_CURRENT_SOURCE_DIR}/tooling/shortcut.ps1\" \"\${target}\"
+         COMMAND_ERROR_IS_FATAL ANY
+      )" COMPONENT app)
 else()
-   install(FILES tooling/timelog.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT dist)
-   install(FILES timelog.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/48x48/apps COMPONENT dist)
+   # The launcher finds the window through its desktop entry and runs it without the PATH of a
+   # shell, which need not hold ~/.local/bin, so the entry names the binary where it is installed.
+   configure_file(tooling/timelog.desktop.in timelog.desktop @ONLY)
+   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/timelog.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT app)
+   install(FILES timelog.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/48x48/apps COMPONENT app)
 endif()
 
 install(

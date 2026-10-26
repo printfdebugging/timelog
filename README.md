@@ -34,14 +34,18 @@ submodule under `vendor/`.
     make install
 
 The same command on every platform, run from the shell `tooling/dependencies.sh` sets up: the
-MSYS2 clang64 shell on Windows, Homebrew's tools on macOS. It installs under `PREFIX`, which is
-`~/.local` unless given.
+MSYS2 clang64 shell on Windows, Homebrew's tools on macOS. It installs for the user who runs it,
+under `PREFIX`, with the window under `APPS`, where the platform's launcher finds it. Either can
+be given on the command line.
 
-- Linux: `bin/timelog`, with a desktop entry and an icon, so the launcher lists it. Qt is the
-  one the distribution installs.
-- Windows: `bin/timelog.exe` with the Qt libraries and QML modules it needs copied beside it, so
-  the directory runs on a machine with no Qt of its own.
-- macOS: `timelog.app`, with Qt inside the bundle.
+- Linux: everything in `~/.local`: `bin/timelog`, a desktop entry in `share/applications` that
+  names the binary by its full path, so the launcher lists and runs it whatever the PATH of the
+  session, and an icon. Qt is the one the distribution installs.
+- Windows: everything in `%LOCALAPPDATA%\Programs\timelog`: `bin\timelog.exe` with the Qt
+  libraries and QML modules it needs copied beside it, so the directory runs on a machine with no
+  Qt of its own, and a shortcut in the Start Menu, so Start finds it.
+- macOS: `timelog.app` in `~/Applications`, with Qt inside the bundle, so Spotlight finds it, and
+  the rest in `~/.local`. Spotlight does not look in a hidden directory.
 
 On first start the window asks where the log is, and remembers it in `timelog/config.toml` in
 the configuration directory of the platform.

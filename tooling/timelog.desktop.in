@@ -2,7 +2,7 @@
 Type=Application
 Name=timelog
 Comment=A timesheet over a log of stamps
-Exec=timelog
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/timelog
 Icon=timelog
 Terminal=false
 Categories=Office;

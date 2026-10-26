@@ -4,7 +4,27 @@ export CXX     := clang++
 # The machine this is built on is shared, so the job count is named here rather
 # than left to whatever cmake would pick.
 JOBS ?= 16
+
+# An install is for the one user who runs it, and goes where each platform keeps
+# such a program. PREFIX takes everything; APPS takes the window, from where the
+# platform's launcher lists it.
+#
+# - Linux: ~/.local, the user's own /usr, where the launcher reads desktop entries
+#   from share/applications.
+# - macOS: the rest under ~/.local, and the bundle in ~/Applications, as Spotlight
+#   leaves hidden directories out.
+# - Windows: the user's own Programs folder, with Qt beside the window, and a
+#   shortcut in the Start Menu for Start to find it by.
+ifeq ($(OS),Windows_NT)
+PREFIX ?= $(subst \,/,$(LOCALAPPDATA))/Programs/timelog
+APPS   ?= $(PREFIX)
+else ifeq ($(shell uname -s),Darwin)
 PREFIX ?= $(HOME)/.local
+APPS   ?= $(HOME)/Applications
+else
+PREFIX ?= $(HOME)/.local
+APPS   ?= $(PREFIX)
+endif
 
 # The debug build carries the sanitizers, and the leak checker reports the same
 # three kilobytes of Qt's on every exit. The file names what is the toolkit's, so
@@ -18,21 +38,22 @@ run: debug
 debug:
 	cmake \
 		-DCMAKE_BUILD_TYPE=Debug \
-		-DCMAKE_INSTALL_PREFIX=$(PREFIX) \
+		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" \
 		-B build/Debug && cmake --build build/Debug -j $(JOBS)
 
 release:
 	cmake \
 		-DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_INSTALL_PREFIX=$(PREFIX) \
+		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" \
 		-B build/Release && cmake --build build/Release -j $(JOBS)
 
 test: debug
 	./build/Debug/bin/timelog-tests
 
 install: release
-	cmake --install build/Release --prefix $(PREFIX) --component dist
-	cmake --install build/Release --prefix $(PREFIX) --component dev
+	cmake --install build/Release --prefix "$(APPS)" --component app
+	cmake --install build/Release --prefix "$(PREFIX)" --component dist
+	cmake --install build/Release --prefix "$(PREFIX)" --component dev
 
 licenses:
 	@rm -rf install/share/licenses
@@ -47,8 +68,9 @@ licenses:
 	done
 
 package: clean release licenses
-	cmake --install build/Release --prefix $(PREFIX) --component dist
-	tar -czvf timelog.tar.gz -C $(PREFIX) .
+	cmake --install build/Release --prefix "$(PREFIX)" --component app
+	cmake --install build/Release --prefix "$(PREFIX)" --component dist
+	tar -czvf timelog.tar.gz -C "$(PREFIX)" .
 
 reformat:
 	find \
