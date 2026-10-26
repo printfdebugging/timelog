@@ -14,11 +14,12 @@ lingering, which install turns on where it was off. Uninstall turns it off again
 case. Neither touches the files of the log.
 
 The server can also be started by hand with `python3 timelog-server.py`. It listens on port 8765
-on every address, so any machine on the same network or on the same Tailscale network can reach
-it. `--host` narrows that to one address and `--port` moves it.
+of this machine only, and every window reaches it through an ssh tunnel, so a machine that can
+log in here over ssh can read and change the files and no other can.
 
-On the machines that run the window, give it the address of this machine, `192.168.1.50`, when
-it asks where the log is.
+On the machines that run the window, give it this machine as ssh takes it, `me@192.168.1.50`,
+when it asks where the log is. The window logs in with the keys ssh already uses there, which
+need no passphrase or have to be in the ssh agent.
 
 ## Keeping the history
 
@@ -34,6 +35,6 @@ that comes through the server.
 
 ## Keeping it to yourself
 
-Anyone who can reach the port can read and change the files. Where the network is shared, set
-the same `TIMELOG_TOKEN` for the server and for every window. For the service, put it in with
+Every user of this machine can reach the port. Where other users share it, set the same
+`TIMELOG_TOKEN` for the server and for every window. For the service, put it in with
 `systemctl --user edit timelog-server` as `Environment=TIMELOG_TOKEN=...`.

@@ -170,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     said = argparse.ArgumentParser(description="Serve the timelog files in " + HERE)
-    said.add_argument("--host", default="0.0.0.0", help="the address to listen on")
+    said.add_argument("--host", default="127.0.0.1", help="the address to listen on")
     said.add_argument("--port", type=int, default=PORT)
     given = said.parse_args()
     server = ThreadingHTTPServer((given.host, given.port), Handler)
