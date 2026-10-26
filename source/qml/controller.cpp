@@ -105,8 +105,10 @@ QString Controller::today() const
 QString Controller::error() const
 {
    if (!ready()) return QString();
-   if (!theStore.error().empty()) return QString::fromStdString(theStore.error());
-   return theMirrorTrouble;
+   // A copy that cannot be read is most often one the server never filled, so the server's
+   // trouble says more.
+   if (!theMirrorTrouble.isEmpty()) return theMirrorTrouble;
+   return QString::fromStdString(theStore.error());
 }
 
 void Controller::reload()
