@@ -123,6 +123,22 @@ set_target_properties(timelog PROPERTIES
 )
 qt_add_resources(timelog "icon" PREFIX "/" FILES timelog.png)
 
+# The clock the window shows is also what the platform shows for the program before it runs.
+# macOS takes it from the bundle as an .icns, made here from the PNG; Windows from the .exe, into
+# which timelog.rc compiles it. Linux takes the PNG itself, beside the desktop entry.
+if(APPLE)
+   add_custom_command(
+      OUTPUT timelog.icns
+      COMMAND sips -s format icns ${CMAKE_CURRENT_SOURCE_DIR}/timelog.png --out timelog.icns
+      DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/timelog.png
+   )
+   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/timelog.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+   target_sources(timelog PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/timelog.icns)
+   set_target_properties(timelog PROPERTIES MACOSX_BUNDLE_ICON_FILE timelog.icns)
+elseif(WIN32)
+   target_sources(timelog PRIVATE timelog.rc)
+endif()
+
 enable_testing()
 add_executable(timelog-tests tests/main.cpp)
 target_link_libraries(timelog-tests PRIVATE timelog-flags timelog-core timelog-net Qt6::Test Qt6::Network)

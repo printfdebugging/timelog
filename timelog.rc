@@ -1,0 +1,4 @@
+// The clock of timelog.png, which Windows shows for the .exe, its shortcut and its window. Windows
+// takes an icon only in this format, and has no tool to make it, so it is made once on a Mac with
+// `sips -s format ico timelog.png --out timelog.ico` and kept beside the PNG.
+IDI_ICON1 ICON "timelog.ico"
