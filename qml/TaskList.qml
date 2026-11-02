@@ -447,7 +447,7 @@ ListView {
          height: parent.height
          verticalAlignment: Text.AlignVCenter
          text: row.modelData.label + ":"
-         color: Ink.level2
+         color: Ink.tag
          font.family: Ink.face
          font.pixelSize: Ink.size
          font.weight: row.modelData.goal ? Font.DemiBold : Font.Normal

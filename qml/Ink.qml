@@ -35,6 +35,8 @@ QtObject {
    // The headings of the outline the timesheet reads as: a week, and a day under it.
    readonly property color level1: "#6a9fb5"
    readonly property color level2: "#cfa45c"
+   // The tags in front of a task, quieter than either heading.
+   readonly property color tag: "#9a94c4"
 
    // The ground of what is selected, and the colour of what holds the keyboard or answers a
    // click.
