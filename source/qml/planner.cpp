@@ -3,6 +3,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 namespace timelog
@@ -16,6 +17,19 @@ namespace
 constexpr int shownDays = 2;
 constexpr int fewestHours = 8;
 constexpr int rowSeconds = 1800;
+
+std::string lower(std::string text)
+{
+   for (auto &one : text) one = static_cast<char>(std::tolower(static_cast<unsigned char>(one)));
+   return text;
+}
+
+std::string joined(const std::vector<std::string> &pieces, size_t from, size_t to)
+{
+   std::string held;
+   for (size_t at = from; at < to && at < pieces.size(); ++at) held += (held.empty() ? "" : ": ") + pieces[at];
+   return held;
+}
 
 QString timeText(std::time_t t, const char *format)
 {
@@ -92,6 +106,12 @@ void Planner::setFiles(const std::vector<std::string> &calendars, const std::str
    theCalendars.clear();
    for (const auto &path : calendars) theCalendars.push_back({ path, {}, false, {} });
    theTasksPath = tasks;
+   refresh();
+}
+
+void Planner::setEntries(const std::vector<Entry> &entries)
+{
+   theEntries = entries;
    refresh();
 }
 
@@ -241,6 +261,7 @@ void Planner::layOutTasks(std::time_t now)
       if (one.start <= now && now < one.finish) nowWords.push_back(firstWord(one.summary));
 
    const std::vector<Task> tasks = readTasks(theTasksPath);
+   const std::string nowStamp = timeText(now, "%Y-%m-%d %H:%M").toStdString();
 
    theChains.clear();
    const auto keep = [this](const std::string &chain)
@@ -250,54 +271,64 @@ void Planner::layOutTasks(std::time_t now)
    for (const auto &task : tasks)
    {
       for (size_t at = task.text.find(": "); at != std::string::npos; at = task.text.find(": ", at + 2)) keep(task.text.substr(0, at));
-      if (!task.done) keep(task.text);
+      if (!task.done && !task.goal) keep(task.text);
    }
 
-   std::vector<Task> ordered;
-   for (const auto &task : tasks)
-      if (!task.done && task.next > 0) ordered.push_back(task);
-   std::stable_sort(ordered.begin(), ordered.end(), [](const Task &a, const Task &b) { return a.next < b.next; });
-   theUpNext.clear();
-   for (const auto &task : ordered)
+   const auto taskOf = [](const Task &task)
    {
       const std::vector<std::string> tags = taskTags(task.text);
-      theUpNext.append(QVariantMap {
-          { "line", task.line },
-          { "text", QString::fromStdString(task.text) },
-          { "entry", QString::fromStdString(taskEntry(task.text)) },
-          { "next", task.next },
-          { "category", QString::fromStdString(tags.empty() ? std::string() : tags.front()) },
-          { "section", QString::fromStdString(tags.size() < 2 ? std::string() : tags.back()) },
-      });
-   }
+      return QVariantMap {
+         { "line", task.line },
+         { "text", QString::fromStdString(task.text) },
+         { "entry", QString::fromStdString(taskEntry(task.text)) },
+         { "label", QString::fromStdString(joined(tags, 1, tags.size())) },
+         { "done", task.done },
+      };
+   };
 
    theGroups.clear();
    for (const auto &group : groupTasks(tasks, nowWords))
    {
-      QVariantList sections;
-      for (const auto &section : group.sections)
+      int open = 0;
+      QVariantList loose;
+      for (const auto &task : group.loose)
       {
+         open += task.done ? 0 : 1;
+         loose.append(taskOf(task));
+      }
+      QVariantList goals;
+      for (const auto &goal : group.goals)
+      {
+         // The entries that are one of the tasks of the goal, logged while the goal was open.
+         std::vector<std::string> own;
          QVariantList listed;
-         for (const auto &task : section.tasks)
+         for (const auto &task : goal.tasks)
          {
-            listed.append(QVariantMap {
-                { "line", task.line },
-                { "text", QString::fromStdString(task.text) },
-                { "entry", QString::fromStdString(taskEntry(task.text)) },
-                { "done", task.done },
-                { "next", task.next },
-            });
+            own.push_back(lower(task.text));
+            open += task.done ? 0 : 1;
+            listed.append(taskOf(task));
          }
-         sections.append(QVariantMap {
-             { "name", QString::fromStdString(section.name) },
-             { "tags", QString::fromStdString(section.tags) },
-             { "tasks", listed },
-         });
+         const std::string until = goal.goal.done ? goal.goal.closed : nowStamp;
+         int minutes = 0;
+         for (const auto &entry : theEntries)
+         {
+            const std::string stamp = entry.date + " " + clockText(endedAt(entry));
+            if (stamp <= goal.goal.created || (!until.empty() && stamp > until)) continue;
+            if (std::find(own.begin(), own.end(), lower(entry.text)) != own.end()) minutes += entry.minutes;
+         }
+         const QString spent = minutes > 0 ? QString::fromStdString(spanText(minutes)) : QString();
+
+         QVariantMap shown = taskOf(goal.goal);
+         shown.insert("spent", spent);
+         shown.insert("tasks", listed);
+         goals.append(shown);
       }
       theGroups.append(QVariantMap {
           { "category", QString::fromStdString(group.category) },
           { "now", group.now },
-          { "sections", sections },
+          { "open", open },
+          { "loose", loose },
+          { "goals", goals },
       });
    }
 }
@@ -305,6 +336,13 @@ void Planner::layOutTasks(std::time_t now)
 bool Planner::setDone(int line, bool done)
 {
    const bool written = setTaskDone(theTasksPath, line, done);
+   refresh();
+   return written;
+}
+
+bool Planner::setGoalDone(int line, bool done)
+{
+   const bool written = setTaskDone(theTasksPath, line, done, timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString());
    refresh();
    return written;
 }
@@ -323,6 +361,13 @@ bool Planner::add(const QString &text)
    return written;
 }
 
+bool Planner::addGoal(const QString &text)
+{
+   const bool written = timelog::addGoal(theTasksPath, text.toStdString(), timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString());
+   refresh();
+   return written;
+}
+
 bool Planner::remove(int line)
 {
    const bool written = removeTask(theTasksPath, line);
@@ -330,23 +375,16 @@ bool Planner::remove(int line)
    return written;
 }
 
-bool Planner::move(int line, int to)
+bool Planner::moveTask(int line, int anchor, bool after)
 {
-   const bool written = moveTask(theTasksPath, line, to);
+   const bool written = timelog::moveTask(theTasksPath, line, anchor, after);
    refresh();
    return written;
 }
 
-bool Planner::setNext(int line, bool next)
+bool Planner::moveGoal(int line, int to)
 {
-   const bool written = setTaskNext(theTasksPath, line, next);
-   refresh();
-   return written;
-}
-
-bool Planner::moveNext(int line, int to)
-{
-   const bool written = timelog::moveNext(theTasksPath, line, to);
+   const bool written = timelog::moveGoal(theTasksPath, line, to);
    refresh();
    return written;
 }

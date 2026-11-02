@@ -139,6 +139,7 @@ void Controller::refill(bool reread)
    if (reread)
    {
       theSheet->setSource(entries, config.chains());
+      thePlanner->setEntries(entries);
       theSubmission->setSource(config, entries);
    }
 }

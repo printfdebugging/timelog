@@ -1,8 +1,9 @@
-// The rows of a task list, drawn as an outline: headings of two levels and the tasks under them,
-// each task with a box to tick. An open task can be dragged up or down among the open tasks next to
-// it that share its section, and the list says where it was dropped. The rows set in deeper under a
-// task belong to it and move with it. An open task can be put in the order of what to do next, or
-// taken out of it, from the mark at its end, where the list offers that order.
+// The rows of a task list, drawn as an outline: headings and the tasks and goals under them, each
+// with a box to tick. An open task can be dragged up or down among the open tasks next to it that
+// share its section, and the list says where it was dropped. The rows set in deeper under a task
+// belong to it and move with it. Where the list lets tasks go free, a task can instead be dropped
+// anywhere under its heading, after a goal or after an open task, and the list says which line it
+// went next to.
 
 import QtQuick
 import QtQuick.Controls
@@ -11,10 +12,10 @@ import Timelog
 ListView {
    id: list
 
-   // The line of the file that is open for changing, and 0 while none is.
-   property int editing: 0
-   // Whether the tasks carry the mark that puts them in the order of what to do next.
-   property bool queueable: true
+   // The row that is open for changing, and -1 while none is.
+   property int editing: -1
+   // Whether a task that is not a goal can be dropped anywhere under its heading.
+   property bool freeTasks: false
 
    // Under a drag, the first row of each task that may be moved, in the order they stand, and how
    // many rows each one carries with it, itself included. The task being dragged and the place it
@@ -23,26 +24,28 @@ ListView {
    property var dragSizes: []
    property int dragFrom: -1
    property int dragTo: -1
+   // For a task let go free, the places it may land on, and empty for any other drag.
+   property var dragPlaces: []
    // How far the pointer has moved up or down the list since the dragged row was pressed.
    property real dragPull: 0
    // The dragged row has been let go and is coming to rest in its new place.
    property bool dropping: false
 
    // A task was ticked, and here is the whole of it.
-   signal ticked(string text)
+   signal ticked(string text, bool goal)
    // The box of the task on that line was ticked or unticked.
-   signal marked(int line, bool done)
+   signal marked(int line, bool done, bool goal)
    // The plus beside a heading was pressed, with the tags of the heading.
    signal startTask(string tags)
    // A task was given new words, or the change was given up.
-   signal edited(int line, string text)
+   signal edited(int line, string text, bool goal)
    signal cancelled
    // An open task was dropped on the line of another.
-   signal moved(int line, int to)
-   // An open task was put in the order of what to do next, or taken out of it.
-   signal queued(int line, bool next)
+   signal moved(int line, int to, bool goal)
+   // A task let go free was dropped just after, or just before, the line given.
+   signal placed(int line, int anchor, bool after)
    // The "rm" at the end of a task was pressed.
-   signal removed(int line)
+   signal removed(int line, bool goal)
 
    // A new model puts the view back at the top, so the place it was scrolled to is put back.
    function show(rows) {
@@ -56,9 +59,14 @@ ListView {
    // so the run a task may move in reaches from the first open task of its section to the last.
    function startDrag(index) {
       const rows = list.model;
+      if (list.freeTasks && !rows[index].goal) {
+         list.startFreeDrag(index);
+         return;
+      }
       const section = rows[index].section;
       const depth = rows[index].depth;
-      const member = at => rows[at].kind === "task" && rows[at].section === section && !rows[at].done;
+      // A done goal does not move, but the open ones may pass it.
+      const member = at => rows[at].kind === "task" && rows[at].section === section && (!rows[at].done || rows[at].goal);
       const under = at => rows[at].kind === "task" && rows[at].depth > depth;
       let first = index;
       while (first > 0 && (member(first - 1) || under(first - 1)))
@@ -80,6 +88,37 @@ ListView {
       list.dragPull = 0;
       list.dragFrom = starts.indexOf(index);
       list.dragTo = list.dragFrom;
+   }
+
+   // Every row under the heading is a run of one, and the task may land straight under the
+   // heading, after a goal, or after an open task.
+   function startFreeDrag(index) {
+      const rows = list.model;
+      let first = index;
+      while (first > 0 && rows[first - 1].kind !== "heading")
+         first -= 1;
+      let end = index + 1;
+      while (end < rows.length && rows[end].kind !== "heading")
+         end += 1;
+      const starts = [];
+      const sizes = [];
+      for (let at = first; at < end; at++) {
+         starts.push(at);
+         sizes.push(1);
+      }
+      const from = index - first;
+      const places = [];
+      for (let place = 0; place < starts.length; place++) {
+         const above = place === 0 ? -1 : starts[place - 1 < from ? place - 1 : place];
+         if (place === from || above < 0 || rows[above].goal || !rows[above].done)
+            places.push(place);
+      }
+      list.dragRows = starts;
+      list.dragSizes = sizes;
+      list.dragPlaces = places;
+      list.dragPull = 0;
+      list.dragFrom = from;
+      list.dragTo = from;
    }
 
    // Which moving task a row belongs to, and -1 for a row outside the run.
@@ -131,23 +170,33 @@ ListView {
       const standing = ownTop + list.shiftOf(list.dragRows[list.dragFrom]);
       let best = list.dragFrom;
       for (let place = 0; place < list.dragRows.length; place++)
-         if (Math.abs(list.topWith(list.dragFrom, place) - standing) < Math.abs(list.topWith(list.dragFrom, best) - standing))
+         if ((list.dragPlaces.length === 0 || list.dragPlaces.indexOf(place) >= 0) && Math.abs(list.topWith(list.dragFrom, place) - standing) < Math.abs(list.topWith(list.dragFrom, best) - standing))
             best = place;
       list.dragTo = best;
    }
 
    function endDrag() {
       const rows = list.model;
-      const one = rows[list.dragRows[list.dragFrom]];
-      const to = rows[list.dragRows[list.dragTo]].line;
-      const moved = list.dragTo !== list.dragFrom;
+      const from = list.dragFrom;
+      const place = list.dragTo;
+      const one = rows[list.dragRows[from]];
+      const free = list.dragPlaces.length > 0;
+      // The row the task lands after, or before where it lands at the very top.
+      const after = place > 0;
+      const anchor = rows[list.dragRows[after ? (place - 1 < from ? place - 1 : place) : (from === 0 ? 1 : 0)]];
+      const to = rows[list.dragRows[place]].line;
       list.dragFrom = -1;
       list.dragTo = -1;
       list.dragRows = [];
       list.dragSizes = [];
+      list.dragPlaces = [];
       list.dropping = false;
-      if (moved)
-         list.moved(one.line, to);
+      if (place === from)
+         return;
+      if (free)
+         list.placed(one.line, anchor.line, after);
+      else
+         list.moved(one.line, to, one.goal);
    }
 
    function drop() {
@@ -178,7 +227,7 @@ ListView {
       readonly property bool heading: row.modelData.kind === "heading"
       readonly property bool section: row.modelData.kind === "section"
       readonly property bool task: row.modelData.kind === "task"
-      readonly property bool changing: row.task && row.modelData.line === list.editing
+      readonly property bool changing: row.task && row.index === list.editing
       // The row is the dragged task, or one of the rows it carries.
       readonly property bool lifted: list.dragFrom >= 0 && list.blockOf(row.index) === list.dragFrom
       readonly property real shift: list.shiftOf(row.index) * row.height
@@ -251,7 +300,7 @@ ListView {
          }
          onDoubleClicked: function (mouse) {
             if (mouse.x >= words.x)
-               list.editing = row.modelData.line;
+               list.editing = row.index;
          }
       }
 
@@ -369,9 +418,10 @@ ListView {
                const line = row.modelData.line;
                const text = row.modelData.text;
                const done = !row.modelData.done;
+               const goal = row.modelData.goal;
                if (done)
-                  view.ticked(text);
-               view.marked(line, done);
+                  view.ticked(text, goal);
+               view.marked(line, done, goal);
             }
          }
       }
@@ -395,7 +445,7 @@ ListView {
          visible: row.task && !row.changing
          anchors.left: category.visible ? category.right : box.right
          anchors.leftMargin: 10
-         anchors.right: queue.left
+         anchors.right: note.left
          anchors.rightMargin: 12
          height: parent.height
          verticalAlignment: Text.AlignVCenter
@@ -435,45 +485,30 @@ ListView {
 
          Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-               list.editing = 0;
-               list.edited(row.modelData.line, words.text);
+               list.editing = -1;
+               list.edited(row.modelData.line, words.text, row.modelData.goal);
                event.accepted = true;
             } else if (event.key === Qt.Key_Escape) {
-               list.editing = 0;
+               list.editing = -1;
                list.cancelled();
                event.accepted = true;
             }
          }
       }
 
-      // The place of a task in the order of what to do next, which takes it out of the order,
-      // and under the pointer on a task outside it, the mark that puts it at the end.
+      // A word or two about the task, such as the time spent on a goal.
       Text {
-         id: queue
+         id: note
 
-         readonly property bool inOrder: row.modelData.next > 0
-
-         visible: row.task && !row.modelData.done && !row.changing && list.queueable
-         opacity: queue.inOrder || (hover.hovered && list.dragFrom < 0) ? 1 : 0
+         visible: row.task && !row.changing
          anchors.right: remove.left
          anchors.rightMargin: 14
          height: parent.height
          verticalAlignment: Text.AlignVCenter
-         text: queue.inOrder ? "#" + row.modelData.next : "next"
-         color: order.containsMouse ? Ink.lit : (queue.inOrder ? Ink.warn : Ink.faint)
+         text: row.modelData.note
+         color: row.modelData.done ? Ink.edge : Ink.faint
          font.family: Ink.face
          font.pixelSize: Ink.small
-
-         MouseArea {
-            id: order
-
-            anchors.fill: parent
-            anchors.margins: -4
-            hoverEnabled: true
-            preventStealing: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: list.queued(row.modelData.line, !queue.inOrder)
-         }
       }
 
       // Taking a task away, offered under the pointer only.
@@ -499,7 +534,7 @@ ListView {
             hoverEnabled: true
             preventStealing: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: list.removed(row.modelData.line)
+            onClicked: list.removed(row.modelData.line, row.modelData.goal)
          }
       }
    }

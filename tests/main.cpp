@@ -124,8 +124,9 @@ class TimelogTests : public QObject
    void aCategoryMostOfWhoseTasksStandHigherComesFirst();
    void aNewTaskJoinsTheOthersOfItsCategory();
    void tickingAndRewordingATaskChangesOnlyItsLine();
-   void aTaskMovesOnlyAmongTheOpenTasksOfItsSection();
-   void theOrderOfWhatToDoNextIsNumberedWithNoGaps();
+   void aNewTaskGoesToTheEndOfTheFirstOpenGoal();
+   void aTaskMovesUnderAnotherGoalOfItsCategory();
+   void aGoalMovesWithItsTasks();
    void aDoneLineKeepsTheTimeItWasClosed();
    void aLineKeepsTheTimeItWasWritten();
    void theSourceChosenOnceIsReadBackNextTime();
@@ -866,36 +867,41 @@ void TimelogTests::tasksStandUnderTheirCategoryWithTheOneForNowOnTop()
        "upkeep: food: buy groceries\n"
        "# a note, not a task\n"
        "x office: send the report\n"
-       "office: cool: review the patch\n"
+       "goal: office: cool: land the comments panel\n"
+       "[2] office: cool: review the patch\n"
        "\n"
        "upkeep: care: call the dentist\n"
+       "2026-11-02 09:00 goal: office: speed up the sidebar\n"
        "office: cool: answer the comments\n"
        "run 5k\n"
    );
-   QCOMPARE(tasks.size(), size_t(6));
+   QCOMPARE(tasks.size(), size_t(8));
    QVERIFY(tasks[1].done);
    QCOMPARE(tasks[1].text, std::string("office: send the report"));
+   QVERIFY(tasks[2].goal);
+   QCOMPARE(tasks[2].text, std::string("office: cool: land the comments panel"));
+   QCOMPARE(tasks[3].text, std::string("office: cool: review the patch"));
+   QCOMPARE(tasks[5].created, std::string("2026-11-02 09:00"));
 
    // Upkeep stands higher in the file on average, and the task with no tags lowest of all.
    const auto calm = groupTasks(tasks, {});
    QCOMPARE(calm.size(), size_t(3));
    QCOMPARE(calm[0].category, std::string("upkeep"));
-   QCOMPARE(calm[0].sections.size(), size_t(2));
-   QCOMPARE(calm[0].sections[0].name, std::string("food"));
+   QCOMPARE(calm[0].loose.size(), size_t(2));
    QCOMPARE(calm[1].category, std::string("office"));
    QCOMPARE(calm[2].category, std::string());
 
-   // A meeting called "Office" brings the office tasks to the top. The task with only the one
-   // tag stands under no last tag of its own.
+   // A meeting called "Office" brings the office tasks to the top. A task belongs to the goal
+   // above it, and the one above every goal to none.
    const auto busy = groupTasks(tasks, { "Office" });
    QCOMPARE(busy[0].category, std::string("office"));
    QVERIFY(busy[0].now);
-   QCOMPARE(busy[0].sections.size(), size_t(2));
-   QCOMPARE(busy[0].sections[0].name, std::string());
-   QVERIFY(busy[0].sections[0].tasks[0].done);
-   QCOMPARE(busy[0].sections[1].name, std::string("cool"));
-   QCOMPARE(busy[0].sections[1].tags, std::string("office: cool"));
-   QCOMPARE(busy[0].sections[1].tasks.size(), size_t(2));
+   QCOMPARE(busy[0].loose.size(), size_t(1));
+   QVERIFY(busy[0].loose[0].done);
+   QCOMPARE(busy[0].goals.size(), size_t(2));
+   QCOMPARE(busy[0].goals[0].tasks.size(), size_t(1));
+   QCOMPARE(busy[0].goals[0].tasks[0].text, std::string("office: cool: review the patch"));
+   QCOMPARE(busy[0].goals[1].tasks[0].text, std::string("office: cool: answer the comments"));
    QCOMPARE(busy[1].category, std::string("upkeep"));
 }
 
@@ -942,6 +948,88 @@ void TimelogTests::aNewTaskJoinsTheOthersOfItsCategory()
    QCOMPARE(said, wanted);
 }
 
+void TimelogTests::aNewTaskGoesToTheEndOfTheFirstOpenGoal()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "office: loose\nx goal: office: done\ngoal: office: first\noffice: one\nupkeep: two\ngoal: office: second\n";
+   }
+   const auto read = [&path]
+   {
+      std::ifstream file(path);
+      std::ostringstream held;
+      held << file.rdbuf();
+      return held.str();
+   };
+
+   QVERIFY(addTask(path, "office: cool: three"));
+   QVERIFY(addGoal(path, "office: third", "2026-11-02 09:00"));
+   QCOMPARE(read(), std::string("office: loose\nx goal: office: done\ngoal: office: first\noffice: one\noffice: cool: three\nupkeep: two\n"
+                                "goal: office: second\n2026-11-02 09:00 goal: office: third\n"));
+
+   // With no open goal, a task stays ahead of the goals of its first tag.
+   {
+      std::ofstream file(path);
+      file << "goal: office: first\noffice: one\n";
+   }
+   QVERIFY(setTaskDone(path, 1, true));
+   QVERIFY(addTask(path, "office: two"));
+   QCOMPARE(read(), std::string("office: two\nx goal: office: first\noffice: one\n"));
+}
+
+void TimelogTests::aTaskMovesUnderAnotherGoalOfItsCategory()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "goal: office: first\noffice: one\nupkeep: two\ngoal: office: second\noffice: three\n";
+   }
+   const auto read = [&path]
+   {
+      std::ifstream file(path);
+      std::ostringstream held;
+      held << file.rdbuf();
+      return held.str();
+   };
+
+   // Three goes to the top of the first goal, and one goes to the end of the second.
+   QVERIFY(moveTask(path, 5, 1, true));
+   QCOMPARE(read(), std::string("goal: office: first\noffice: three\noffice: one\nupkeep: two\ngoal: office: second\n"));
+   QVERIFY(moveTask(path, 3, 5, true));
+   QCOMPARE(read(), std::string("goal: office: first\noffice: three\nupkeep: two\ngoal: office: second\noffice: one\n"));
+
+   // A task goes ahead of every goal and so belongs to none, and does not go under another tag.
+   QVERIFY(moveTask(path, 2, 1, false));
+   QCOMPARE(read(), std::string("office: three\ngoal: office: first\nupkeep: two\ngoal: office: second\noffice: one\n"));
+   QVERIFY(!moveTask(path, 1, 3, true));
+   QVERIFY(!moveTask(path, 2, 4, true));
+}
+
+void TimelogTests::aGoalMovesWithItsTasks()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "office: loose\ngoal: office: first\noffice: one\nupkeep: two\ngoal: office: second\noffice: three\noffice: four\n";
+   }
+   const auto read = [&path]
+   {
+      std::ifstream file(path);
+      std::ostringstream held;
+      held << file.rdbuf();
+      return held.str();
+   };
+
+   // The office lines change places among the lines they held, so upkeep stays on line four.
+   QVERIFY(moveGoal(path, 5, 2));
+   QCOMPARE(read(), std::string("office: loose\ngoal: office: second\noffice: three\nupkeep: two\noffice: four\ngoal: office: first\noffice: one\n"));
+   QVERIFY(!moveGoal(path, 3, 2));
+}
+
 void TimelogTests::tickingAndRewordingATaskChangesOnlyItsLine()
 {
    QTemporaryDir room;
@@ -959,74 +1047,6 @@ void TimelogTests::tickingAndRewordingATaskChangesOnlyItsLine()
    QVERIFY(!readTasks(path)[1].done);
    QVERIFY(removeTask(path, 1));
    QCOMPARE(readTasks(path).size(), size_t(1));
-}
-
-void TimelogTests::aTaskMovesOnlyAmongTheOpenTasksOfItsSection()
-{
-   QTemporaryDir room;
-   const std::string path = room.filePath("tasks.txt").toStdString();
-   {
-      std::ofstream file(path);
-      file << "office: cool: one\nupkeep: two\noffice: cool: three\nx office: cool: four\noffice: five\noffice: cool: six\n";
-   }
-   const auto texts = [&path]
-   {
-      std::vector<std::string> said;
-      for (const auto &task : readTasks(path)) said.push_back(task.text);
-      return said;
-   };
-
-   // Six goes to the top of its section, into the place one stood in, and one moves down a place.
-   QVERIFY(moveTask(path, 6, 1));
-   const std::vector<std::string> up = { "office: cool: six", "upkeep: two", "office: cool: one", "office: cool: four", "office: five", "office: cool: three" };
-   QCOMPARE(texts(), up);
-
-   // Moving down puts the task below the one it was dropped on.
-   QVERIFY(moveTask(path, 1, 3));
-   const std::vector<std::string> down = { "office: cool: one", "upkeep: two", "office: cool: six", "office: cool: four", "office: five", "office: cool: three" };
-   QCOMPARE(texts(), down);
-
-   // A task does not leave its section, and does not go among the done tasks.
-   QVERIFY(!moveTask(path, 1, 2));
-   QVERIFY(!moveTask(path, 5, 1));
-   QVERIFY(!moveTask(path, 1, 4));
-   QCOMPARE(texts(), down);
-}
-
-void TimelogTests::theOrderOfWhatToDoNextIsNumberedWithNoGaps()
-{
-   QTemporaryDir room;
-   const std::string path = room.filePath("tasks.txt").toStdString();
-   {
-      std::ofstream file(path);
-      file << "[4] office: one\nupkeep: two\n[7] office: three\n[5] upkeep: four\n";
-   }
-   const auto read = [&path]
-   {
-      std::ifstream file(path);
-      std::ostringstream held;
-      held << file.rdbuf();
-      return held.str();
-   };
-
-   const auto tasks = readTasks(path);
-   QCOMPARE(tasks[0].next, 4);
-   QCOMPARE(tasks[0].text, std::string("office: one"));
-
-   // A task joins at the end of its first tag, and each first tag is numbered again from one.
-   QVERIFY(setTaskNext(path, 2, true));
-   QCOMPARE(read(), std::string("[1] office: one\n[2] upkeep: two\n[2] office: three\n[1] upkeep: four\n"));
-
-   // Three goes before one. A task does not move past one under another first tag.
-   QVERIFY(moveNext(path, 3, 1));
-   QCOMPARE(read(), std::string("[2] office: one\n[2] upkeep: two\n[1] office: three\n[1] upkeep: four\n"));
-   QVERIFY(!moveNext(path, 2, 1));
-
-   // A done task leaves the order, and so does one taken out of it.
-   QVERIFY(setTaskDone(path, 4, true));
-   QVERIFY(setTaskNext(path, 1, false));
-   QCOMPARE(read(), std::string("office: one\n[1] upkeep: two\n[1] office: three\nx upkeep: four\n"));
-   QVERIFY(!setTaskNext(path, 4, true));
 }
 
 void TimelogTests::aDoneLineKeepsTheTimeItWasClosed()

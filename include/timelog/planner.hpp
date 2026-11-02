@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "timelog/calendar.hpp"
+#include "timelog/log.hpp"
 #include "timelog/tasks.hpp"
 
 namespace timelog
@@ -38,12 +39,14 @@ class Planner : public QObject
    // Where the current time falls, in rows from the top, with the fraction of the row it is into.
    Q_PROPERTY(double nowRow READ nowRow NOTIFY changed)
    Q_PROPERTY(QString nowText READ nowText NOTIFY changed)
-   // Each first tag a map with category, now and sections. A section is the tasks that share a
-   // last tag, as a map with name, tags and tasks. A task holds line, text, entry, done and next.
+   // Each first tag a map with category, now, open, the open tasks and goals under it, loose, its
+   // tasks that belong to no goal, and goals. A goal holds line, text, entry, label, done, spent,
+   // the time logged on it, and tasks. A task holds line, text, entry, label and done. The label is
+   // the tags between the first and the words.
+   //
+   // The time logged on a goal is the time of the entries that are one of its tasks, from when the
+   // goal was written up to when it was closed, or up to now.
    Q_PROPERTY(QVariantList groups READ groups NOTIFY changed)
-   // The open tasks in the order of what to do next under each first tag, each holding line, text,
-   // entry, next, category, its first tag, and section, its last tag where it has two or more.
-   Q_PROPERTY(QVariantList upNext READ upNext NOTIFY changed)
    // The calendar files that could not be found, joined with commas, and empty where all were.
    Q_PROPERTY(QString missing READ missing NOTIFY changed)
 
@@ -53,6 +56,9 @@ class Planner : public QObject
    // The files to read. The calendars are read in the order given, and an event's source is its
    // place in that list.
    void setFiles(const std::vector<std::string> &calendars, const std::string &tasks);
+
+   // The entries of the log, for the time spent on each goal.
+   void setEntries(const std::vector<Entry> &entries);
 
    QVariantList days() const
    {
@@ -78,10 +84,6 @@ class Planner : public QObject
    {
       return theGroups;
    }
-   QVariantList upNext() const
-   {
-      return theUpNext;
-   }
    QString missing() const
    {
       return theMissing;
@@ -99,12 +101,15 @@ class Planner : public QObject
    Q_INVOKABLE void refresh();
 
    Q_INVOKABLE bool setDone(int line, bool done);
+   // A goal is closed with the time it was closed at.
+   Q_INVOKABLE bool setGoalDone(int line, bool done);
    Q_INVOKABLE bool edit(int line, const QString &text);
    Q_INVOKABLE bool add(const QString &text);
+   // A goal is written with the time it was written at.
+   Q_INVOKABLE bool addGoal(const QString &text);
    Q_INVOKABLE bool remove(int line);
-   Q_INVOKABLE bool move(int line, int to);
-   Q_INVOKABLE bool setNext(int line, bool next);
-   Q_INVOKABLE bool moveNext(int line, int to);
+   Q_INVOKABLE bool moveTask(int line, int anchor, bool after);
+   Q_INVOKABLE bool moveGoal(int line, int to);
 
    signals:
    void changed();
@@ -123,12 +128,12 @@ class Planner : public QObject
 
    std::vector<Source> theCalendars;
    std::string theTasksPath;
+   std::vector<Entry> theEntries;
    std::vector<Occurrence> theOccurrences;
    std::vector<std::string> theChains;
 
    QVariantList theDays;
    QVariantList theGroups;
-   QVariantList theUpNext;
    int theFirstHour = 0;
    int theRows = 0;
    double theNowRow = 0;
