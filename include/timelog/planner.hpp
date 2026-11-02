@@ -42,7 +42,7 @@ class Planner : public QObject
    // Each first tag a map with category, now, open, the open tasks and goals under it, loose, its
    // tasks that belong to no goal, and goals. A goal holds line, text, entry, label, done, spent,
    // the time logged on it, and tasks. A task holds line, text, entry, label and done. The label is
-   // the tags between the first and the words.
+   // the tags between the first and the words, less those a task shares with its goal.
    //
    // The time logged on a goal is the time of the entries that are one of its tasks, from when the
    // goal was written up to when it was closed, or up to now.

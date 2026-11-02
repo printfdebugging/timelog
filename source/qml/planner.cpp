@@ -274,14 +274,18 @@ void Planner::layOutTasks(std::time_t now)
       if (!task.done && !task.goal) keep(task.text);
    }
 
-   const auto taskOf = [](const Task &task)
+   // The label leaves out the tags the row above already shows: the first tag, which is the
+   // heading, and as many more as the task shares with the goal it stands under.
+   const auto taskOf = [](const Task &task, const std::vector<std::string> &above)
    {
       const std::vector<std::string> tags = taskTags(task.text);
+      size_t shown = std::min<size_t>(1, tags.size());
+      while (shown < tags.size() && shown < above.size() && lower(tags[shown]) == lower(above[shown])) shown += 1;
       return QVariantMap {
          { "line", task.line },
          { "text", QString::fromStdString(task.text) },
          { "entry", QString::fromStdString(taskEntry(task.text)) },
-         { "label", QString::fromStdString(joined(tags, 1, tags.size())) },
+         { "label", QString::fromStdString(joined(tags, shown, tags.size())) },
          { "done", task.done },
       };
    };
@@ -294,7 +298,7 @@ void Planner::layOutTasks(std::time_t now)
       for (const auto &task : group.loose)
       {
          open += task.done ? 0 : 1;
-         loose.append(taskOf(task));
+         loose.append(taskOf(task, {}));
       }
       QVariantList goals;
       for (const auto &goal : group.goals)
@@ -306,7 +310,7 @@ void Planner::layOutTasks(std::time_t now)
          {
             own.push_back(lower(task.text));
             open += task.done ? 0 : 1;
-            listed.append(taskOf(task));
+            listed.append(taskOf(task, taskTags(goal.goal.text)));
          }
          const std::string until = goal.goal.done ? goal.goal.closed : nowStamp;
          int minutes = 0;
@@ -318,7 +322,7 @@ void Planner::layOutTasks(std::time_t now)
          }
          const QString spent = minutes > 0 ? QString::fromStdString(spanText(minutes)) : QString();
 
-         QVariantMap shown = taskOf(goal.goal);
+         QVariantMap shown = taskOf(goal.goal, {});
          shown.insert("spent", spent);
          shown.insert("tasks", listed);
          goals.append(shown);
