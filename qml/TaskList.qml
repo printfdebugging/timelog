@@ -212,6 +212,13 @@ ListView {
       onTriggered: list.endDrag()
    }
 
+   FontMetrics {
+      id: glyph
+
+      font.family: Ink.face
+      font.pixelSize: Ink.size
+   }
+
    clip: true
    boundsBehavior: Flickable.StopAtBounds
    // The list stays put under a drag, so the pointer moves the task rather than the view.
@@ -376,7 +383,9 @@ ListView {
          readonly property bool movable: !row.modelData.done && (hover.hovered || row.lifted)
 
          visible: row.task
-         x: row.inset + row.modelData.depth * row.indent
+         // A row set in under a task starts three characters further in, so its mark stands under
+         // the space inside the box of the task above.
+         x: row.inset + (row.modelData.depth > 0 ? row.indent : 0) + Math.max(0, row.modelData.depth - 1) * 3 * glyph.advanceWidth("-")
          height: parent.height
          verticalAlignment: Text.AlignVCenter
          text: grip.movable ? "\u2261 " : "- "
