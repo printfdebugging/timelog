@@ -1,7 +1,8 @@
 // The rows of a task list, drawn as an outline: headings of two levels and the tasks under them,
 // each task with a box to tick. An open task can be dragged up or down among the open tasks next to
 // it that share its section, and the list says where it was dropped. An open task can be put in the
-// order of what to do next, or taken out of it, from the mark at its end.
+// order of what to do next, or taken out of it, from the mark at its end, where the list offers
+// that order.
 
 import QtQuick
 import QtQuick.Controls
@@ -10,10 +11,10 @@ import Timelog
 ListView {
    id: list
 
-   required property Planner planner
-
-   // The line of tasks.txt that is open for changing, and 0 while none is.
+   // The line of the file that is open for changing, and 0 while none is.
    property int editing: 0
+   // Whether the tasks carry the mark that puts them in the order of what to do next.
+   property bool queueable: true
 
    // The row being dragged, the row it would land on now, and the first and last rows it may land
    // on. The rows are -1 while nothing is being dragged.
@@ -26,6 +27,8 @@ ListView {
 
    // A task was ticked, and here is the whole of it.
    signal ticked(string text)
+   // The box of the task on that line was ticked or unticked.
+   signal marked(int line, bool done)
    // The plus beside a heading was pressed, with the tags of the heading.
    signal startTask(string tags)
    // A task was given new words, or the change was given up.
@@ -294,14 +297,15 @@ ListView {
             preventStealing: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
+               // Each write lays the list out again, which takes this row and its names away,
+               // so everything the two signals need is held here first.
+               const view = list;
                const line = row.modelData.line;
                const text = row.modelData.text;
                const done = !row.modelData.done;
-               // Writing the file lays the list out again, which takes this row away, so the
-               // task is handed on before the write rather than after it.
                if (done)
-                  list.ticked(text);
-               list.planner.setDone(line, done);
+                  view.ticked(text);
+               view.marked(line, done);
             }
          }
       }
@@ -383,7 +387,7 @@ ListView {
 
          readonly property bool inOrder: row.modelData.next > 0
 
-         visible: row.task && !row.modelData.done && !row.changing
+         visible: row.task && !row.modelData.done && !row.changing && list.queueable
          opacity: queue.inOrder || (hover.hovered && list.dragFrom < 0) ? 1 : 0
          anchors.right: remove.left
          anchors.rightMargin: 14

@@ -196,10 +196,11 @@ Rectangle {
       anchors.margins: 16
       anchors.leftMargin: 6
       anchors.rightMargin: 6
-      planner: pane.planner
-
       onTicked: function (text) {
          pane.ticked(text);
+      }
+      onMarked: function (line, done) {
+         pane.planner.setDone(line, done);
       }
       onStartTask: function (tags) {
          pane.addUnder(tags);
@@ -255,10 +256,11 @@ Rectangle {
       anchors.leftMargin: 6
       anchors.rightMargin: 6
       anchors.bottomMargin: 16
-      planner: pane.planner
-
       onTicked: function (text) {
          pane.ticked(text);
+      }
+      onMarked: function (line, done) {
+         pane.planner.setDone(line, done);
       }
       onStartTask: function (tags) {
          pane.addUnder(tags);
