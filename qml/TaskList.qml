@@ -1,8 +1,8 @@
 // The rows of a task list, drawn as an outline: headings of two levels and the tasks under them,
 // each task with a box to tick. An open task can be dragged up or down among the open tasks next to
-// it that share its section, and the list says where it was dropped. An open task can be put in the
-// order of what to do next, or taken out of it, from the mark at its end, where the list offers
-// that order.
+// it that share its section, and the list says where it was dropped. The rows set in deeper under a
+// task belong to it and move with it. An open task can be put in the order of what to do next, or
+// taken out of it, from the mark at its end, where the list offers that order.
 
 import QtQuick
 import QtQuick.Controls
@@ -16,12 +16,15 @@ ListView {
    // Whether the tasks carry the mark that puts them in the order of what to do next.
    property bool queueable: true
 
-   // The row being dragged, the row it would land on now, and the first and last rows it may land
-   // on. The rows are -1 while nothing is being dragged.
+   // Under a drag, the first row of each task that may be moved, in the order they stand, and how
+   // many rows each one carries with it, itself included. The task being dragged and the place it
+   // would land on now count in that list, and are -1 while nothing is being dragged.
+   property var dragRows: []
+   property var dragSizes: []
    property int dragFrom: -1
    property int dragTo: -1
-   property int dragFirst: -1
-   property int dragLast: -1
+   // How far the pointer has moved up or down the list since the dragged row was pressed.
+   property real dragPull: 0
    // The dragged row has been let go and is coming to rest in its new place.
    property bool dropping: false
 
@@ -49,33 +52,102 @@ ListView {
       list.returnToBounds();
    }
 
-   // The open tasks of a section stand together at its top, so the rows a task may land on run
-   // from the first open task of its section to the last.
+   // The open tasks of a section stand together, each followed by the rows set in deeper under it,
+   // so the run a task may move in reaches from the first open task of its section to the last.
    function startDrag(index) {
       const rows = list.model;
       const section = rows[index].section;
+      const depth = rows[index].depth;
+      const member = at => rows[at].kind === "task" && rows[at].section === section && !rows[at].done;
+      const under = at => rows[at].kind === "task" && rows[at].depth > depth;
       let first = index;
-      let last = index;
-      while (first > 0 && rows[first - 1].section === section && !rows[first - 1].done)
+      while (first > 0 && (member(first - 1) || under(first - 1)))
          first -= 1;
-      while (last < rows.length - 1 && rows[last + 1].section === section && !rows[last + 1].done)
-         last += 1;
-      list.dragFirst = first;
-      list.dragLast = last;
-      list.dragFrom = index;
-      list.dragTo = index;
+      while (!member(first))
+         first += 1;
+      const starts = [];
+      let end = first;
+      while (end < rows.length && (member(end) || under(end))) {
+         if (member(end))
+            starts.push(end);
+         end += 1;
+      }
+      const sizes = [];
+      for (let at = 0; at < starts.length; at++)
+         sizes.push((at + 1 < starts.length ? starts[at + 1] : end) - starts[at]);
+      list.dragRows = starts;
+      list.dragSizes = sizes;
+      list.dragPull = 0;
+      list.dragFrom = starts.indexOf(index);
+      list.dragTo = list.dragFrom;
+   }
+
+   // Which moving task a row belongs to, and -1 for a row outside the run.
+   function blockOf(index) {
+      const starts = list.dragRows;
+      if (list.dragFrom < 0 || index < starts[0])
+         return -1;
+      for (let at = starts.length - 1; at >= 0; at--)
+         if (index >= starts[at])
+            return index < starts[at] + list.dragSizes[at] ? at : -1;
+      return -1;
+   }
+
+   // How many rows down from the top of the run the task would start, were the dragged one put in
+   // the place given.
+   function topWith(block, place) {
+      const order = [];
+      for (let at = 0; at < list.dragRows.length; at++)
+         if (at !== list.dragFrom)
+            order.push(at);
+      order.splice(place, 0, list.dragFrom);
+      let top = 0;
+      for (let at = 0; at < order.length; at++) {
+         if (order[at] === block)
+            return top;
+         top += list.dragSizes[order[at]];
+      }
+      return top;
+   }
+
+   // How many rows a row stands from its own place: the dragged task follows the pointer inside
+   // the run, and the tasks it has passed step aside to make its room.
+   function shiftOf(index) {
+      const block = list.blockOf(index);
+      if (block < 0)
+         return 0;
+      const ownTop = list.dragRows[block] - list.dragRows[0];
+      if (block === list.dragFrom && !list.dropping) {
+         const total = list.dragRows[list.dragRows.length - 1] + list.dragSizes[list.dragSizes.length - 1] - list.dragRows[0];
+         const pulled = list.dragPull / Ink.line;
+         return Math.max(-ownTop, Math.min(total - list.dragSizes[block] - ownTop, pulled));
+      }
+      return list.topWith(block, list.dragTo) - ownTop;
+   }
+
+   // The place whose start lies nearest to where the dragged task stands now.
+   function follow() {
+      const ownTop = list.dragRows[list.dragFrom] - list.dragRows[0];
+      const standing = ownTop + list.shiftOf(list.dragRows[list.dragFrom]);
+      let best = list.dragFrom;
+      for (let place = 0; place < list.dragRows.length; place++)
+         if (Math.abs(list.topWith(list.dragFrom, place) - standing) < Math.abs(list.topWith(list.dragFrom, best) - standing))
+            best = place;
+      list.dragTo = best;
    }
 
    function endDrag() {
       const rows = list.model;
-      const line = rows[list.dragFrom].line;
-      const to = rows[list.dragTo].line;
+      const one = rows[list.dragRows[list.dragFrom]];
+      const to = rows[list.dragRows[list.dragTo]].line;
       const moved = list.dragTo !== list.dragFrom;
       list.dragFrom = -1;
       list.dragTo = -1;
+      list.dragRows = [];
+      list.dragSizes = [];
       list.dropping = false;
       if (moved)
-         list.moved(line, to);
+         list.moved(one.line, to);
    }
 
    function drop() {
@@ -107,24 +179,9 @@ ListView {
       readonly property bool section: row.modelData.kind === "section"
       readonly property bool task: row.modelData.kind === "task"
       readonly property bool changing: row.task && row.modelData.line === list.editing
-      readonly property bool lifted: list.dragFrom === row.index
-      // How far the pointer has moved up or down the list since the row was pressed.
-      property real pull: 0
-      // How far the row stands from its own place: the lifted row follows the pointer inside
-      // its section, and the rows it has passed step aside by one row to make its room.
-      readonly property real shift: {
-         if (row.lifted && list.dropping)
-            return (list.dragTo - row.index) * row.height;
-         if (row.lifted)
-            return Math.max(list.dragFirst - row.index, Math.min(list.dragLast - row.index, row.pull / row.height)) * row.height;
-         if (list.dragFrom < 0 || row.index < list.dragFirst || row.index > list.dragLast)
-            return 0;
-         if (row.index > list.dragFrom && row.index <= list.dragTo)
-            return -row.height;
-         if (row.index < list.dragFrom && row.index >= list.dragTo)
-            return row.height;
-         return 0;
-      }
+      // The row is the dragged task, or one of the rows it carries.
+      readonly property bool lifted: list.dragFrom >= 0 && list.blockOf(row.index) === list.dragFrom
+      readonly property real shift: list.shiftOf(row.index) * row.height
       readonly property int indent: 18
       // The room between the edge of the lit line and the text on it.
       readonly property int inset: 10
@@ -136,7 +193,7 @@ ListView {
       // line stays on the lifted row only while a task is being dragged.
       color: (hover.hovered && list.dragFrom < 0) || row.lifted ? Ink.raised : "transparent"
       border.width: 1
-      border.color: row.lifted && !list.dropping ? Ink.lit : "transparent"
+      border.color: row.lifted && !list.dropping && list.dragRows[list.dragFrom] === row.index ? Ink.lit : "transparent"
 
       Behavior on border.color {
          ColorAnimation {
@@ -176,19 +233,20 @@ ListView {
 
          onPressed: function (mouse) {
             drag.pressY = drag.mapToItem(list, mouse.x, mouse.y).y;
-            row.pull = 0;
          }
          onPositionChanged: function (mouse) {
             if (row.modelData.done)
                return;
-            row.pull = drag.mapToItem(list, mouse.x, mouse.y).y - drag.pressY;
-            if (list.dragFrom < 0 && Math.abs(row.pull) >= Application.styleHints.startDragDistance)
+            const pull = drag.mapToItem(list, mouse.x, mouse.y).y - drag.pressY;
+            if (list.dragFrom < 0 && Math.abs(pull) >= Application.styleHints.startDragDistance)
                list.startDrag(row.index);
-            if (row.lifted && !list.dropping)
-               list.dragTo = row.index + Math.round(row.shift / row.height);
+            if (list.dragFrom >= 0 && list.dragRows[list.dragFrom] === row.index && !list.dropping) {
+               list.dragPull = pull;
+               list.follow();
+            }
          }
          onReleased: {
-            if (row.lifted)
+            if (list.dragFrom >= 0 && list.dragRows[list.dragFrom] === row.index)
                list.drop();
          }
          onDoubleClicked: function (mouse) {
