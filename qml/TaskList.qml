@@ -383,6 +383,7 @@ ListView {
          color: row.modelData.done ? Ink.edge : Ink.faint
          font.family: Ink.face
          font.pixelSize: Ink.size
+         font.weight: row.modelData.goal ? Font.DemiBold : Font.Normal
 
          HoverHandler {
             enabled: !row.modelData.done
@@ -402,6 +403,7 @@ ListView {
          color: tick.containsMouse ? Ink.lit : (row.modelData.done ? Ink.edge : Ink.faint)
          font.family: Ink.face
          font.pixelSize: Ink.size
+         font.weight: row.modelData.goal ? Font.DemiBold : Font.Normal
 
          MouseArea {
             id: tick
@@ -439,6 +441,7 @@ ListView {
          color: Ink.level2
          font.family: Ink.face
          font.pixelSize: Ink.size
+         font.weight: row.modelData.goal ? Font.DemiBold : Font.Normal
       }
 
       Text {
@@ -455,6 +458,7 @@ ListView {
          font.family: Ink.face
          font.pixelSize: Ink.size
          font.strikeout: row.modelData.done
+         font.weight: row.modelData.goal ? Font.DemiBold : Font.Normal
       }
 
       // The whole line of the task, tags and all, open for changing. Return writes it back to
