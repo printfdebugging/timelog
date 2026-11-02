@@ -129,6 +129,7 @@ Popup {
             anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
+            textFormat: Text.PlainText
             text: row.modelData
             color: list.currentIndex === row.index ? Ink.bright : Ink.text
             font.family: Ink.figures

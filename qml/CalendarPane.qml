@@ -177,6 +177,7 @@ Rectangle {
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                         text: allDay.more ? (day.modelData.allDay.length - 1) + " more" : allDay.event.title
                         color: allDay.more ? Ink.faint : Ink.text
                         font.family: Ink.face
@@ -272,6 +273,7 @@ Rectangle {
                            height: pane.row
                            verticalAlignment: Text.AlignVCenter
                            elide: Text.ElideRight
+                           textFormat: Text.PlainText
                            text: event.modelData.title
                            color: Ink.bright
                            font.family: Ink.face

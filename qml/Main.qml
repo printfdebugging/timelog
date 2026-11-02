@@ -147,6 +147,7 @@ ApplicationWindow {
          anchors.verticalCenter: parent.verticalCenter
          horizontalAlignment: Text.AlignRight
          elide: Text.ElideLeft
+         textFormat: Text.PlainText
          text: {
             if (log.error.length > 0)
                return log.error;

@@ -330,6 +330,7 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   width: Math.max(0, number.x - x - 16)
                   elide: Text.ElideRight
+                  textFormat: Text.PlainText
                   text: "\u25C9 " + row.title + (row.open ? "" : " ...")
                   color: Ink.level1
                   font.family: Ink.face
@@ -343,6 +344,7 @@ Item {
                   visible: row.isDay
                   x: 36
                   anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText
                   text: "\u25CB " + row.title
                   color: Ink.level2
                   font.family: Ink.face
@@ -388,6 +390,7 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   anchors.verticalCenterOffset: -row.closing / 2
                   elide: Text.ElideRight
+                  textFormat: Text.PlainText
                   text: row.title
                   color: Ink.text
                   font.family: Ink.face
@@ -594,6 +597,7 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   width: 104
                   elide: Text.ElideRight
+                  textFormat: Text.PlainText
                   text: line.modelData.name
                   color: Ink.text
                   font.family: Ink.face
@@ -687,6 +691,7 @@ Item {
 
             Label {
                anchors.verticalCenter: parent.verticalCenter
+               textFormat: Text.PlainText
                text: item.text
                color: item.enabled ? (item.highlighted ? Ink.bright : Ink.text) : Ink.edge
                font: item.font

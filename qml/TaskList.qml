@@ -318,6 +318,7 @@ ListView {
          x: row.inset + (row.section ? row.indent : 0)
          height: parent.height
          verticalAlignment: Text.AlignVCenter
+         textFormat: Text.PlainText
          text: (row.heading ? "◉ " : "○ ") + row.modelData.name
          color: row.heading ? Ink.level1 : Ink.level2
          font.family: Ink.face
@@ -446,6 +447,7 @@ ListView {
          anchors.leftMargin: 10
          height: parent.height
          verticalAlignment: Text.AlignVCenter
+         textFormat: Text.PlainText
          text: row.modelData.label + ":"
          color: Ink.tag
          font.family: Ink.face
@@ -462,6 +464,7 @@ ListView {
          height: parent.height
          verticalAlignment: Text.AlignVCenter
          elide: Text.ElideRight
+         textFormat: Text.PlainText
          text: row.modelData.entry
          color: row.modelData.done ? Ink.edge : Ink.text
          font.family: Ink.face
@@ -518,6 +521,7 @@ ListView {
          anchors.rightMargin: 14
          height: parent.height
          verticalAlignment: Text.AlignVCenter
+         textFormat: Text.PlainText
          text: row.modelData.note
          color: row.modelData.done ? Ink.edge : Ink.faint
          font.family: Ink.face

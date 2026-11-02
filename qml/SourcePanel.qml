@@ -79,6 +79,7 @@ Rectangle {
          width: 72
          height: words.height
          verticalAlignment: Text.AlignVCenter
+         textFormat: Text.PlainText
          text: choice.name
          color: Ink.level1
          font.family: Ink.face

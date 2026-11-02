@@ -206,6 +206,7 @@ Rectangle {
          anchors.rightMargin: 20
          anchors.verticalCenter: parent.verticalCenter
          elide: Text.ElideRight
+         textFormat: Text.PlainText
          text: panel.trouble.length > 0 ? panel.trouble : "ctrl-s writes it, escape closes"
          color: {
             if (panel.trouble.length === 0)
