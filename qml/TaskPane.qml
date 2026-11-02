@@ -130,8 +130,8 @@ Rectangle {
       if (said === pane.shown)
          return;
       pane.shown = said;
-      list.model = rows;
-      upNext.model = next;
+      list.show(rows);
+      upNext.show(next);
    }
 
    function add() {

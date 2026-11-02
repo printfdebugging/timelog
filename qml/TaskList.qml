@@ -41,6 +41,14 @@ ListView {
    // The "rm" at the end of a task was pressed.
    signal removed(int line)
 
+   // A new model puts the view back at the top, so the place it was scrolled to is put back.
+   function show(rows) {
+      const scrolled = list.contentY;
+      list.model = rows;
+      list.contentY = scrolled;
+      list.returnToBounds();
+   }
+
    // The open tasks of a section stand together at its top, so the rows a task may land on run
    // from the first open task of its section to the last.
    function startDrag(index) {
