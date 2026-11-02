@@ -48,6 +48,20 @@ std::string lower(std::string text)
    return text;
 }
 
+// "YYYY-MM-DD HH:MM" and a space, at the start of the text.
+constexpr size_t stampLength = 16;
+bool isStamp(const std::string &text)
+{
+   const std::string shape = "dddd-dd-dd dd:dd ";
+   if (text.size() <= shape.size()) return false;
+   for (size_t at = 0; at < shape.size(); ++at)
+   {
+      const bool digit = std::isdigit(static_cast<unsigned char>(text[at]));
+      if (shape[at] == 'd' ? !digit : text[at] != shape[at]) return false;
+   }
+   return true;
+}
+
 // The task a line holds, and a task with no text where the line holds none.
 Task readLine(const std::string &line, int number)
 {
@@ -59,6 +73,11 @@ Task readLine(const std::string &line, int number)
    {
       task.done = true;
       text = trimmed(text.substr(2));
+      if (isStamp(text))
+      {
+         task.closed = text.substr(0, stampLength);
+         text = trimmed(text.substr(stampLength));
+      }
    }
    const auto close = text.find("] ");
    if (text.size() > 3 && text.front() == '[' && close != std::string::npos && close > 1
@@ -67,6 +86,11 @@ Task readLine(const std::string &line, int number)
       task.next = std::stoi(text.substr(1, close - 1));
       text = trimmed(text.substr(close + 2));
    }
+   if (isStamp(text))
+   {
+      task.created = text.substr(0, stampLength);
+      text = trimmed(text.substr(stampLength));
+   }
    task.text = text;
    return task;
 }
@@ -74,9 +98,10 @@ Task readLine(const std::string &line, int number)
 // The line a task is written as. A done task is out of the order of what to do next.
 std::string lineOf(const Task &task)
 {
-   if (task.done) return "x " + task.text;
-   if (task.next > 0) return "[" + std::to_string(task.next) + "] " + task.text;
-   return task.text;
+   const std::string text = (task.created.empty() ? std::string() : task.created + " ") + task.text;
+   if (task.done) return "x " + (task.closed.empty() ? std::string() : task.closed + " ") + text;
+   if (task.next > 0) return "[" + std::to_string(task.next) + "] " + text;
+   return text;
 }
 
 std::string joined(const std::vector<std::string> &pieces)
@@ -267,7 +292,7 @@ std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks, const std::vec
    return ordered;
 }
 
-bool setTaskDone(const std::string &path, int line, bool done)
+bool setTaskDone(const std::string &path, int line, bool done, const std::string &closed)
 {
    std::vector<std::string> lines = readLines(path);
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
@@ -275,6 +300,7 @@ bool setTaskDone(const std::string &path, int line, bool done)
    Task task = readLine(held, line);
    if (task.text.empty()) return false;
    task.done = done;
+   task.closed = done ? closed : std::string();
    held = lineOf(task);
    return writeTasks(path, lines);
 }
@@ -293,7 +319,7 @@ bool editTask(const std::string &path, int line, const std::string &text)
    return writeTasks(path, lines);
 }
 
-bool addTask(const std::string &path, const std::string &text)
+bool addTask(const std::string &path, const std::string &text, const std::string &created)
 {
    const std::string said = trimmed(text);
    if (said.empty()) return false;
@@ -323,7 +349,7 @@ bool addTask(const std::string &path, const std::string &text)
    size_t after = lines.size();
    if (sharesTags) after = afterTags;
    else if (sharesFirst) after = afterFirst;
-   lines.insert(lines.begin() + static_cast<long>(after), said);
+   lines.insert(lines.begin() + static_cast<long>(after), created.empty() ? said : created + " " + said);
    return writeTasks(path, lines);
 }
 

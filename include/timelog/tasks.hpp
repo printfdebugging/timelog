@@ -8,6 +8,11 @@
 //
 // An open task can stand in the order of what to do next under its first tag. Its place in that
 // order is written as a number in brackets in front of it: "[2] office: cool: review the patch".
+//
+// A line may say when it was written, as a date and a time in front of its tags: "2026-11-02 09:00
+// office: cool: review the patch". A done line may also say when it was closed, as a date and a
+// time straight after the mark and ahead of the time it was written:
+// "x 2026-11-02 14:30 2026-11-02 09:00 office: cool: review the patch".
 
 #pragma once
 
@@ -24,6 +29,10 @@ struct Task
    // The whole line, tags and task, without the mark that says it is done.
    std::string text;
    bool done = false;
+   // When a done task was closed, as "YYYY-MM-DD HH:MM", and empty where the line does not say.
+   std::string closed;
+   // When the task was written, the same way, and empty where the line does not say.
+   std::string created;
    // The place of the task in the order of what to do next, counting from one, and 0 for a task
    // that is not in it.
    int next = 0;
@@ -66,8 +75,8 @@ std::string taskEntry(const std::string &text);
 // and the sections after them are ordered the same way as the groups.
 std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks, const std::vector<std::string> &nowWords);
 
-// Marks the task on that line as done or as open again.
-bool setTaskDone(const std::string &path, int line, bool done);
+// Marks the task on that line as done, closed at the time given, or as open again.
+bool setTaskDone(const std::string &path, int line, bool done, const std::string &closed = std::string());
 
 // Puts new words on the task on that line. A task that was done stays done.
 bool editTask(const std::string &path, int line, const std::string &text);
@@ -75,7 +84,7 @@ bool editTask(const std::string &path, int line, const std::string &text);
 // Puts a new open task in the file. It goes under the last task with the same tags, or failing
 // that under the last task with the same first tag, so tasks that belong together stay together.
 // It goes at the end of the file where no task shares its first tag.
-bool addTask(const std::string &path, const std::string &text);
+bool addTask(const std::string &path, const std::string &text, const std::string &created = std::string());
 
 // Moves the open task on that line to where the open task on the other line stands, and those
 // between the two along by one. Both have to be in the same section. The tasks of the section

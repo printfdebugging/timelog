@@ -126,6 +126,8 @@ class TimelogTests : public QObject
    void tickingAndRewordingATaskChangesOnlyItsLine();
    void aTaskMovesOnlyAmongTheOpenTasksOfItsSection();
    void theOrderOfWhatToDoNextIsNumberedWithNoGaps();
+   void aDoneLineKeepsTheTimeItWasClosed();
+   void aLineKeepsTheTimeItWasWritten();
    void theSourceChosenOnceIsReadBackNextTime();
 };
 
@@ -1025,6 +1027,59 @@ void TimelogTests::theOrderOfWhatToDoNextIsNumberedWithNoGaps()
    QVERIFY(setTaskNext(path, 1, false));
    QCOMPARE(read(), std::string("office: one\n[1] upkeep: two\n[1] office: three\nx upkeep: four\n"));
    QVERIFY(!setTaskNext(path, 4, true));
+}
+
+void TimelogTests::aDoneLineKeepsTheTimeItWasClosed()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("goals.txt").toStdString();
+   {
+      std::ofstream file(path);
+      file << "office: one\nx 2026-10-01 09:15 office: two\n";
+   }
+   const auto read = [&path]
+   {
+      std::ifstream file(path);
+      std::ostringstream held;
+      held << file.rdbuf();
+      return held.str();
+   };
+
+   QCOMPARE(readTasks(path)[1].closed, std::string("2026-10-01 09:15"));
+   QCOMPARE(readTasks(path)[1].text, std::string("office: two"));
+
+   QVERIFY(setTaskDone(path, 1, true, "2026-11-02 14:30"));
+   QVERIFY(editTask(path, 1, "office: one, reworded"));
+   QCOMPARE(read(), std::string("x 2026-11-02 14:30 office: one, reworded\nx 2026-10-01 09:15 office: two\n"));
+
+   // A line opened again forgets when it was closed.
+   QVERIFY(setTaskDone(path, 2, false));
+   QCOMPARE(read(), std::string("x 2026-11-02 14:30 office: one, reworded\noffice: two\n"));
+}
+
+void TimelogTests::aLineKeepsTheTimeItWasWritten()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("goals.txt").toStdString();
+   const auto read = [&path]
+   {
+      std::ifstream file(path);
+      std::ostringstream held;
+      held << file.rdbuf();
+      return held.str();
+   };
+
+   QVERIFY(addTask(path, "office: one", "2026-11-02 09:00"));
+   QCOMPARE(readTasks(path)[0].created, std::string("2026-11-02 09:00"));
+   QCOMPARE(readTasks(path)[0].text, std::string("office: one"));
+
+   QVERIFY(setTaskDone(path, 1, true, "2026-11-02 14:30"));
+   QCOMPARE(read(), std::string("x 2026-11-02 14:30 2026-11-02 09:00 office: one\n"));
+   QCOMPARE(readTasks(path)[0].created, std::string("2026-11-02 09:00"));
+
+   // Opened again, it forgets when it was closed and keeps when it was written.
+   QVERIFY(setTaskDone(path, 1, false));
+   QCOMPARE(read(), std::string("2026-11-02 09:00 office: one\n"));
 }
 
 void TimelogTests::theSourceChosenOnceIsReadBackNextTime()
