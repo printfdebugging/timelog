@@ -83,6 +83,14 @@ target_link_libraries(timelog-models PRIVATE timelog-sanitizers timelog-core tim
 
 set_source_files_properties(qml/Ink.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
+# The module is written to a directory named after its URI, which is where tools that read the
+# build, such as qmllint, look for it.
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
+# The QML files sit in qml/, which gets a qmldir of its own. Qt before 6.8 has no such policy.
+if(QT_KNOWN_POLICY_QTP0004)
+   qt_policy(SET QTP0004 NEW)
+endif()
+
 qt_add_qml_module(timelog-models
    URI Timelog
    VERSION 1.0
