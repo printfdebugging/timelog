@@ -71,6 +71,11 @@ void loadFaces()
 // way of drawing, and the new one would be shown white in turn. So every native window is cloaked
 // as it is made, and uncovered only by a frame begun after that, never by one that was still on its
 // way to the window it replaced.
+//
+// A frame that has been presented is not yet on the screen. The desktop takes it in on its next
+// pass, a few milliseconds later, and later still where it is copied to a screen driven by another
+// graphics card than the one that drew it. A window uncovered before then is shown white
+// meanwhile, so the first frame of each native window is waited for until the desktop has it.
 class Cloak : public QObject
 {
    public:
@@ -83,6 +88,11 @@ class Cloak : public QObject
       connect(window, &QQuickWindow::frameSwapped, this, [this]
               {
          const int cover = theFrameCover;
+         if (cover != theFlushedCover)
+         {
+            theFlushedCover = cover;
+            DwmFlush();
+         }
          QMetaObject::invokeMethod(this, [this, cover] { uncover(cover); }, Qt::QueuedConnection); }, Qt::DirectConnection);
       window->installEventFilter(this);
       if (window->handle() != nullptr) cover();
@@ -117,9 +127,11 @@ class Cloak : public QObject
    }
 
    QQuickWindow *theWindow;
-   // Counts the native windows cloaked so far, and which of them the frame being drawn began on.
+   // Counts the native windows cloaked so far, which of them the frame being drawn began on, and
+   // the last whose first frame was waited for. The last two belong to the thread that draws.
    std::atomic<int> theCover = 0;
    int theFrameCover = 0;
+   int theFlushedCover = 0;
    bool theCovered = false;
 };
 #endif
