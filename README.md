@@ -44,8 +44,9 @@ be given on the command line.
 - Windows: everything in `%LOCALAPPDATA%\Programs\timelog`: `bin\timelog.exe` with the Qt
   libraries and QML modules it needs copied beside it, so the directory runs on a machine with no
   Qt of its own, and a shortcut in the Start Menu, so Start finds it.
-- macOS: `timelog.app` in `~/Applications`, with Qt inside the bundle, so Spotlight finds it, and
-  the rest in `~/.local`. Spotlight does not look in a hidden directory.
+- macOS: `timelog.app` in `~/Applications`, so Spotlight finds it, and the rest in `~/.local`.
+  Spotlight does not look in a hidden directory. The bundle loads Qt from Homebrew, so run
+  `make install` again after Homebrew upgrades Qt.
 
 On first start the window asks where the log is, and remembers it in `timelog/config.toml` in
 the configuration directory of the platform.

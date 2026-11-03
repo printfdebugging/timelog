@@ -175,27 +175,10 @@ install(
    BUNDLE DESTINATION . COMPONENT app
 )
 
-# Windows and macOS have no Qt of the system's to load, so the libraries and QML modules the
-# window needs are copied in beside it. Linux takes the Qt the distribution installs.
-if(APPLE)
-   # The QML modules come in as links that point nowhere inside the bundle, and are made files
-   # before macdeployqt runs; tooling/unlink-qml.cmake says why. The versioned name is called
-   # because the plain one hands its arguments through a macro, which expands the script's own
-   # variables here.
-   qt6_generate_deploy_script(
-      TARGET timelog
-      OUTPUT_SCRIPT deploy
-      CONTENT "
-qt_deploy_qml_imports(TARGET timelog PLUGINS_FOUND plugins_found)
-set(bundle \"\${QT_DEPLOY_PREFIX}/$<TARGET_FILE_NAME:timelog>.app/Contents\")
-set(qml \"${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}\")
-include(\"${CMAKE_CURRENT_SOURCE_DIR}/tooling/unlink-qml.cmake\")
-qt_deploy_runtime_dependencies(
-   EXECUTABLE \"$<TARGET_FILE_NAME:timelog>.app\"
-   ADDITIONAL_MODULES \${plugins_found}
-)")
-   install(SCRIPT ${deploy} COMPONENT app)
-elseif(WIN32)
+# Windows has no Qt of the system's to load, so the libraries and QML modules the window needs
+# are copied in beside it. macOS loads Qt from Homebrew, where the build found it. Linux takes the
+# Qt the distribution installs.
+if(WIN32)
    qt_generate_deploy_qml_app_script(TARGET timelog OUTPUT_SCRIPT deploy)
    install(SCRIPT ${deploy} COMPONENT app)
    # Start lists what has a shortcut in the Programs folder of the user's Start Menu.
