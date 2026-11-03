@@ -56,6 +56,11 @@ ifeq ($(shell uname -s),Darwin)
 	rm -rf "$(APPS)/timelog.app"
 endif
 	cmake --install build/Release --prefix "$(APPS)" --component app
+# The linker signs the binary alone, under its file name. Signing the bundle binds its Info.plist
+# and bundle identifier, which macOS keeps the Local Network permission against.
+ifeq ($(shell uname -s),Darwin)
+	codesign --force --sign - "$(APPS)/timelog.app"
+endif
 	cmake --install build/Release --prefix "$(PREFIX)" --component dist
 	cmake --install build/Release --prefix "$(PREFIX)" --component dev
 
