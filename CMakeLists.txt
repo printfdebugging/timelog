@@ -145,6 +145,7 @@ if(APPLE)
    set_target_properties(timelog PROPERTIES MACOSX_BUNDLE_ICON_FILE timelog.icns)
 elseif(WIN32)
    target_sources(timelog PRIVATE timelog.rc)
+   target_link_libraries(timelog PRIVATE dwmapi)
 endif()
 
 enable_testing()

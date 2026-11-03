@@ -27,6 +27,10 @@
 #include <cstdio>
 #include <memory>
 
+#ifdef Q_OS_WIN
+#include <dwmapi.h>
+#endif
+
 #include "timelog/civil.hpp"
 #include "timelog/controller.hpp"
 #include "timelog/source.hpp"
@@ -220,6 +224,20 @@ int main(int argc, char *argv[])
 
    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
    if (window == nullptr) return 1;
+
+#ifdef Q_OS_WIN
+   // Windows shows a new window white until its first frame is presented, so the window is cloaked
+   // until then. A cloaked window is drawn as usual and only kept off the screen.
+   const HWND handle = reinterpret_cast<HWND>(window->winId());
+   BOOL cloaked = TRUE;
+   DwmSetWindowAttribute(handle, DWMWA_CLOAK, &cloaked, sizeof(cloaked));
+   QObject::connect(window, &QQuickWindow::frameSwapped, window, [handle]
+                    {
+      BOOL shown = FALSE;
+      DwmSetWindowAttribute(handle, DWMWA_CLOAK, &shown, sizeof(shown)); },
+                    Qt::SingleShotConnection);
+#endif
+   window->show();
 
    if (!shot.isEmpty())
    {

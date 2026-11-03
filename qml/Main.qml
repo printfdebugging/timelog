@@ -15,7 +15,6 @@ ApplicationWindow {
 
    width: 1680
    height: 1000
-   visible: true
    title: "timelog"
    color: Ink.page
 
