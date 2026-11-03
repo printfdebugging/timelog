@@ -129,6 +129,9 @@ set_target_properties(timelog PROPERTIES
    MACOSX_BUNDLE_BUNDLE_NAME timelog
    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+   # Qt's own template with a reason for the Local Network permission, which macOS needs before
+   # it lets the ssh the window starts reach the server.
+   MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/tooling/Info.plist.in
 )
 qt_add_resources(timelog "icon" PREFIX "/" FILES timelog.png)
 # The one face the window is set in travels inside it, so the page looks the same wherever it runs
