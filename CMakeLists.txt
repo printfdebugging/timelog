@@ -130,6 +130,13 @@ set_target_properties(timelog PROPERTIES
    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
 )
 qt_add_resources(timelog "icon" PREFIX "/" FILES timelog.png)
+# The one face the window is set in travels inside it, so the page looks the same wherever it runs
+# and the start never waits on a walk through every font the system has. The weights are the ones
+# the page asks for, or the nearest Lilex has to them.
+qt_add_resources(timelog "fonts" PREFIX "/" FILES
+   fonts/LilexNerdFont-Regular.ttf
+   fonts/LilexNerdFont-Medium.ttf
+)
 
 # The clock the window shows is also what the platform shows for the program before it runs.
 # macOS takes it from the bundle as an .icns, made here from the PNG; Windows from the .exe, into

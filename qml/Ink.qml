@@ -50,16 +50,9 @@ QtObject {
    readonly property color warn: "#b58900"
 
    // The whole window is set in one monospaced face, so it reads as a terminal and every column
-   // of times lines up. The names are tried in order.
-   readonly property string face: Ink.pick(["Lilex Nerd Font", "JetBrainsMono Nerd Font", "Adwaita Mono", "Liberation Mono", "monospace"])
+   // of times lines up. The face travels inside the binary, so it is there on every machine.
+   readonly property string face: "Lilex Nerd Font"
    readonly property string figures: Ink.face
-
-   function pick(wanted) {
-      const held = Qt.fontFamilies();
-      for (let at = 0; at < wanted.length; ++at)
-         if (held.indexOf(wanted[at]) >= 0) return wanted[at];
-      return wanted[wanted.length - 1];
-   }
 
    readonly property int size: 14
    readonly property int small: 12

@@ -9,6 +9,7 @@
 
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QImage>
@@ -49,6 +50,15 @@ void chooseStyle()
    // frame of the page is drawn.
    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
 #endif
+}
+
+// The face the page is set in is carried in the binary rather than looked for among the fonts of
+// the system, so the start never reads the name of every font installed, and the page looks the
+// same on a machine that does not have it.
+void loadFaces()
+{
+   const QDir faces(QStringLiteral(":/fonts"));
+   for (const auto &name : faces.entryList(QDir::Files)) QFontDatabase::addApplicationFont(faces.filePath(name));
 }
 
 // Presses a key on the page before it is grabbed, so a key that has to reach the page through
@@ -207,6 +217,7 @@ int main(int argc, char *argv[])
    application.setWindowIcon(QIcon(":/timelog.png"));
 
    chooseStyle();
+   loadFaces();
 
    QQmlApplicationEngine engine;
 
