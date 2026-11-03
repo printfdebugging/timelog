@@ -19,12 +19,14 @@
 #include <QKeyEvent>
 #include <QMap>
 #include <QMouseEvent>
+#include <QPlatformSurfaceEvent>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QStyleHints>
 #include <QTextStream>
 #include <QTimer>
 
+#include <atomic>
 #include <cstdio>
 #include <memory>
 
@@ -60,6 +62,67 @@ void loadFaces()
    const QDir faces(QStringLiteral(":/fonts"));
    for (const auto &name : faces.entryList(QDir::Files)) QFontDatabase::addApplicationFont(faces.filePath(name));
 }
+
+#ifdef Q_OS_WIN
+// Windows shows a new window white until its first frame is presented, so the window is cloaked
+// until then. A cloaked window is drawn as usual and only kept off the screen.
+//
+// Qt can put a new native window in the place of the first, as it does when it settles on another
+// way of drawing, and the new one would be shown white in turn. So every native window is cloaked
+// as it is made, and uncovered only by a frame begun after that, never by one that was still on its
+// way to the window it replaced.
+class Cloak : public QObject
+{
+   public:
+   explicit Cloak(QQuickWindow *window)
+       : QObject(window)
+       , theWindow(window)
+   {
+      // A frame takes note of the window it began on, on the thread that draws it.
+      connect(window, &QQuickWindow::beforeFrameBegin, this, [this] { theFrameCover = theCover.load(); }, Qt::DirectConnection);
+      connect(window, &QQuickWindow::frameSwapped, this, [this]
+              {
+         const int cover = theFrameCover;
+         QMetaObject::invokeMethod(this, [this, cover] { uncover(cover); }, Qt::QueuedConnection); }, Qt::DirectConnection);
+      window->installEventFilter(this);
+      if (window->handle() != nullptr) cover();
+      else window->create();
+   }
+
+   bool eventFilter(QObject *, QEvent *event) override
+   {
+      if (event->type() == QEvent::PlatformSurface && static_cast<QPlatformSurfaceEvent *>(event)->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated) cover();
+      return false;
+   }
+
+   private:
+   void cloak(bool cloaked)
+   {
+      const BOOL held = cloaked ? TRUE : FALSE;
+      DwmSetWindowAttribute(reinterpret_cast<HWND>(theWindow->winId()), DWMWA_CLOAK, &held, sizeof(held));
+   }
+
+   void cover()
+   {
+      theCover += 1;
+      theCovered = true;
+      cloak(true);
+   }
+
+   void uncover(int cover)
+   {
+      if (!theCovered || cover != theCover) return;
+      theCovered = false;
+      cloak(false);
+   }
+
+   QQuickWindow *theWindow;
+   // Counts the native windows cloaked so far, and which of them the frame being drawn began on.
+   std::atomic<int> theCover = 0;
+   int theFrameCover = 0;
+   bool theCovered = false;
+};
+#endif
 
 // Presses a key on the page before it is grabbed, so a key that has to reach the page through
 // whatever was clicked before it can be checked on a machine with no keyboard either.
@@ -237,16 +300,7 @@ int main(int argc, char *argv[])
    if (window == nullptr) return 1;
 
 #ifdef Q_OS_WIN
-   // Windows shows a new window white until its first frame is presented, so the window is cloaked
-   // until then. A cloaked window is drawn as usual and only kept off the screen.
-   const HWND handle = reinterpret_cast<HWND>(window->winId());
-   BOOL cloaked = TRUE;
-   DwmSetWindowAttribute(handle, DWMWA_CLOAK, &cloaked, sizeof(cloaked));
-   QObject::connect(window, &QQuickWindow::frameSwapped, window, [handle]
-                    {
-      BOOL shown = FALSE;
-      DwmSetWindowAttribute(handle, DWMWA_CLOAK, &shown, sizeof(shown)); },
-                    Qt::SingleShotConnection);
+   new Cloak(window);
 #endif
    window->show();
 
