@@ -4,7 +4,6 @@
 
 #include <cstdio>
 #include <fstream>
-#include <regex>
 #include <sstream>
 
 namespace timelog
@@ -13,11 +12,30 @@ namespace timelog
 namespace
 {
 
-// A line of the log: the stamp that closed an entry, then the entry.
-const std::regex &stampPattern()
+// The number written in the count digits from where, which are known to be digits.
+int numberAt(const std::string &text, size_t where, size_t count)
 {
-   static const std::regex held(R"(^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) ([-+]\d{4}): (.*)$)");
+   int held = 0;
+   for (size_t at = where; at < where + count; ++at) held = held * 10 + (text[at] - '0');
    return held;
+}
+
+// A line of the log is a stamp in this shape, where 9 stands for a digit and + for a sign, and
+// then the entry, which holds no carriage return.
+bool isStamped(const std::string &text)
+{
+   static const std::string shape = "9999-99-99 99:99 +9999: ";
+   if (text.size() < shape.size()) return false;
+
+   for (size_t at = 0; at < shape.size(); ++at)
+   {
+      const char held = text[at];
+      if (shape[at] == '9' && (held < '0' || held > '9')) return false;
+      if (shape[at] == '+' && held != '+' && held != '-') return false;
+      if (shape[at] != '9' && shape[at] != '+' && held != shape[at]) return false;
+   }
+
+   return text.find('\r', shape.size()) == std::string::npos;
 }
 
 std::string trimmed(const std::string &text)
@@ -108,25 +126,19 @@ std::vector<Entry> parseEntries(const std::string &contents)
    int previousWall = 0;
    std::string previousDate;
 
-   std::smatch pieces;
    while (std::getline(stream, text))
    {
       line += 1;
       if (!text.empty() && text.back() == '\r') text.pop_back();
-      if (!std::regex_match(text, pieces, stampPattern())) continue;
+      if (!isStamped(text)) continue;
 
-      const std::string date = pieces[1].str() + "-" + pieces[2].str() + "-" + pieces[3].str();
-      const int hour = std::stoi(pieces[4].str());
-      const int minute = std::stoi(pieces[5].str());
-      const std::string zone = pieces[6].str();
-      const std::string said = trimmed(pieces[7].str());
+      const std::string date = text.substr(0, 10);
+      const std::string said = trimmed(text.substr(24));
 
-      const int wall = hour * 60 + minute;
-      const int offset = (zone[0] == '-' ? -1 : 1) * (std::stoi(zone.substr(1, 2)) * 60 + std::stoi(zone.substr(3, 2)));
+      const int wall = numberAt(text, 11, 2) * 60 + numberAt(text, 14, 2);
+      const int offset = (text[17] == '-' ? -1 : 1) * (numberAt(text, 18, 2) * 60 + numberAt(text, 20, 2));
 
-      int year = 0, month = 0, day = 0;
-      splitDate(date, &year, &month, &day);
-      const long absolute = daysFromCivil(year, month, day) * 1440L + wall - offset;
+      const long absolute = daysFromCivil(numberAt(text, 0, 4), numberAt(text, 5, 2), numberAt(text, 8, 2)) * 1440L + wall - offset;
 
       if (have && said.find("***") == std::string::npos)
       {
