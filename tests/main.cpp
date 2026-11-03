@@ -934,13 +934,14 @@ void TimelogTests::aNewTaskJoinsTheOthersOfItsCategory()
 {
    QTemporaryDir room;
    const std::string path = room.filePath("tasks.txt").toStdString();
+   Folder files(room.path().toStdString());
    {
       std::ofstream file(path);
       file << "office: one\nupkeep: two\noffice: three\nreading: four\n";
    }
 
-   QVERIFY(addTask(path, "office: five"));
-   QVERIFY(addTask(path, "exercise: six"));
+   QVERIFY(addTask(files, "tasks.txt", "office: five"));
+   QVERIFY(addTask(files, "tasks.txt", "exercise: six"));
 
    std::vector<std::string> said;
    for (const auto &task : readTasks(path)) said.push_back(task.text);
@@ -952,6 +953,7 @@ void TimelogTests::aNewTaskGoesToTheEndOfTheFirstOpenGoal()
 {
    QTemporaryDir room;
    const std::string path = room.filePath("tasks.txt").toStdString();
+   Folder files(room.path().toStdString());
    {
       std::ofstream file(path);
       file << "office: loose\nx goal: office: done\ngoal: office: first\noffice: one\nupkeep: two\ngoal: office: second\n";
@@ -964,8 +966,8 @@ void TimelogTests::aNewTaskGoesToTheEndOfTheFirstOpenGoal()
       return held.str();
    };
 
-   QVERIFY(addTask(path, "office: cool: three"));
-   QVERIFY(addGoal(path, "office: third", "2026-11-02 09:00"));
+   QVERIFY(addTask(files, "tasks.txt", "office: cool: three"));
+   QVERIFY(addGoal(files, "tasks.txt", "office: third", "2026-11-02 09:00"));
    QCOMPARE(read(), std::string("office: loose\nx goal: office: done\ngoal: office: first\noffice: one\noffice: cool: three\nupkeep: two\n"
                                 "goal: office: second\n2026-11-02 09:00 goal: office: third\n"));
 
@@ -974,8 +976,8 @@ void TimelogTests::aNewTaskGoesToTheEndOfTheFirstOpenGoal()
       std::ofstream file(path);
       file << "goal: office: first\noffice: one\n";
    }
-   QVERIFY(setTaskDone(path, 1, true));
-   QVERIFY(addTask(path, "office: two"));
+   QVERIFY(setTaskDone(files, "tasks.txt", 1, true));
+   QVERIFY(addTask(files, "tasks.txt", "office: two"));
    QCOMPARE(read(), std::string("office: two\nx goal: office: first\noffice: one\n"));
 }
 
@@ -983,6 +985,7 @@ void TimelogTests::aTaskMovesUnderAnotherGoalOfItsCategory()
 {
    QTemporaryDir room;
    const std::string path = room.filePath("tasks.txt").toStdString();
+   Folder files(room.path().toStdString());
    {
       std::ofstream file(path);
       file << "goal: office: first\noffice: one\nupkeep: two\ngoal: office: second\noffice: three\n";
@@ -996,22 +999,23 @@ void TimelogTests::aTaskMovesUnderAnotherGoalOfItsCategory()
    };
 
    // Three goes to the top of the first goal, and one goes to the end of the second.
-   QVERIFY(moveTask(path, 5, 1, true));
+   QVERIFY(moveTask(files, "tasks.txt", 5, 1, true));
    QCOMPARE(read(), std::string("goal: office: first\noffice: three\noffice: one\nupkeep: two\ngoal: office: second\n"));
-   QVERIFY(moveTask(path, 3, 5, true));
+   QVERIFY(moveTask(files, "tasks.txt", 3, 5, true));
    QCOMPARE(read(), std::string("goal: office: first\noffice: three\nupkeep: two\ngoal: office: second\noffice: one\n"));
 
    // A task goes ahead of every goal and so belongs to none, and does not go under another tag.
-   QVERIFY(moveTask(path, 2, 1, false));
+   QVERIFY(moveTask(files, "tasks.txt", 2, 1, false));
    QCOMPARE(read(), std::string("office: three\ngoal: office: first\nupkeep: two\ngoal: office: second\noffice: one\n"));
-   QVERIFY(!moveTask(path, 1, 3, true));
-   QVERIFY(!moveTask(path, 2, 4, true));
+   QVERIFY(!moveTask(files, "tasks.txt", 1, 3, true));
+   QVERIFY(!moveTask(files, "tasks.txt", 2, 4, true));
 }
 
 void TimelogTests::aGoalMovesWithItsTasks()
 {
    QTemporaryDir room;
    const std::string path = room.filePath("tasks.txt").toStdString();
+   Folder files(room.path().toStdString());
    {
       std::ofstream file(path);
       file << "office: loose\ngoal: office: first\noffice: one\nupkeep: two\ngoal: office: second\noffice: three\noffice: four\n";
@@ -1025,27 +1029,28 @@ void TimelogTests::aGoalMovesWithItsTasks()
    };
 
    // The office lines change places among the lines they held, so upkeep stays on line four.
-   QVERIFY(moveGoal(path, 5, 2));
+   QVERIFY(moveGoal(files, "tasks.txt", 5, 2));
    QCOMPARE(read(), std::string("office: loose\ngoal: office: second\noffice: three\nupkeep: two\noffice: four\ngoal: office: first\noffice: one\n"));
-   QVERIFY(!moveGoal(path, 3, 2));
+   QVERIFY(!moveGoal(files, "tasks.txt", 3, 2));
 }
 
 void TimelogTests::tickingAndRewordingATaskChangesOnlyItsLine()
 {
    QTemporaryDir room;
    const std::string path = room.filePath("tasks.txt").toStdString();
+   Folder files(room.path().toStdString());
    {
       std::ofstream file(path);
       file << "office: one\nupkeep: two\n";
    }
 
-   QVERIFY(setTaskDone(path, 2, true));
-   QVERIFY(editTask(path, 2, "upkeep: care: two, done"));
+   QVERIFY(setTaskDone(files, "tasks.txt", 2, true));
+   QVERIFY(editTask(files, "tasks.txt", 2, "upkeep: care: two, done"));
    QCOMPARE(readTasks(path)[1].text, std::string("upkeep: care: two, done"));
    QVERIFY(readTasks(path)[1].done);
-   QVERIFY(setTaskDone(path, 2, false));
+   QVERIFY(setTaskDone(files, "tasks.txt", 2, false));
    QVERIFY(!readTasks(path)[1].done);
-   QVERIFY(removeTask(path, 1));
+   QVERIFY(removeTask(files, "tasks.txt", 1));
    QCOMPARE(readTasks(path).size(), size_t(1));
 }
 
@@ -1053,6 +1058,7 @@ void TimelogTests::aDoneLineKeepsTheTimeItWasClosed()
 {
    QTemporaryDir room;
    const std::string path = room.filePath("goals.txt").toStdString();
+   Folder files(room.path().toStdString());
    {
       std::ofstream file(path);
       file << "office: one\nx 2026-10-01 09:15 office: two\n";
@@ -1068,12 +1074,12 @@ void TimelogTests::aDoneLineKeepsTheTimeItWasClosed()
    QCOMPARE(readTasks(path)[1].closed, std::string("2026-10-01 09:15"));
    QCOMPARE(readTasks(path)[1].text, std::string("office: two"));
 
-   QVERIFY(setTaskDone(path, 1, true, "2026-11-02 14:30"));
-   QVERIFY(editTask(path, 1, "office: one, reworded"));
+   QVERIFY(setTaskDone(files, "goals.txt", 1, true, "2026-11-02 14:30"));
+   QVERIFY(editTask(files, "goals.txt", 1, "office: one, reworded"));
    QCOMPARE(read(), std::string("x 2026-11-02 14:30 office: one, reworded\nx 2026-10-01 09:15 office: two\n"));
 
    // A line opened again forgets when it was closed.
-   QVERIFY(setTaskDone(path, 2, false));
+   QVERIFY(setTaskDone(files, "goals.txt", 2, false));
    QCOMPARE(read(), std::string("x 2026-11-02 14:30 office: one, reworded\noffice: two\n"));
 }
 
@@ -1081,6 +1087,7 @@ void TimelogTests::aLineKeepsTheTimeItWasWritten()
 {
    QTemporaryDir room;
    const std::string path = room.filePath("goals.txt").toStdString();
+   Folder files(room.path().toStdString());
    const auto read = [&path]
    {
       std::ifstream file(path);
@@ -1089,16 +1096,16 @@ void TimelogTests::aLineKeepsTheTimeItWasWritten()
       return held.str();
    };
 
-   QVERIFY(addTask(path, "office: one", "2026-11-02 09:00"));
+   QVERIFY(addTask(files, "goals.txt", "office: one", "2026-11-02 09:00"));
    QCOMPARE(readTasks(path)[0].created, std::string("2026-11-02 09:00"));
    QCOMPARE(readTasks(path)[0].text, std::string("office: one"));
 
-   QVERIFY(setTaskDone(path, 1, true, "2026-11-02 14:30"));
+   QVERIFY(setTaskDone(files, "goals.txt", 1, true, "2026-11-02 14:30"));
    QCOMPARE(read(), std::string("x 2026-11-02 14:30 2026-11-02 09:00 office: one\n"));
    QCOMPARE(readTasks(path)[0].created, std::string("2026-11-02 09:00"));
 
    // Opened again, it forgets when it was closed and keeps when it was written.
-   QVERIFY(setTaskDone(path, 1, false));
+   QVERIFY(setTaskDone(files, "goals.txt", 1, false));
    QCOMPARE(read(), std::string("2026-11-02 09:00 office: one\n"));
 }
 

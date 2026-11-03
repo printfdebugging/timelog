@@ -24,6 +24,8 @@
 #include <string>
 #include <vector>
 
+#include "timelog/files.hpp"
+
 namespace timelog
 {
 
@@ -77,31 +79,31 @@ std::string taskEntry(const std::string &text);
 std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks, const std::vector<std::string> &nowWords);
 
 // Marks the task on that line as done, closed at the time given, or as open again.
-bool setTaskDone(const std::string &path, int line, bool done, const std::string &closed = std::string());
+bool setTaskDone(Files &files, const std::string &name, int line, bool done, const std::string &closed = std::string());
 
 // Puts new words on the task on that line. A task that was done stays done.
-bool editTask(const std::string &path, int line, const std::string &text);
+bool editTask(Files &files, const std::string &name, int line, const std::string &text);
 
 // Puts a new open task in the file. It goes at the end of the first open goal of its first tag.
 // Where its first tag has no open goal it goes ahead of the goals of that tag, under the last
 // task with the same tags, or failing that under the last task with the same first tag. It goes
 // at the end of the file where no line shares its first tag.
-bool addTask(const std::string &path, const std::string &text, const std::string &created = std::string());
+bool addTask(Files &files, const std::string &name, const std::string &text, const std::string &created = std::string());
 
 // Puts a new open goal in the file, after the last line of its first tag, so it comes last among
 // the goals of that tag. It goes at the end of the file where no line shares its first tag.
-bool addGoal(const std::string &path, const std::string &text, const std::string &created = std::string());
+bool addGoal(Files &files, const std::string &name, const std::string &text, const std::string &created = std::string());
 
 // Moves the task on that line to just after, or just before, the line given, which has to share
 // its first tag. The goal the task belongs to is then the one above its new place.
-bool moveTask(const std::string &path, int line, int anchor, bool after);
+bool moveTask(Files &files, const std::string &name, int line, int anchor, bool after);
 
 // Moves the goal on that line, with its tasks, to where the goal on the other line stands, and the
 // goals between the two along by one. Both have to share a first tag. The lines of the first tag
 // change places among the lines they hold already, so every other line stays where it is.
-bool moveGoal(const std::string &path, int line, int to);
+bool moveGoal(Files &files, const std::string &name, int line, int to);
 
 // Takes the line out of the file.
-bool removeTask(const std::string &path, int line);
+bool removeTask(Files &files, const std::string &name, int line);
 
 }  // namespace timelog

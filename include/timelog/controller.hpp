@@ -1,8 +1,8 @@
 // What the interface talks to. It holds the directory, reads it, and hands the views the rows they
 // draw. No arithmetic of its own lives here.
 //
-// The directory is the one last chosen in the window, or a copy of the one held by the server last
-// chosen there.
+// The files are those of the directory last chosen in the window, or those of the server last chosen
+// there, held in memory.
 
 #pragma once
 
@@ -29,8 +29,11 @@ class Controller : public QObject
    QML_ELEMENT
 
    Q_PROPERTY(QString directory READ directory NOTIFY changed)
-   // Whether there is a directory to read at all, which there is not until one has been chosen.
+   // Whether there are files to read at all, which there are not until a server or a directory has
+   // been chosen.
    Q_PROPERTY(bool ready READ ready NOTIFY changed)
+   // Whether the files of the server chosen are still on their way, so there is nothing to show yet.
+   Q_PROPERTY(bool loading READ loading NOTIFY changed)
    // The server or the directory chosen, one of them empty, and whether it can be read now: the
    // server answered the last request, or the directory holds a configuration that reads.
    Q_PROPERTY(QString server READ server NOTIFY changed)
@@ -53,7 +56,11 @@ class Controller : public QObject
    QString directory() const;
    bool ready() const
    {
-      return !theStore.directory().empty();
+      return theStore.files() != nullptr;
+   }
+   bool loading() const
+   {
+      return theMirror && !theMirror->loaded();
    }
    QString server() const
    {
@@ -126,16 +133,17 @@ class Controller : public QObject
    // Reread says whether the log itself changed, since only then is the chart gathered again.
    void refill(bool reread);
 
-   // Reads from the copy the mirror keeps, once it has fetched what the server holds.
-   void serve(std::unique_ptr<Mirror> mirror);
+   // Reads the files of a server from now on. They come after the window is up, and everything
+   // is read again when they do.
+   void serve(std::shared_ptr<Mirror> mirror);
 
-   // Points the planner at the calendars the configuration names, or at calendar.ics in the
-   // directory where it names none, and at tasks.txt in the directory.
+   // Points the planner at the calendars the configuration names, or at calendar.ics among the
+   // files where it names none, and at tasks.txt among the files.
    void plan();
 
-   // The copy of the server's directory where a server was chosen, and what last went wrong
-   // in keeping it in step.
-   std::unique_ptr<Mirror> theMirror;
+   // The files of the server where a server was chosen, and what last went wrong in keeping them
+   // in step.
+   std::shared_ptr<Mirror> theMirror;
    QString theMirrorTrouble;
    Source theSource;
 

@@ -329,6 +329,22 @@ ApplicationWindow {
       }
    }
 
+   // The files of a server come after the window is up. Until they have, the page would only show
+   // an empty log, so it stands behind a ring that turns until they arrive.
+   Rectangle {
+      anchors.fill: parent
+      color: Ink.page
+      visible: log.loading
+
+      MouseArea {
+         anchors.fill: parent
+      }
+
+      Ring {
+         anchors.centerIn: parent
+      }
+   }
+
    // The page behind goes quiet while the configuration stands over it, so the panel reads as
    // the thing in hand rather than as a window laid on a working page.
    Rectangle {

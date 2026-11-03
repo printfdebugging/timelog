@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include <algorithm>
 
@@ -22,14 +23,11 @@ Controller::Controller(QObject *parent)
     , theSubmission(std::make_unique<Submission>())
     , thePlanner(std::make_unique<Planner>())
 {
-   // A server that cannot be reached still leaves the copy from last time to read.
+   // The files of a server are not waited for. The window comes up at once and fills in when
+   // they arrive.
    theSource = readSource(sourcePath());
    if (!theSource.server.empty())
-   {
-      auto mirror = std::make_unique<Mirror>(QString::fromStdString(theSource.server));
-      theMirrorTrouble = mirror->pull();
-      serve(std::move(mirror));
-   }
+      serve(std::make_shared<Mirror>(QString::fromStdString(theSource.server)));
    else
       theStore = Store(theSource.directory);
    reload();
@@ -40,10 +38,12 @@ std::string Controller::sourcePath()
    return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath("timelog/config.toml").toStdString();
 }
 
-void Controller::serve(std::unique_ptr<Mirror> mirror)
+void Controller::serve(std::shared_ptr<Mirror> mirror)
 {
+   if (theMirror) theMirror->disconnect(this);
    theMirror = std::move(mirror);
-   theStore = Store(theMirror->directory().toStdString());
+   theMirrorTrouble.clear();
+   theStore = Store(theMirror);
    connect(theMirror.get(), &Mirror::changed, this, [this]
            {
       theMirrorTrouble.clear();
@@ -53,20 +53,17 @@ void Controller::serve(std::unique_ptr<Mirror> mirror)
       theMirrorTrouble = what;
       emit changed(); });
    connect(theMirror.get(), &Mirror::onlineChanged, this, &Controller::changed);
-   theMirror->start();
+   // Even starting ssh takes a moment, which is left until the window is up.
+   QTimer::singleShot(0, theMirror.get(), &Mirror::start);
 }
 
 QString Controller::useServer(const QString &address)
 {
    if (address.trimmed().isEmpty()) return "type the address of the server";
-   auto mirror = std::make_unique<Mirror>(address);
-   const QString trouble = mirror->pull();
-   if (!trouble.isEmpty()) return trouble;
    const Source source { address.trimmed().toStdString(), std::string() };
    if (!writeSource(sourcePath(), source)) return "cannot write " + QString::fromStdString(sourcePath());
    theSource = source;
-   theMirrorTrouble.clear();
-   serve(std::move(mirror));
+   serve(std::make_shared<Mirror>(address));
    reload();
    return QString();
 }
@@ -79,6 +76,7 @@ QString Controller::useDirectory(const QString &path)
    const Source source { std::string(), directory.toStdString() };
    if (!writeSource(sourcePath(), source)) return "cannot write " + QString::fromStdString(sourcePath());
    theSource = source;
+   if (theMirror) theMirror->disconnect(this);
    theMirror.reset();
    theMirrorTrouble.clear();
    theStore = Store(directory.toStdString());
@@ -94,7 +92,7 @@ bool Controller::reachable() const
 
 QString Controller::directory() const
 {
-   return QString::fromStdString(theStore.directory());
+   return QString::fromStdString(theStore.where());
 }
 
 QString Controller::today() const
@@ -108,6 +106,8 @@ QString Controller::error() const
    // A copy that cannot be read is most often one the server never filled, so the server's
    // trouble says more.
    if (!theMirrorTrouble.isEmpty()) return theMirrorTrouble;
+   // Files still on their way are not yet missing.
+   if (loading()) return QString();
    return QString::fromStdString(theStore.error());
 }
 
@@ -122,8 +122,8 @@ void Controller::reload()
 void Controller::plan()
 {
    std::vector<std::string> calendars = theStore.config().calendars;
-   if (calendars.empty()) calendars.push_back(theStore.pathOf("calendar.ics"));
-   thePlanner->setFiles(calendars, theStore.pathOf("tasks.txt"));
+   if (calendars.empty()) calendars.push_back("calendar.ics");
+   thePlanner->setFiles(theStore.files(), calendars);
 }
 
 void Controller::refill(bool reread)

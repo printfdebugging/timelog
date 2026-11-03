@@ -11,11 +11,12 @@
 #include <QtQmlIntegration>
 
 #include <ctime>
-#include <filesystem>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "timelog/calendar.hpp"
+#include "timelog/files.hpp"
 #include "timelog/log.hpp"
 #include "timelog/tasks.hpp"
 
@@ -53,9 +54,10 @@ class Planner : public QObject
    public:
    explicit Planner(QObject *parent = nullptr);
 
-   // The files to read. The calendars are read in the order given, and an event's source is its
-   // place in that list.
-   void setFiles(const std::vector<std::string> &calendars, const std::string &tasks);
+   // The files to read: tasks.txt among the files of the log, and the calendars, in the order
+   // given, where an event's source is its place in that list. A calendar named by a whole path is
+   // a file on this machine, and any other is one of the files of the log.
+   void setFiles(std::shared_ptr<Files> files, const std::vector<std::string> &calendars);
 
    // The entries of the log, for the time spent on each goal.
    void setEntries(const std::vector<Entry> &entries);
@@ -117,8 +119,10 @@ class Planner : public QObject
    private:
    struct Source
    {
-      std::string path;
-      std::filesystem::file_time_type modified;
+      std::string name;
+      // What the file held when it was last read, so it is read into events again only when
+      // that changes.
+      std::string text;
       bool read = false;
       std::vector<CalendarEvent> events;
    };
@@ -127,7 +131,9 @@ class Planner : public QObject
    void layOutTasks(std::time_t now);
 
    std::vector<Source> theCalendars;
-   std::string theTasksPath;
+   std::shared_ptr<Files> theFiles;
+   // The calendars named by a whole path, which are files of this machine whatever the log is.
+   Folder theDisk { std::string() };
    std::vector<Entry> theEntries;
    std::vector<Occurrence> theOccurrences;
    std::vector<std::string> theChains;

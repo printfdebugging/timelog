@@ -1,14 +1,16 @@
-// The directory of the log, and what may be done to the files in it.
+// The files of the log, and what may be done to them.
 //
 // Nothing is kept anywhere but those files, so every view is derived and the same log produces the
 // same screen on another machine.
 
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "timelog/config.hpp"
+#include "timelog/files.hpp"
 #include "timelog/log.hpp"
 
 namespace timelog
@@ -17,13 +19,17 @@ namespace timelog
 class Store
 {
    public:
-   explicit Store(std::string directory);
+   // The files of a directory on this machine, and none at all where it is empty.
+   explicit Store(const std::string &directory);
+   explicit Store(std::shared_ptr<Files> files);
 
-   const std::string &directory() const
+   // The files, and nothing where none have been chosen.
+   const std::shared_ptr<Files> &files() const
    {
-      return theDirectory;
+      return theFiles;
    }
-   std::string pathOf(const std::string &name) const;
+   // Where the files are, a directory or a server, and empty where none have been chosen.
+   std::string where() const;
 
    // Reads config.toml and log.txt again. Trouble with the configuration is left in error and
    // the log is read regardless.
@@ -57,12 +63,12 @@ class Store
    // one that follows takes that time over.
    bool remove(int line);
 
-   // The configuration as it stands on disk, for editing.
+   // The configuration as it stands in its file, for editing.
    std::string configText() const;
 
    // Puts the text in config.toml. It is read before it is written, because one that cannot be
    // read must never replace one that can, so where it does not parse the trouble is left in
-   // error and the file on disk is not touched.
+   // error and the file is not touched.
    bool writeConfig(const std::string &text, std::string *error);
 
    // The stamp for a moment, as the log writes it.
@@ -71,7 +77,7 @@ class Store
    static int minuteNow();
 
    private:
-   std::string theDirectory;
+   std::shared_ptr<Files> theFiles;
    Config theConfig;
    std::vector<Entry> theEntries;
    std::string theError;

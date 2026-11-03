@@ -1,50 +1,24 @@
 #include "timelog/store.hpp"
 
 #include <ctime>
-#include <filesystem>
-#include <fstream>
 #include <regex>
-#include <sstream>
 
 namespace timelog
 {
 
-namespace
-{
-
-std::vector<std::string> readLines(const std::string &path)
-{
-   std::vector<std::string> held;
-   std::ifstream file(path);
-   if (!file) return held;
-   std::string line;
-   while (std::getline(file, line))
-   {
-      if (!line.empty() && line.back() == '\r') line.pop_back();
-      held.push_back(line);
-   }
-   return held;
-}
-
-bool writeLines(const std::string &path, const std::vector<std::string> &lines)
-{
-   std::ofstream file(path, std::ios::trunc);
-   if (!file) return false;
-   for (const auto &line : lines) file << line << "\n";
-   return file.good();
-}
-
-}  // namespace
-
-Store::Store(std::string directory)
-    : theDirectory(std::move(directory))
+Store::Store(const std::string &directory)
+    : theFiles(directory.empty() ? nullptr : std::make_shared<Folder>(directory))
 {
 }
 
-std::string Store::pathOf(const std::string &name) const
+Store::Store(std::shared_ptr<Files> files)
+    : theFiles(std::move(files))
 {
-   if (theDirectory.empty()) return std::string();
-   return (std::filesystem::path(theDirectory) / name).string();
+}
+
+std::string Store::where() const
+{
+   return theFiles ? theFiles->where() : std::string();
 }
 
 void Store::reload()
@@ -53,30 +27,28 @@ void Store::reload()
    theConfig = Config();
    theEntries.clear();
 
-   if (theDirectory.empty())
+   if (!theFiles)
    {
       theError = "no directory has been chosen";
       return;
    }
 
-   const std::string configPath = pathOf("config.toml");
-   if (!std::filesystem::exists(configPath))
-      theError = "no config.toml in " + theDirectory;
+   const auto config = theFiles->read("config.toml");
+   if (!config)
+      theError = "no config.toml in " + where();
    else
-      theConfig = readConfig(configPath, &theError);
+   {
+      theConfig = parseConfig(*config, &theError);
+      if (!theError.empty()) theError = "config.toml in " + where() + ": " + theError;
+   }
 
-   theEntries = readEntries(pathOf("log.txt"));
+   theEntries = parseEntries(theFiles->read("log.txt").value_or(std::string()));
 }
 
 std::string Store::configText() const
 {
-   const std::string path = pathOf("config.toml");
-   if (path.empty()) return std::string();
-   std::ifstream file(path);
-   if (!file) return std::string();
-   std::ostringstream held;
-   held << file.rdbuf();
-   return held.str();
+   if (!theFiles) return std::string();
+   return theFiles->read("config.toml").value_or(std::string());
 }
 
 bool Store::writeConfig(const std::string &text, std::string *error)
@@ -87,18 +59,13 @@ bool Store::writeConfig(const std::string &text, std::string *error)
       return false;
    };
 
-   const std::string path = pathOf("config.toml");
-   if (path.empty()) return say("no directory has been chosen");
+   if (!theFiles) return say("no directory has been chosen");
 
    std::string trouble;
    parseConfig(text, &trouble);
    if (!trouble.empty()) return say(trouble);
 
-   std::ofstream file(path, std::ios::trunc);
-   if (!file) return say("could not write " + path);
-   file << text;
-   if (!file.good()) return say("could not write the whole of " + path);
-   file.close();
+   if (!theFiles->write("config.toml", text)) return say("could not write config.toml in " + where());
 
    reload();
    return true;
@@ -131,11 +98,10 @@ int Store::minuteNow()
 
 bool Store::write(const std::string &text, const std::string &stamp)
 {
-   const std::string path = pathOf("log.txt");
-   if (path.empty()) return false;
-   std::vector<std::string> lines = readLines(path);
+   if (!theFiles) return false;
+   std::vector<std::string> lines = splitLines(theFiles->read("log.txt").value_or(std::string()));
    lines.push_back(stamp + ": " + text);
-   if (!writeLines(path, lines)) return false;
+   if (!theFiles->write("log.txt", joinLines(lines))) return false;
    reload();
    return true;
 }
@@ -147,9 +113,8 @@ bool Store::writeNow(const std::string &text)
 
 bool Store::edit(int line, const std::string &text)
 {
-   const std::string path = pathOf("log.txt");
-   if (path.empty()) return false;
-   std::vector<std::string> lines = readLines(path);
+   if (!theFiles) return false;
+   std::vector<std::string> lines = splitLines(theFiles->read("log.txt").value_or(std::string()));
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
 
    static const std::regex stamp(R"(^(\d{4}-\d{2}-\d{2} \d{2}:\d{2} [-+]\d{4}: ).*$)");
@@ -158,19 +123,18 @@ bool Store::edit(int line, const std::string &text)
    if (!std::regex_match(held, pieces, stamp)) return false;
    held = pieces[1].str() + text;
 
-   if (!writeLines(path, lines)) return false;
+   if (!theFiles->write("log.txt", joinLines(lines))) return false;
    reload();
    return true;
 }
 
 bool Store::remove(int line)
 {
-   const std::string path = pathOf("log.txt");
-   if (path.empty()) return false;
-   std::vector<std::string> lines = readLines(path);
+   if (!theFiles) return false;
+   std::vector<std::string> lines = splitLines(theFiles->read("log.txt").value_or(std::string()));
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
    lines.erase(lines.begin() + (line - 1));
-   if (!writeLines(path, lines)) return false;
+   if (!theFiles->write("log.txt", joinLines(lines))) return false;
    reload();
    return true;
 }

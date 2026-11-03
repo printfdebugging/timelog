@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <filesystem>
 
 namespace timelog
 {
@@ -101,11 +102,11 @@ Planner::Planner(QObject *parent)
    theClock.start();
 }
 
-void Planner::setFiles(const std::vector<std::string> &calendars, const std::string &tasks)
+void Planner::setFiles(std::shared_ptr<Files> files, const std::vector<std::string> &calendars)
 {
+   theFiles = std::move(files);
    theCalendars.clear();
-   for (const auto &path : calendars) theCalendars.push_back({ path, {}, false, {} });
-   theTasksPath = tasks;
+   for (const auto &name : calendars) theCalendars.push_back({ name, {}, false, {} });
    refresh();
 }
 
@@ -120,19 +121,20 @@ void Planner::refresh()
    QStringList missing;
    for (auto &source : theCalendars)
    {
-      std::error_code trouble;
-      const auto modified = std::filesystem::last_write_time(source.path, trouble);
-      if (trouble)
+      const bool own = std::filesystem::path(source.name).is_absolute();
+      if (!own && !theFiles) continue;
+      const auto text = own ? theDisk.read(source.name) : theFiles->read(source.name);
+      if (!text)
       {
-         missing.append(QString::fromStdString(source.path));
+         missing.append(QString::fromStdString(own ? source.name : source.name + " in " + theFiles->where()));
          source.events.clear();
          source.read = false;
          continue;
       }
-      if (!source.read || modified != source.modified)
+      if (!source.read || *text != source.text)
       {
-         source.events = readCalendar(source.path);
-         source.modified = modified;
+         source.events = parseCalendar(*text);
+         source.text = *text;
          source.read = true;
       }
    }
@@ -260,7 +262,7 @@ void Planner::layOutTasks(std::time_t now)
    for (const auto &one : theOccurrences)
       if (one.start <= now && now < one.finish) nowWords.push_back(firstWord(one.summary));
 
-   const std::vector<Task> tasks = readTasks(theTasksPath);
+   const std::vector<Task> tasks = parseTasks(theFiles ? theFiles->read("tasks.txt").value_or(std::string()) : std::string());
    const std::string nowStamp = timeText(now, "%Y-%m-%d %H:%M").toStdString();
 
    theChains.clear();
@@ -339,56 +341,56 @@ void Planner::layOutTasks(std::time_t now)
 
 bool Planner::setDone(int line, bool done)
 {
-   const bool written = setTaskDone(theTasksPath, line, done);
+   const bool written = theFiles && setTaskDone(*theFiles, "tasks.txt", line, done);
    refresh();
    return written;
 }
 
 bool Planner::setGoalDone(int line, bool done)
 {
-   const bool written = setTaskDone(theTasksPath, line, done, timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString());
+   const bool written = theFiles && setTaskDone(*theFiles, "tasks.txt", line, done, timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString());
    refresh();
    return written;
 }
 
 bool Planner::edit(int line, const QString &text)
 {
-   const bool written = editTask(theTasksPath, line, text.toStdString());
+   const bool written = theFiles && editTask(*theFiles, "tasks.txt", line, text.toStdString());
    refresh();
    return written;
 }
 
 bool Planner::add(const QString &text)
 {
-   const bool written = addTask(theTasksPath, text.toStdString());
+   const bool written = theFiles && addTask(*theFiles, "tasks.txt", text.toStdString());
    refresh();
    return written;
 }
 
 bool Planner::addGoal(const QString &text)
 {
-   const bool written = timelog::addGoal(theTasksPath, text.toStdString(), timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString());
+   const bool written = theFiles && timelog::addGoal(*theFiles, "tasks.txt", text.toStdString(), timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString());
    refresh();
    return written;
 }
 
 bool Planner::remove(int line)
 {
-   const bool written = removeTask(theTasksPath, line);
+   const bool written = theFiles && removeTask(*theFiles, "tasks.txt", line);
    refresh();
    return written;
 }
 
 bool Planner::moveTask(int line, int anchor, bool after)
 {
-   const bool written = timelog::moveTask(theTasksPath, line, anchor, after);
+   const bool written = theFiles && timelog::moveTask(*theFiles, "tasks.txt", line, anchor, after);
    refresh();
    return written;
 }
 
 bool Planner::moveGoal(int line, int to)
 {
-   const bool written = timelog::moveGoal(theTasksPath, line, to);
+   const bool written = theFiles && timelog::moveGoal(*theFiles, "tasks.txt", line, to);
    refresh();
    return written;
 }

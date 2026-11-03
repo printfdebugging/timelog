@@ -1,16 +1,18 @@
-// A copy on this machine of the directory a timelog server holds, kept in step with it both ways.
-// The server is reached through an ssh tunnel to the machine it runs on, so ssh decides who may
-// reach it and carries everything encrypted.
+// The files a timelog server holds, kept in memory in this window and in step with the server both
+// ways. Nothing of them is written to this machine.
 //
-// The window reads and writes the copy as it would a directory chosen on this machine. A file written
-// here is sent to the server along with the version it was changed from, and the server refuses it
-// where another machine changed the file in between. A file changed on the server, by another
-// machine or by hand, is fetched as soon as the server says so. The protocol is described at the
-// top of server/timelog-server.py.
+// The server is reached through an ssh tunnel to the machine it runs on, so ssh decides who may
+// reach it and carries everything encrypted. Nothing here waits on it: the tunnel is opened and the
+// files are fetched while the window goes on, and changed says when they have come.
+//
+// A file written here is sent to the server along with the version it was changed from, and the
+// server refuses it where another machine changed the file in between. A file changed on the
+// server, by another machine or by hand, is fetched as soon as the server says so. The protocol is
+// described at the top of server/timelog-server.py.
 
 #pragma once
 
-#include <QFileSystemWatcher>
+#include <QElapsedTimer>
 #include <QMap>
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
@@ -19,12 +21,17 @@
 #include <QSet>
 #include <QString>
 
+#include <functional>
+#include <vector>
+
+#include "timelog/files.hpp"
+
 class QNetworkReply;
 
 namespace timelog
 {
 
-class Mirror : public QObject
+class Mirror : public QObject, public Files
 {
    Q_OBJECT
 
@@ -38,19 +45,15 @@ class Mirror : public QObject
    explicit Mirror(const QString &destination, QObject *parent = nullptr);
    ~Mirror() override;
 
-   // The directory the copy is kept in, under the cache directory of the user and named for the
-   // server.
-   const QString &directory() const
-   {
-      return theDirectory;
-   }
-
-   // Fetches every file the server holds into the directory and waits for them. The answer is
-   // empty where it worked and says what went wrong where it did not.
-   QString pull();
-
-   // Sends every file written here from now on, and fetches every file the server changes.
+   // Opens the tunnel, fetches every file the server holds and from then on fetches every file it
+   // changes. It returns at once, and changed is emitted once the files have come.
    void start();
+
+   // Whether the files the server held when it was first reached have all come.
+   bool loaded() const
+   {
+      return theLoaded;
+   }
 
    // Whether the last request to the server was answered.
    bool online() const
@@ -58,43 +61,58 @@ class Mirror : public QObject
       return theOnline;
    }
 
+   std::optional<std::string> read(const std::string &name) const override;
+   // Holds the text as the file and sends it to the server. Nothing is written before the files
+   // have come, as it would be written over a file the window has not yet seen.
+   bool write(const std::string &name, const std::string &text) override;
+   std::string where() const override
+   {
+      return theDestination.toStdString();
+   }
+
    signals:
-   // A file was fetched from the server, so the directory holds something new.
+   // The files have come, or one of them was fetched again from the server.
    void changed();
    // Something went wrong in keeping the two in step, said in a line.
    void trouble(const QString &what);
    void onlineChanged();
 
    private:
-   // Opens the tunnel where it is not open. The answer is empty where it carries a connection and
-   // says what went wrong where it does not.
-   QString tunnel();
+   // Opens the tunnel where it is not open, and then answers with nothing where it carries a
+   // connection and with what went wrong where it does not.
+   void tunnel(std::function<void(const QString &)> then);
+   // Tries the port the tunnel is to open, again and again until ssh has logged in.
+   void knock();
+   void opened(const QString &trouble);
    QNetworkRequest request(const QString &path) const;
    void push(const QString &name);
    void listen();
    void fetch(const QString &name);
-   // Writes what the server sent for a file and takes its version as the one the copy is at.
+   // Holds what the server sent for a file and takes its version as the one the copy is at.
    void keep(const QString &name, const QByteArray &data, const QString &version);
-   QString pathOf(const QString &name) const;
-   QString localVersion(const QString &name) const;
-   void watch();
+   QString heldVersion(const QString &name) const;
    void setOnline(bool online);
 
    QString theDestination;
    QProcess theTunnel;
    // The port on this machine that the tunnel carries to the server.
    quint16 theLocalPort = 0;
-   QString theDirectory;
+   // How long ssh has been logging in, and what is waiting for it to be done.
+   QElapsedTimer theKnocking;
+   std::vector<std::function<void(const QString &)>> theOpening;
    QByteArray theToken;
    QNetworkAccessManager theNetwork;
-   QFileSystemWatcher theWatcher;
-   // For each file, the version of the server the copy was last in step with.
+   // The files, and for each the version of the server it was last in step with.
+   QMap<QString, QByteArray> theFiles;
    QMap<QString, QString> theVersions;
    // The digest of the versions the server last reported, which an events request hands back.
    QByteArray theKnown;
    // The files on their way to the server, and those written again while they were.
    QSet<QString> theSending;
    QSet<QString> theWaiting;
+   // The files on their way from the server.
+   QSet<QString> theFetching;
+   bool theLoaded = false;
    bool theOnline = false;
 };
 

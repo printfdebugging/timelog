@@ -27,10 +27,12 @@ is reached with the keys ssh already uses and everything on the way is encrypted
 terminal, so the key needs no passphrase or has to be in the ssh agent. A machine reached for the
 first time is remembered, as answering yes would.
 
-The window keeps a copy of the directory in its cache and reads that, as it would a directory
-chosen on this machine. A file written there, an entry, a ticked task or the configuration, is sent
-to the server straight away, and a file changed on the server, from another machine or by hand,
-reaches every window within a second. Where two machines change the same file at the same
+The window comes up at once and fetches the files while a ring turns in the middle of the page,
+and holds them in memory only: nothing of the log is written to the machine the window runs on. A
+file changed there, an entry, a ticked task or the configuration, is sent to the server straight
+away, and a file changed on the server, from another machine or by hand, reaches every window
+within a second. Until the files have come, nothing can be written, and where the server cannot
+be reached the window says so along the top and keeps trying. Where two machines change the same file at the same
 moment, the server keeps the one that arrived first and the other window says that its change
 was not kept.
 

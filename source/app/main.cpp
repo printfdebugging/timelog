@@ -145,11 +145,11 @@ int check()
 {
    QTextStream out(stdout);
 
-   // A log kept on a server is read only through the window, which keeps the copy of it.
+   // A log kept on a server is read only through the window, which holds its files in memory.
    timelog::Store store(timelog::readSource(timelog::Controller::sourcePath()).directory);
    store.reload();
 
-   out << "directory  " << QString::fromStdString(store.directory()) << "\n";
+   out << "directory  " << QString::fromStdString(store.where()) << "\n";
    if (!store.error().empty())
    {
       out << "error      " << QString::fromStdString(store.error()) << "\n";

@@ -11,28 +11,6 @@ namespace timelog
 namespace
 {
 
-std::vector<std::string> readLines(const std::string &path)
-{
-   std::vector<std::string> held;
-   std::ifstream file(path);
-   if (!file) return held;
-   std::string line;
-   while (std::getline(file, line))
-   {
-      if (!line.empty() && line.back() == '\r') line.pop_back();
-      held.push_back(line);
-   }
-   return held;
-}
-
-bool writeLines(const std::string &path, const std::vector<std::string> &lines)
-{
-   std::ofstream file(path, std::ios::trunc);
-   if (!file) return false;
-   for (const auto &line : lines) file << line << "\n";
-   return file.good();
-}
-
 std::string trimmed(const std::string &text)
 {
    size_t from = 0;
@@ -226,36 +204,36 @@ std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks, const std::vec
    return ordered;
 }
 
-bool setTaskDone(const std::string &path, int line, bool done, const std::string &closed)
+bool setTaskDone(Files &files, const std::string &name, int line, bool done, const std::string &closed)
 {
-   std::vector<std::string> lines = readLines(path);
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
    Task task = taskAt(lines, line);
    if (task.text.empty()) return false;
    task.done = done;
    task.closed = done ? closed : std::string();
    lines[static_cast<size_t>(line - 1)] = lineOf(task);
-   return writeLines(path, lines);
+   return files.write(name, joinLines(lines));
 }
 
-bool editTask(const std::string &path, int line, const std::string &text)
+bool editTask(Files &files, const std::string &name, int line, const std::string &text)
 {
    const std::string said = trimmed(text);
    if (said.empty()) return false;
-   std::vector<std::string> lines = readLines(path);
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
    Task task = taskAt(lines, line);
    if (task.text.empty()) return false;
    task.text = said;
    lines[static_cast<size_t>(line - 1)] = lineOf(task);
-   return writeLines(path, lines);
+   return files.write(name, joinLines(lines));
 }
 
-bool addTask(const std::string &path, const std::string &text, const std::string &created)
+bool addTask(Files &files, const std::string &name, const std::string &text, const std::string &created)
 {
    Task task;
    task.text = trimmed(text);
    task.created = created;
    if (task.text.empty()) return false;
-   std::vector<std::string> lines = readLines(path);
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
 
    const std::string first = lower(firstTag(task.text));
    const std::string tags = lower(joined(taskTags(task.text)));
@@ -294,26 +272,26 @@ bool addTask(const std::string &path, const std::string &text, const std::string
       else if (firstGoal != lines.size()) after = firstGoal;
    }
    lines.insert(lines.begin() + static_cast<long>(after), lineOf(task));
-   return writeLines(path, lines);
+   return files.write(name, joinLines(lines));
 }
 
-bool addGoal(const std::string &path, const std::string &text, const std::string &created)
+bool addGoal(Files &files, const std::string &name, const std::string &text, const std::string &created)
 {
    Task goal;
    goal.text = trimmed(text);
    goal.created = created;
    goal.goal = true;
    if (goal.text.empty()) return false;
-   std::vector<std::string> lines = readLines(path);
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
    const std::vector<size_t> held = linesOf(lines, lower(firstTag(goal.text)));
    const size_t after = held.empty() ? lines.size() : held.back() + 1;
    lines.insert(lines.begin() + static_cast<long>(after), lineOf(goal));
-   return writeLines(path, lines);
+   return files.write(name, joinLines(lines));
 }
 
-bool moveTask(const std::string &path, int line, int anchor, bool after)
+bool moveTask(Files &files, const std::string &name, int line, int anchor, bool after)
 {
-   std::vector<std::string> lines = readLines(path);
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
    const Task one = taskAt(lines, line);
    const Task target = taskAt(lines, anchor);
    if (one.text.empty() || one.goal || target.text.empty() || line == anchor) return false;
@@ -323,12 +301,12 @@ bool moveTask(const std::string &path, int line, int anchor, bool after)
    lines.erase(lines.begin() + (line - 1));
    const int place = (anchor > line ? anchor - 1 : anchor) - 1 + (after ? 1 : 0);
    lines.insert(lines.begin() + place, moved);
-   return writeLines(path, lines);
+   return files.write(name, joinLines(lines));
 }
 
-bool moveGoal(const std::string &path, int line, int to)
+bool moveGoal(Files &files, const std::string &name, int line, int to)
 {
-   std::vector<std::string> lines = readLines(path);
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
    const Task one = taskAt(lines, line);
    const Task target = taskAt(lines, to);
    if (!one.goal || !target.goal) return false;
@@ -361,15 +339,15 @@ bool moveGoal(const std::string &path, int line, int to)
    std::vector<std::string> order = ahead;
    for (const auto &run : runs) order.insert(order.end(), run.begin(), run.end());
    for (size_t at = 0; at < places.size(); ++at) lines[places[at]] = order[at];
-   return writeLines(path, lines);
+   return files.write(name, joinLines(lines));
 }
 
-bool removeTask(const std::string &path, int line)
+bool removeTask(Files &files, const std::string &name, int line)
 {
-   std::vector<std::string> lines = readLines(path);
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
    if (line < 1 || static_cast<size_t>(line) > lines.size()) return false;
    lines.erase(lines.begin() + (line - 1));
-   return writeLines(path, lines);
+   return files.write(name, joinLines(lines));
 }
 
 }  // namespace timelog
