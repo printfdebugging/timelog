@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <utility>
 
 namespace timelog
 {
@@ -84,17 +85,23 @@ std::string durationText(int minutes)
 std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vector<std::string> &tags)
 {
    std::map<std::string, SheetDay> days;
+   // The entries of one day come one after another, so the day of the entry before is most often
+   // the day of this one too.
+   SheetDay *day = nullptr;
    for (const auto &entry : entries)
    {
-      SheetDay &day = days[entry.date];
-      day.date = entry.date;
-      day.minutes += entry.minutes;
+      if (day == nullptr || day->date != entry.date)
+      {
+         day = &days[entry.date];
+         day->date = entry.date;
+      }
+      day->minutes += entry.minutes;
 
       SheetEntry row;
       row.line = entry.line;
       row.minutes = entry.minutes;
       splitEntry(entry.text, tags, &row.tag, &row.description);
-      day.entries.push_back(row);
+      day->entries.push_back(std::move(row));
    }
 
    std::map<std::string, SheetWeek> weeks;
@@ -113,7 +120,7 @@ std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vec
       week.first = first;
       week.last = last;
       week.minutes += day.minutes;
-      week.days.push_back(day);
+      week.days.push_back(std::move(day));
    }
 
    std::vector<SheetWeek> found;
@@ -122,7 +129,7 @@ std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vec
       SheetWeek &week = pair.second;
       week.title = "Week " + std::to_string(weekNumber(week.first)) + " - " + longDayLabel(week.first) + " to " + longDayLabel(week.last);
       std::reverse(week.days.begin(), week.days.end());
-      found.push_back(week);
+      found.push_back(std::move(week));
    }
    std::reverse(found.begin(), found.end());
    return found;
