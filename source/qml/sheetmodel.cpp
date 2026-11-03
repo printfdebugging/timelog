@@ -59,8 +59,7 @@ void SheetModel::setSource(const std::vector<Entry> &entries, const std::vector<
 
 void SheetModel::rebuild()
 {
-   beginResetModel();
-   theRows.clear();
+   std::vector<Row> rows;
 
    for (const auto &week : theWeeks)
    {
@@ -72,7 +71,7 @@ void SheetModel::rebuild()
       one.spent = QString::fromStdString(durationText(week.minutes));
       one.open = theOpen.count(week.first) > 0;
       one.week = week.first;
-      theRows.push_back(one);
+      rows.push_back(one);
 
       if (!one.open) continue;
 
@@ -85,7 +84,7 @@ void SheetModel::rebuild()
          header.title = QString::fromStdString(day.label);
          header.spent = QString::fromStdString(durationText(day.minutes));
          header.week = week.first;
-         theRows.push_back(header);
+         rows.push_back(header);
 
          for (const auto &entry : day.entries)
          {
@@ -98,20 +97,50 @@ void SheetModel::rebuild()
             row.spent = QString::fromStdString(durationText(entry.minutes));
             row.line = entry.line;
             row.week = week.first;
-            theRows.push_back(row);
+            rows.push_back(row);
          }
       }
    }
 
    // The last row of a week closes its panel off, and a week with nothing shown under it is its
    // own last row.
-   for (size_t at = 0; at < theRows.size(); ++at)
+   for (size_t at = 0; at < rows.size(); ++at)
    {
-      theRows[at].last = at + 1 == theRows.size() || theRows[at + 1].kind == WeekRow;
-      theRows[at].divides = at + 1 < theRows.size() && theRows[at + 1].kind == EntryRow;
+      rows[at].last = at + 1 == rows.size() || rows[at + 1].kind == WeekRow;
+      rows[at].divides = at + 1 < rows.size() && rows[at + 1].kind == EntryRow;
    }
 
-   endResetModel();
+   // A write changes the rows of one week, so the view is told about the stretch between the rows
+   // that stayed the same at the top and at the bottom, and keeps every other row it has drawn.
+   size_t head = 0;
+   while (head < rows.size() && head < theRows.size() && rows[head] == theRows[head]) head += 1;
+   size_t tail = 0;
+   while (tail < rows.size() - head && tail < theRows.size() - head && rows[rows.size() - 1 - tail] == theRows[theRows.size() - 1 - tail]) tail += 1;
+
+   const int was = static_cast<int>(theRows.size() - head - tail);
+   const int now = static_cast<int>(rows.size() - head - tail);
+   const int from = static_cast<int>(head);
+
+   if (was > now)
+   {
+      beginRemoveRows(QModelIndex(), from + now, from + was - 1);
+      theRows.erase(theRows.begin() + from + now, theRows.begin() + from + was);
+      endRemoveRows();
+   }
+   if (now > was)
+   {
+      beginInsertRows(QModelIndex(), from + was, from + now - 1);
+      theRows.insert(theRows.begin() + from + was, rows.begin() + from + was, rows.begin() + from + now);
+      endInsertRows();
+   }
+
+   const int kept = std::min(was, now);
+   if (kept > 0)
+   {
+      std::copy(rows.begin() + from, rows.begin() + from + kept, theRows.begin() + from);
+      emit dataChanged(index(from), index(from + kept - 1));
+   }
+
    emit changed();
 }
 

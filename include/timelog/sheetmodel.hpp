@@ -111,6 +111,8 @@ class SheetModel : public QAbstractListModel
       int line = 0;
       // The Monday of the week the row belongs to, which is what says whether it is shown.
       std::string week;
+
+      bool operator==(const Row &) const = default;
    };
 
    void rebuild();
