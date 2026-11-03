@@ -20,6 +20,7 @@
 #include <QMouseEvent>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QStyleHints>
 #include <QTextStream>
 #include <QTimer>
 
@@ -39,6 +40,11 @@ namespace
 void chooseStyle()
 {
    QQuickStyle::setStyle("Basic");
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+   // The page is black, and the platform paints the window in its dark colours until the first
+   // frame of the page is drawn.
+   QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+#endif
 }
 
 // Presses a key on the page before it is grabbed, so a key that has to reach the page through
