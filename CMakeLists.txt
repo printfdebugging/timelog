@@ -139,7 +139,7 @@ qt_add_resources(timelog "icon" PREFIX "/" FILES timelog.png)
 # the page asks for, or the nearest Lilex has to them.
 qt_add_resources(timelog "fonts" PREFIX "/" FILES
    fonts/LilexNerdFont-Regular.ttf
-   fonts/LilexNerdFont-Medium.ttf
+   fonts/LilexNerdFont-Bold.ttf
 )
 
 # The clock the window shows is also what the platform shows for the program before it runs.
