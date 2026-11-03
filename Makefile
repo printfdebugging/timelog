@@ -50,7 +50,11 @@ release:
 test: debug
 	./build/Debug/bin/timelog-tests
 
+# An install adds to a bundle and never takes files out of it, so the old bundle goes first.
 install: release
+ifeq ($(shell uname -s),Darwin)
+	rm -rf "$(APPS)/timelog.app"
+endif
 	cmake --install build/Release --prefix "$(APPS)" --component app
 	cmake --install build/Release --prefix "$(PREFIX)" --component dist
 	cmake --install build/Release --prefix "$(PREFIX)" --component dev
