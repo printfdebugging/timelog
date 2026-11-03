@@ -51,8 +51,8 @@ std::string trimmed(const std::string &text)
 bool matches(const std::string &text, const std::string &prefix)
 {
    if (text == prefix) return true;
-   const std::string head = prefix + ": ";
-   return text.size() > head.size() && text.compare(0, head.size(), head) == 0;
+   const size_t at = prefix.size();
+   return text.size() > at + 2 && text.compare(0, at, prefix) == 0 && text[at] == ':' && text[at + 1] == ' ';
 }
 
 bool matchesAny(const std::string &text, const std::vector<std::string> &prefixes)
