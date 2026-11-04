@@ -16,6 +16,8 @@ ListView {
    property int editing: -1
    // Whether a task that is not a goal can be dropped anywhere under its heading.
    property bool freeTasks: false
+   // The word on the button before the "rm" of a goal, which moves the goal to the other page.
+   property string shelf: ""
 
    // Under a drag, the first row of each task that may be moved, in the order they stand, and how
    // many rows each one carries with it, itself included. The task being dragged and the place it
@@ -44,6 +46,8 @@ ListView {
    signal moved(int line, int to, bool goal)
    // A task let go free was dropped just after, or just before, the line given.
    signal placed(int line, int anchor, bool after)
+   // The button before the "rm" of a goal was pressed.
+   signal shelved(int line)
    // The "rm" at the end of a task was pressed.
    signal removed(int line, bool goal)
 
@@ -517,7 +521,7 @@ ListView {
          id: note
 
          visible: row.task && !row.changing
-         anchors.right: remove.left
+         anchors.right: shelve.left
          anchors.rightMargin: 14
          height: parent.height
          verticalAlignment: Text.AlignVCenter
@@ -526,6 +530,35 @@ ListView {
          color: row.modelData.done ? Ink.edge : Ink.faint
          font.family: Ink.face
          font.pixelSize: Ink.small
+      }
+
+      // Moving a goal to the other page, offered under the pointer only. It has no text on a task,
+      // so it takes no room there.
+      Text {
+         id: shelve
+
+         visible: row.task && !row.changing
+         opacity: hover.hovered && list.dragFrom < 0 ? 1 : 0
+         anchors.right: remove.left
+         anchors.rightMargin: text.length > 0 ? 14 : 0
+         height: parent.height
+         verticalAlignment: Text.AlignVCenter
+         text: row.modelData.goal ? list.shelf : ""
+         color: shelveAsked.containsMouse ? Ink.bright : Ink.faint
+         font.family: Ink.face
+         font.pixelSize: Ink.small
+
+         MouseArea {
+            id: shelveAsked
+
+            anchors.fill: parent
+            anchors.margins: -4
+            enabled: shelve.text.length > 0
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: list.shelved(row.modelData.line)
+         }
       }
 
       // Taking a task away, offered under the pointer only.

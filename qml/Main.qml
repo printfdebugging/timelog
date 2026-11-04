@@ -1,4 +1,5 @@
-// The window: the calendar in a narrow column on the left, then the task list or the timesheet
+// The window: the calendar in a narrow column on the left, then the goals for now, the goals for
+// later or the timesheet
 // with the row that writes an entry, one at a time under a strip of tabs, and the panels that open
 // over them.
 
@@ -10,8 +11,8 @@ ApplicationWindow {
    id: window
 
    property alias controller: sheet.controller
-   // Which page stands beside the calendar: "tasks" or "timesheet".
-   property string page: "tasks"
+   // Which page stands beside the calendar: "now", "later" or "timesheet".
+   property string page: "now"
 
    width: 1680
    height: 1000
@@ -152,9 +153,9 @@ ApplicationWindow {
                return log.error;
             if (log.submission.outcome.length > 0)
                return log.submission.outcome;
-            if (window.page === "tasks")
-               return "1 tasks   2 timesheet   a write   c configure   r reload   q quit";
-            return "1 tasks   2 timesheet   a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
+            if (window.page !== "timesheet")
+               return "1 now   2 later   3 timesheet   a write   c configure   r reload   q quit";
+            return "1 now   2 later   3 timesheet   a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
          }
          color: {
             if (log.error.length > 0)
@@ -200,7 +201,7 @@ ApplicationWindow {
          color: Ink.edge
       }
 
-      // The tasks and the timesheet take turns at the room beside the calendar.
+      // The two task pages and the timesheet take turns at the room beside the calendar.
       Row {
          id: tabs
 
@@ -211,7 +212,7 @@ ApplicationWindow {
          spacing: 24
 
          Repeater {
-            model: [{ name: "tasks", key: "1" }, { name: "timesheet", key: "2" }]
+            model: [{ name: "now", key: "1" }, { name: "later", key: "2" }, { name: "timesheet", key: "3" }]
 
             Item {
                id: tab
@@ -281,19 +282,26 @@ ApplicationWindow {
       }
 
       // A ticked task is logged as done now, under its own tags.
-      TaskPane {
-         anchors.left: beforePages.right
-         anchors.right: parent.right
-         anchors.top: underTabs.bottom
-         anchors.bottom: parent.bottom
-         visible: window.page === "tasks"
-         controller: log
-         planner: log.planner
+      Repeater {
+         model: ["now", "later"]
 
-         onTicked: function (text) {
-            sheet.write(text);
+         TaskPane {
+            required property string modelData
+
+            anchors.left: beforePages.right
+            anchors.right: parent.right
+            anchors.top: underTabs.bottom
+            anchors.bottom: parent.bottom
+            visible: window.page === modelData
+            later: modelData === "later"
+            controller: log
+            planner: log.planner
+
+            onTicked: function (text) {
+               sheet.write(text);
+            }
+            onFinished: keys.forceActiveFocus()
          }
-         onFinished: keys.forceActiveFocus()
       }
 
       Keys.onPressed: function (event) {
@@ -304,9 +312,12 @@ ApplicationWindow {
 
          switch (event.key) {
          case Qt.Key_1:
-            window.page = "tasks";
+            window.page = "now";
             break;
          case Qt.Key_2:
+            window.page = "later";
+            break;
+         case Qt.Key_3:
             window.page = "timesheet";
             break;
          case Qt.Key_C:

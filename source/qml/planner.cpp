@@ -295,13 +295,8 @@ void Planner::layOutTasks(std::time_t now)
    theGroups.clear();
    for (const auto &group : groupTasks(tasks, nowWords))
    {
-      int open = 0;
       QVariantList loose;
-      for (const auto &task : group.loose)
-      {
-         open += task.done ? 0 : 1;
-         loose.append(taskOf(task, {}));
-      }
+      for (const auto &task : group.loose) loose.append(taskOf(task, {}));
       QVariantList goals;
       for (const auto &goal : group.goals)
       {
@@ -311,7 +306,6 @@ void Planner::layOutTasks(std::time_t now)
          for (const auto &task : goal.tasks)
          {
             own.push_back(lower(task.text));
-            open += task.done ? 0 : 1;
             listed.append(taskOf(task, taskTags(goal.goal.text)));
          }
          const std::string until = goal.goal.done ? goal.goal.closed : nowStamp;
@@ -325,6 +319,7 @@ void Planner::layOutTasks(std::time_t now)
          const QString spent = minutes > 0 ? QString::fromStdString(spanText(minutes)) : QString();
 
          QVariantMap shown = taskOf(goal.goal, {});
+         shown.insert("later", goal.goal.later);
          shown.insert("spent", spent);
          shown.insert("tasks", listed);
          goals.append(shown);
@@ -332,7 +327,6 @@ void Planner::layOutTasks(std::time_t now)
       theGroups.append(QVariantMap {
           { "category", QString::fromStdString(group.category) },
           { "now", group.now },
-          { "open", open },
           { "loose", loose },
           { "goals", goals },
       });
@@ -360,16 +354,23 @@ bool Planner::edit(int line, const QString &text)
    return written;
 }
 
-bool Planner::add(const QString &text)
+bool Planner::add(const QString &text, bool later)
 {
-   const bool written = theFiles && addTask(*theFiles, "tasks.txt", text.toStdString());
+   const bool written = theFiles && addTask(*theFiles, "tasks.txt", text.toStdString(), std::string(), later);
    refresh();
    return written;
 }
 
-bool Planner::addGoal(const QString &text)
+bool Planner::addGoal(const QString &text, bool later)
 {
-   const bool written = theFiles && timelog::addGoal(*theFiles, "tasks.txt", text.toStdString(), timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString());
+   const bool written = theFiles && timelog::addGoal(*theFiles, "tasks.txt", text.toStdString(), timeText(std::time(nullptr), "%Y-%m-%d %H:%M").toStdString(), later);
+   refresh();
+   return written;
+}
+
+bool Planner::setLater(int line, bool later)
+{
+   const bool written = theFiles && setGoalLater(*theFiles, "tasks.txt", line, later);
    refresh();
    return written;
 }

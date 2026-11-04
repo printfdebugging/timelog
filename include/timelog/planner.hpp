@@ -40,9 +40,8 @@ class Planner : public QObject
    // Where the current time falls, in rows from the top, with the fraction of the row it is into.
    Q_PROPERTY(double nowRow READ nowRow NOTIFY changed)
    Q_PROPERTY(QString nowText READ nowText NOTIFY changed)
-   // Each first tag a map with category, now, open, the open tasks and goals under it, loose, its
-   // tasks that belong to no goal, and goals. A goal holds line, text, entry, label, done, spent,
-   // the time logged on it, and tasks. A task holds line, text, entry, label and done. The label is
+   // Each first tag a map with category, now, loose, its tasks that belong to no goal, and goals. A
+   // goal holds line, text, entry, label, done, later, spent, the time logged on it, and tasks. A task holds line, text, entry, label and done. The label is
    // the tags between the first and the words, less those a task shares with its goal.
    //
    // The time logged on a goal is the time of the entries that are one of its tasks, from when the
@@ -106,9 +105,10 @@ class Planner : public QObject
    // A goal is closed with the time it was closed at.
    Q_INVOKABLE bool setGoalDone(int line, bool done);
    Q_INVOKABLE bool edit(int line, const QString &text);
-   Q_INVOKABLE bool add(const QString &text);
+   Q_INVOKABLE bool add(const QString &text, bool later);
    // A goal is written with the time it was written at.
-   Q_INVOKABLE bool addGoal(const QString &text);
+   Q_INVOKABLE bool addGoal(const QString &text, bool later);
+   Q_INVOKABLE bool setLater(int line, bool later);
    Q_INVOKABLE bool remove(int line);
    Q_INVOKABLE bool moveTask(int line, int anchor, bool after);
    Q_INVOKABLE bool moveGoal(int line, int to);

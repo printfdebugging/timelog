@@ -1,6 +1,7 @@
-// The tasks of tasks.txt as an outline, one row of text each: the first tag of a task is a heading,
+// The goals of tasks.txt that are for now, or those put off for later, as an outline, one row of text each: the first tag of a task is a heading,
 // the goals of that tag stand under it, and the tasks of each goal are set in under the goal. The
-// tasks that belong to no goal stand straight under the heading, ahead of the goals.
+// tasks that belong to no goal stand straight under the heading, ahead of the goals, among those for
+// now only. A heading with nothing under it on this page is left out.
 //
 // A first tag that is the first word of an event going on now stands at the top. Otherwise a
 // heading stands above another when its lines, on average, stand higher in the file. Ticking a task
@@ -8,7 +9,7 @@
 // nothing. A task under any heading can be ticked or unticked, whichever is on top.
 //
 // A new task is typed in the field at the top as tags and a task, with the same completion the tag
-// of an entry has, and goes to the end of the first open goal of its first tag. A new goal is typed
+// of an entry has, and goes to the end of the first open goal of its first tag on this page. A new goal is typed
 // in the field under it and goes after the last goal of its first tag. The plus beside a heading
 // starts the task field with its tags. A double click on a task or a goal opens its whole line for
 // changing in place.
@@ -25,6 +26,8 @@ Rectangle {
 
    required property Controller controller
    required property Planner planner
+   // Whether the page holds the goals put off for later.
+   property bool later: false
 
    // The rows as they were last laid out, as text, so a refresh that changes nothing leaves the
    // list where it was scrolled to and a task open for changing as it is.
@@ -78,16 +81,23 @@ Rectangle {
       };
       for (let groupAt = 0; groupAt < pane.planner.groups.length; groupAt++) {
          const group = pane.planner.groups[groupAt];
+         const loose = pane.later ? [] : group.loose;
+         const goals = group.goals.filter(goal => goal.later === pane.later);
+         if (loose.length === 0 && goals.length === 0)
+            continue;
+         let open = loose.filter(task => !task.done).length;
+         for (let goalAt = 0; goalAt < goals.length; goalAt++)
+            open += goals[goalAt].tasks.filter(task => !task.done).length;
          push({
             kind: "heading",
             name: group.category.length > 0 ? group.category : "untagged",
             tags: group.category,
             now: group.now,
-            open: group.open
+            open: open
          });
-         pushTasks(group.loose, 1, "tasks/" + groupAt);
-         for (let goalAt = 0; goalAt < group.goals.length; goalAt++) {
-            const goal = group.goals[goalAt];
+         pushTasks(loose, 1, "tasks/" + groupAt);
+         for (let goalAt = 0; goalAt < goals.length; goalAt++) {
+            const goal = goals[goalAt];
             push({
                kind: "task",
                depth: 1,
@@ -113,9 +123,9 @@ Rectangle {
    function add(field, goal) {
       const words = field.text.trim();
       if (words.length > 0 && goal)
-         pane.planner.addGoal(words);
+         pane.planner.addGoal(words, pane.later);
       else if (words.length > 0)
-         pane.planner.add(words);
+         pane.planner.add(words, pane.later);
       field.text = "";
       pane.finished();
    }
@@ -207,6 +217,7 @@ Rectangle {
       anchors.leftMargin: 6
       anchors.rightMargin: 6
       freeTasks: true
+      shelf: pane.later ? "now" : "later"
 
       onTicked: function (text, goal) {
          pane.tick(text, goal);
@@ -226,6 +237,9 @@ Rectangle {
       }
       onPlaced: function (line, anchor, after) {
          pane.planner.moveTask(line, anchor, after);
+      }
+      onShelved: function (line) {
+         pane.planner.setLater(line, !pane.later);
       }
       onRemoved: function (line) {
          pane.planner.remove(line);
