@@ -41,6 +41,12 @@ bool isStamp(const std::string &text)
 }
 
 const std::string goalMark = "goal: ";
+const std::string laterMark = "later: ";
+
+bool opensWith(const std::string &text, const std::string &mark)
+{
+   return text.size() > mark.size() && text.compare(0, mark.size(), mark) == 0;
+}
 
 // The task a line holds, and a task with no text where the line holds none.
 Task readLine(const std::string &line, int number)
@@ -68,10 +74,15 @@ Task readLine(const std::string &line, int number)
       task.created = text.substr(0, stampLength);
       text = trimmed(text.substr(stampLength));
    }
-   if (text.size() > goalMark.size() && text.compare(0, goalMark.size(), goalMark) == 0)
+   if (opensWith(text, goalMark))
    {
       task.goal = true;
       text = trimmed(text.substr(goalMark.size()));
+      if (opensWith(text, laterMark))
+      {
+         task.later = true;
+         text = trimmed(text.substr(laterMark.size()));
+      }
    }
    task.text = text;
    return task;
@@ -79,7 +90,7 @@ Task readLine(const std::string &line, int number)
 
 std::string lineOf(const Task &task)
 {
-   const std::string text = (task.created.empty() ? std::string() : task.created + " ") + (task.goal ? goalMark : std::string()) + task.text;
+   const std::string text = (task.created.empty() ? std::string() : task.created + " ") + (task.goal ? goalMark + (task.later ? laterMark : std::string()) : std::string()) + task.text;
    if (task.done) return "x " + (task.closed.empty() ? std::string() : task.closed + " ") + text;
    return text;
 }
@@ -215,6 +226,16 @@ bool setTaskDone(Files &files, const std::string &name, int line, bool done, con
    return files.write(name, joinLines(lines));
 }
 
+bool setGoalLater(Files &files, const std::string &name, int line, bool later)
+{
+   std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
+   Task goal = taskAt(lines, line);
+   if (!goal.goal) return false;
+   goal.later = later;
+   lines[static_cast<size_t>(line - 1)] = lineOf(goal);
+   return files.write(name, joinLines(lines));
+}
+
 bool editTask(Files &files, const std::string &name, int line, const std::string &text)
 {
    const std::string said = trimmed(text);
@@ -227,7 +248,7 @@ bool editTask(Files &files, const std::string &name, int line, const std::string
    return files.write(name, joinLines(lines));
 }
 
-bool addTask(Files &files, const std::string &name, const std::string &text, const std::string &created)
+bool addTask(Files &files, const std::string &name, const std::string &text, const std::string &created, bool later)
 {
    Task task;
    task.text = trimmed(text);
@@ -251,7 +272,7 @@ bool addTask(Files &files, const std::string &name, const std::string &text, con
       if (held.goal)
       {
          if (firstGoal == lines.size()) firstGoal = at;
-         inOpenGoal = !openGoalFound && !held.done;
+         inOpenGoal = !openGoalFound && !held.done && held.later == later;
          openGoalFound = openGoalFound || inOpenGoal;
       }
       if (inOpenGoal) after = at + 1;
@@ -275,12 +296,13 @@ bool addTask(Files &files, const std::string &name, const std::string &text, con
    return files.write(name, joinLines(lines));
 }
 
-bool addGoal(Files &files, const std::string &name, const std::string &text, const std::string &created)
+bool addGoal(Files &files, const std::string &name, const std::string &text, const std::string &created, bool later)
 {
    Task goal;
    goal.text = trimmed(text);
    goal.created = created;
    goal.goal = true;
+   goal.later = later;
    if (goal.text.empty()) return false;
    std::vector<std::string> lines = splitLines(files.read(name).value_or(std::string()));
    const std::vector<size_t> held = linesOf(lines, lower(firstTag(goal.text)));

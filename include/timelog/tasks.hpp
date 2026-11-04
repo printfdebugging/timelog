@@ -11,6 +11,9 @@
 // tag, and a task with no such goal above it belongs to none. The goals of a first tag are meant
 // to be reached in the order of the file, and the tasks of a goal done in the order of the file.
 //
+// A goal whose line goes on with "later: " is put off for later, and its tasks still belong to it:
+// "goal: later: office: cool: rework the sidebar". Every other goal is for now.
+//
 // A line may say when it was written, as a date and a time in front of the rest: "2026-11-02 09:00
 // goal: office: cool: land the comments panel". A done line may also say when it was closed, as a
 // date and a time straight after the mark and ahead of the time it was written:
@@ -38,6 +41,8 @@ struct Task
    bool done = false;
    // True for a goal.
    bool goal = false;
+   // True for a goal put off for later.
+   bool later = false;
    // When a done task was closed, as "YYYY-MM-DD HH:MM", and empty where the line does not say.
    std::string closed;
    // When the task was written, the same way, and empty where the line does not say.
@@ -84,15 +89,18 @@ bool setTaskDone(Files &files, const std::string &name, int line, bool done, con
 // Puts new words on the task on that line. A task that was done stays done.
 bool editTask(Files &files, const std::string &name, int line, const std::string &text);
 
-// Puts a new open task in the file. It goes at the end of the first open goal of its first tag.
-// Where its first tag has no open goal it goes ahead of the goals of that tag, under the last
+// Puts a new open task in the file. It goes at the end of the first open goal of its first tag
+// that is put off for later, or is not, as asked. Where its first tag has no such goal it goes ahead of the goals of that tag, under the last
 // task with the same tags, or failing that under the last task with the same first tag. It goes
 // at the end of the file where no line shares its first tag.
-bool addTask(Files &files, const std::string &name, const std::string &text, const std::string &created = std::string());
+bool addTask(Files &files, const std::string &name, const std::string &text, const std::string &created = std::string(), bool later = false);
 
 // Puts a new open goal in the file, after the last line of its first tag, so it comes last among
 // the goals of that tag. It goes at the end of the file where no line shares its first tag.
-bool addGoal(Files &files, const std::string &name, const std::string &text, const std::string &created = std::string());
+bool addGoal(Files &files, const std::string &name, const std::string &text, const std::string &created = std::string(), bool later = false);
+
+// Puts the goal on that line off for later, or brings it back.
+bool setGoalLater(Files &files, const std::string &name, int line, bool later);
 
 // Moves the task on that line to just after, or just before, the line given, which has to share
 // its first tag. The goal the task belongs to is then the one above its new place.

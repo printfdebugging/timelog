@@ -127,6 +127,7 @@ class TimelogTests : public QObject
    void aNewTaskGoesToTheEndOfTheFirstOpenGoal();
    void aTaskMovesUnderAnotherGoalOfItsCategory();
    void aGoalMovesWithItsTasks();
+   void aGoalPutOffForLaterKeepsItsTasks();
    void aDoneLineKeepsTheTimeItWasClosed();
    void aLineKeepsTheTimeItWasWritten();
    void theSourceChosenOnceIsReadBackNextTime();
@@ -979,6 +980,40 @@ void TimelogTests::aNewTaskGoesToTheEndOfTheFirstOpenGoal()
    QVERIFY(setTaskDone(files, "tasks.txt", 1, true));
    QVERIFY(addTask(files, "tasks.txt", "office: two"));
    QCOMPARE(read(), std::string("office: two\nx goal: office: first\noffice: one\n"));
+}
+
+void TimelogTests::aGoalPutOffForLaterKeepsItsTasks()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("tasks.txt").toStdString();
+   Folder files(room.path().toStdString());
+   {
+      std::ofstream file(path);
+      file << "goal: office: first\noffice: one\n2026-11-02 09:00 goal: office: second\noffice: two\n";
+   }
+   const auto read = [&path]
+   {
+      std::ifstream file(path);
+      std::ostringstream held;
+      held << file.rdbuf();
+      return held.str();
+   };
+
+   QVERIFY(setGoalLater(files, "tasks.txt", 1, true));
+   QCOMPARE(read(), std::string("goal: later: office: first\noffice: one\n2026-11-02 09:00 goal: office: second\noffice: two\n"));
+   const auto groups = groupTasks(readTasks(path), {});
+   QVERIFY(groups[0].goals[0].goal.later);
+   QCOMPARE(groups[0].goals[0].tasks[0].text, std::string("office: one"));
+   QVERIFY(!groups[0].goals[1].goal.later);
+
+   // A new task goes to the first open goal on the same side.
+   QVERIFY(addTask(files, "tasks.txt", "office: three"));
+   QVERIFY(addTask(files, "tasks.txt", "office: four", std::string(), true));
+   QCOMPARE(read(), std::string("goal: later: office: first\noffice: one\noffice: four\n2026-11-02 09:00 goal: office: second\noffice: two\noffice: three\n"));
+
+   QVERIFY(setGoalLater(files, "tasks.txt", 1, false));
+   QVERIFY(!setGoalLater(files, "tasks.txt", 2, true));
+   QCOMPARE(read().substr(0, 20), std::string("goal: office: first\n"));
 }
 
 void TimelogTests::aTaskMovesUnderAnotherGoalOfItsCategory()
