@@ -31,8 +31,8 @@ class Planner : public QObject
 
    // The days on show, each a map with label ("WED 21"), weekday ("WEDNESDAY"), day ("21"), today,
    // allDay and events. An all-day event holds title and source. A timed event holds title, source,
-   // past, and the row it starts on, how many rows it covers, its lane and how many lanes its run
-   // of overlapping events shares. A row is half an hour.
+   // past, and where it starts and how far it runs in rows, both in steps of five minutes, its lane
+   // and how many lanes its run of overlapping events shares. A row is half an hour.
    Q_PROPERTY(QVariantList days READ days NOTIFY changed)
    // The hour the first row starts at, and how many rows there are.
    Q_PROPERTY(int firstHour READ firstHour NOTIFY changed)

@@ -1,9 +1,9 @@
 // Today and the day after it, one under the other in one column that scrolls, each on a timeline
 // of its own with the same hours. A line crosses today at the current time.
 //
-// Every row stands for half an hour. An hour is named on the row it starts, and an event starts on
-// the row its start time falls in, so the name of an event reads across from the hour it begins
-// at. The name of the day in view stays at the top while its hours scroll under it.
+// Every row stands for half an hour. An hour is named on the row it starts, and an event covers its
+// times to the nearest five minutes. The name of the day in view stays at the top while its hours
+// scroll under it.
 
 import QtQuick
 import QtQuick.Controls
@@ -249,6 +249,7 @@ Rectangle {
                         width: event.laneWidth - 4
                         height: event.modelData.span * pane.row
                         opacity: event.modelData.past ? 0.45 : 1
+                        clip: true
 
                         Rectangle {
                            anchors.fill: parent

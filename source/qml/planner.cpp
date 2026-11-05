@@ -18,6 +18,10 @@ namespace
 constexpr int shownDays = 2;
 constexpr int fewestHours = 8;
 constexpr int rowSeconds = 1800;
+// Events are placed to the nearest five minutes, so two events that meet at a quarter hour do not
+// share a row.
+constexpr int slotSeconds = 300;
+constexpr int slotsPerRow = rowSeconds / slotSeconds;
 
 std::string lower(std::string text)
 {
@@ -207,10 +211,11 @@ void Planner::layOutDays(std::time_t now)
    {
       const std::time_t start = midnight(now, day);
       const std::time_t finish = midnight(now, day + 1);
-      const auto rowOf = [&](std::time_t t, bool up)
+      const int slotCount = theRows * slotsPerRow;
+      const auto slotOf = [&](std::time_t t, bool up)
       {
-         const double row = static_cast<double>(std::clamp(t, start, finish) - start) / rowSeconds - from * 2;
-         return std::clamp(static_cast<int>(up ? std::ceil(row) : std::floor(row)), 0, theRows);
+         const double slot = static_cast<double>(std::clamp(t, start, finish) - start) / slotSeconds - from * 2 * slotsPerRow;
+         return std::clamp(static_cast<int>(up ? std::ceil(slot) : std::floor(slot)), 0, slotCount);
       };
 
       QVariantList allDay;
@@ -224,8 +229,8 @@ void Planner::layOutDays(std::time_t now)
             allDay.append(QVariantMap { { "title", QString::fromStdString(one.summary) }, { "source", one.source } });
             continue;
          }
-         const int top = std::min(rowOf(one.start, false), theRows - 1);
-         placed.push_back({ &one, top, std::max(top + 1, rowOf(one.finish, true)) });
+         const int top = std::min(slotOf(one.start, false), slotCount - 1);
+         placed.push_back({ &one, top, std::max(top + 1, slotOf(one.finish, true)) });
       }
       assignLanes(placed);
 
@@ -236,8 +241,8 @@ void Planner::layOutDays(std::time_t now)
              { "title", QString::fromStdString(one.event->summary) },
              { "source", one.event->source },
              { "past", one.event->finish <= now },
-             { "row", one.top },
-             { "span", one.bottom - one.top },
+             { "row", static_cast<double>(one.top) / slotsPerRow },
+             { "span", static_cast<double>(one.bottom - one.top) / slotsPerRow },
              { "lane", one.lane },
              { "lanes", one.lanes },
          });
