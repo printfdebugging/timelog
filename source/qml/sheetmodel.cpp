@@ -302,14 +302,9 @@ QVariantMap SheetModel::tagsByWeek() const
          cells.append(cell);
       }
 
-      const int now = tag.minutes.back();
-      const int before = tag.minutes[tag.minutes.size() - 2];
-      const long change = std::lround((now - before) / 60.0);
-
       QVariantMap row;
       row["name"] = QString::fromStdString(tag.name);
       row["cells"] = cells;
-      row["change"] = now == 0 && before == 0 ? QString("-") : change > 0 ? QString("+%1").arg(change) : QString::number(change);
       rows.append(row);
    }
 

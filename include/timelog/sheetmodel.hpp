@@ -31,11 +31,11 @@ class SheetModel : public QAbstractListModel
    QML_UNCREATABLE("The controller owns the timesheet.")
 
    Q_PROPERTY(int count READ rowCount NOTIFY changed)
-   // Each configured category over the last half year, a week at a time. "weeks" holds one map a week,
-   // oldest first, with "month" naming the month on the first week of each. "rows" holds one map
-   // a category, with its "name", a "cells" list that runs alongside "weeks", and the
-   // "change" from last week to this one. A cell holds its hours as "text", what it came to
-   // against the longest week of its row as "share", from nought to one, and a "tip".
+   // Each configured category over the last half year, a week at a time. "weeks" holds one map
+   // a week, oldest first, with "month" naming the month on the first week of each. "rows" holds
+   // one map a category, with its "name" and a "cells" list that runs alongside "weeks". A cell
+   // holds its hours as "text", what it came to against the longest week of its row as "share",
+   // from nought to one, and a "tip".
    Q_PROPERTY(QVariantMap tagsByWeek READ tagsByWeek NOTIFY changed)
 
    public:

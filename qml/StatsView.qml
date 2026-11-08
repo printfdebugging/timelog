@@ -14,9 +14,8 @@ Item {
    readonly property var table: page.sheet.tagsByWeek
    readonly property int nameWidth: 160
    readonly property int cellWidth: 34
-   readonly property int changeWidth: 56
    // As many of the newest weeks as the page has room for.
-   readonly property int shown: Math.max(1, Math.min(page.table.weeks.length, Math.floor((page.width - 48 - page.nameWidth - page.changeWidth) / page.cellWidth)))
+   readonly property int shown: Math.max(1, Math.min(page.table.weeks.length, Math.floor((page.width - 48 - page.nameWidth) / page.cellWidth)))
    readonly property int skipped: page.table.weeks.length - page.shown
 
    Flickable {
@@ -29,7 +28,7 @@ Item {
       Column {
          id: rows
 
-         readonly property int tableWidth: page.nameWidth + page.shown * page.cellWidth + page.changeWidth
+         readonly property int tableWidth: page.nameWidth + page.shown * page.cellWidth
 
          width: parent.width
 
@@ -55,17 +54,6 @@ Item {
                   font.family: Ink.face
                   font.pixelSize: Ink.small
                }
-            }
-
-            Text {
-               width: page.changeWidth
-               height: Ink.line
-               horizontalAlignment: Text.AlignRight
-               verticalAlignment: Text.AlignVCenter
-               text: "change"
-               color: Ink.faint
-               font.family: Ink.face
-               font.pixelSize: Ink.small
             }
          }
 
@@ -124,17 +112,6 @@ Item {
                         ToolTip.text: cell.modelData.tip
                      }
                   }
-               }
-
-               Text {
-                  width: page.changeWidth
-                  height: Ink.line
-                  horizontalAlignment: Text.AlignRight
-                  verticalAlignment: Text.AlignVCenter
-                  text: tag.modelData.change
-                  color: tag.modelData.change === "-" ? Ink.faint : Ink.text
-                  font.family: Ink.figures
-                  font.pixelSize: Ink.size
                }
             }
          }
