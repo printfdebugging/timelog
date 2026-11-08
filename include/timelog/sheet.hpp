@@ -79,6 +79,10 @@ struct TagWeeks
 // The Mondays of the count weeks that end with the week of the date given, oldest first.
 std::vector<std::string> weeksUpTo(const std::string &date, int count);
 
+// The Mondays of the weeks of the year, oldest first. A week belongs to the year its Thursday
+// falls in, so the first Monday may be in the December before.
+std::vector<std::string> weeksOfYear(int year);
+
 // What each configured category came to in each of the weeks named by their Mondays, in the order
 // the tags name the categories.
 std::vector<TagWeeks> tagWeeks(const std::vector<SheetWeek> &weeks, const std::vector<std::string> &tags, const std::vector<std::string> &mondays);

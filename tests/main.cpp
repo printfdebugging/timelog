@@ -11,6 +11,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 
+#include <algorithm>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -449,12 +450,14 @@ void TimelogTests::aDayGathersOnlyItsOwnMinutes()
 void TimelogTests::eachTagIsCountedWeekByWeek()
 {
    const std::vector<SheetWeek> sheet = sheetOf(fixtureEntries(), fixtureConfig().chains());
-   const std::vector<std::string> mondays = weeksUpTo(sheet.front().last, 3);
+   const std::vector<std::string> mondays = weeksOfYear(2026);
 
-   // The weeks end with the one the date falls in, oldest first, a week apart.
-   QCOMPARE(static_cast<int>(mondays.size()), 3);
-   QCOMPARE(mondays.back(), sheet.front().first);
-   QCOMPARE(mondays.front(), shiftDate(sheet.front().first, -14));
+   // The year runs from the week of its first Thursday to the week of its last, so 2026, which
+   // opens on a Thursday, has 53 and starts in December.
+   QCOMPARE(static_cast<int>(mondays.size()), 53);
+   QCOMPARE(mondays.front(), std::string("2025-12-29"));
+   QCOMPARE(mondays.back(), std::string("2026-12-28"));
+   QCOMPARE(static_cast<int>(weeksOfYear(2025).size()), 52);
 
    const std::vector<TagWeeks> rows = tagWeeks(sheet, fixtureConfig().chains(), mondays);
 
@@ -465,8 +468,9 @@ void TimelogTests::eachTagIsCountedWeekByWeek()
 
    // A category is what the week came to under its first piece, whichever chain an entry sits
    // under.
-   QCOMPARE(rows[0].minutes.back(), topTotals(sheet.front().days)[0].minutes);
-   QVERIFY(rows[0].entries.back() > 0);
+   const auto at = static_cast<size_t>(std::find(mondays.begin(), mondays.end(), sheet.front().first) - mondays.begin());
+   QCOMPARE(rows[0].minutes[at], topTotals(sheet.front().days)[0].minutes);
+   QVERIFY(rows[0].entries[at] > 0);
 
    // A week nothing was logged in comes to nothing under every tag.
    for (const auto &row : rows)

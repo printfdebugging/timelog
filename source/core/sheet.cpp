@@ -66,6 +66,21 @@ std::vector<std::string> weeksUpTo(const std::string &date, int count)
    return found;
 }
 
+std::vector<std::string> weeksOfYear(int year)
+{
+   // The fourth of January is always in the first week of its year, and the twenty-eighth of
+   // December always in the last.
+   std::string first;
+   std::string last;
+   std::string ending;
+   periodOf(dateString(year, 1, 4), Period::Week, &first, &last);
+   periodOf(dateString(year, 12, 28), Period::Week, &ending, &last);
+
+   std::vector<std::string> found;
+   for (std::string monday = first; monday <= ending; monday = shiftDate(monday, 7)) found.push_back(monday);
+   return found;
+}
+
 std::vector<TagWeeks> tagWeeks(const std::vector<SheetWeek> &weeks, const std::vector<std::string> &tags, const std::vector<std::string> &mondays)
 {
    std::vector<TagWeeks> found;
