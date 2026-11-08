@@ -18,6 +18,13 @@ Item {
    readonly property int cellWidth: Math.max(22, Math.floor((page.width - 48 - page.nameWidth) / Math.max(1, page.table.weeks.length)))
    readonly property int tableWidth: page.nameWidth + page.table.weeks.length * page.cellWidth
 
+   // The row a click has picked out, and -1 while none is.
+   property int chosen: -1
+
+   function choose(row) {
+      page.chosen = page.chosen === row ? -1 : row;
+   }
+
    Flickable {
       anchors.fill: parent
       anchors.margins: 24
@@ -25,6 +32,14 @@ Item {
       contentHeight: rows.implicitHeight
       clip: true
       boundsBehavior: Flickable.StopAtBounds
+
+      Rectangle {
+         visible: page.chosen >= 0
+         y: (page.chosen + 1) * Ink.line
+         width: page.tableWidth
+         height: Ink.line
+         color: Ink.picked
+      }
 
       Column {
          id: rows
@@ -61,6 +76,7 @@ Item {
                id: tag
 
                required property var modelData
+               required property int index
 
                height: Ink.line
 
@@ -73,6 +89,12 @@ Item {
                   color: Ink.level1
                   font.family: Ink.face
                   font.pixelSize: Ink.size
+
+                  MouseArea {
+                     anchors.fill: parent
+                     cursorShape: Qt.PointingHandCursor
+                     onClicked: page.choose(tag.index)
+                  }
                }
 
                Repeater {
@@ -103,6 +125,8 @@ Item {
 
                         anchors.fill: parent
                         hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: page.choose(tag.index)
 
                         ToolTip.visible: cellAsked.containsMouse && cell.modelData.text.length > 0
                         ToolTip.delay: 400

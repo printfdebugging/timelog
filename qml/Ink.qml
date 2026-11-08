@@ -28,6 +28,8 @@ QtObject {
    readonly property color rule: "#2c3036"
    // The lines of a grid of figures, only just apart from the ground.
    readonly property color hairline: "#16191c"
+   // The wash over a row picked out of a table, a light blue at a tenth of its strength.
+   readonly property color picked: "#1a9fd3ff"
 
    // What is read, what stands beside it and says what it is, and what is read on the accent.
    readonly property color text: "#a0a6ad"
