@@ -87,21 +87,21 @@ std::vector<SheetWeek> sheetOf(const std::vector<Entry> &entries, const std::vec
    std::map<std::string, SheetDay> days;
    // The entries of one day come one after another, so the day of the entry before is most often
    // the day of this one too.
-   SheetDay *day = nullptr;
+   SheetDay *current = nullptr;
    for (const auto &entry : entries)
    {
-      if (day == nullptr || day->date != entry.date)
+      if (current == nullptr || current->date != entry.date)
       {
-         day = &days[entry.date];
-         day->date = entry.date;
+         current = &days[entry.date];
+         current->date = entry.date;
       }
-      day->minutes += entry.minutes;
+      current->minutes += entry.minutes;
 
       SheetEntry row;
       row.line = entry.line;
       row.minutes = entry.minutes;
       splitEntry(entry.text, tags, &row.tag, &row.description);
-      day->entries.push_back(std::move(row));
+      current->entries.push_back(std::move(row));
    }
 
    std::map<std::string, SheetWeek> weeks;
