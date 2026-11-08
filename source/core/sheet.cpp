@@ -55,17 +55,6 @@ std::vector<TopTotal> topTotals(const std::vector<SheetDay> &days)
    return found;
 }
 
-std::vector<std::string> weeksUpTo(const std::string &date, int count)
-{
-   std::string first;
-   std::string last;
-   periodOf(date, Period::Week, &first, &last);
-
-   std::vector<std::string> found;
-   for (int back = count - 1; back >= 0; --back) found.push_back(shiftDate(first, -7 * back));
-   return found;
-}
-
 std::vector<std::string> weeksOfYear(int year)
 {
    // The fourth of January is always in the first week of its year, and the twenty-eighth of

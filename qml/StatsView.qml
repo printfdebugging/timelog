@@ -1,6 +1,6 @@
-// Each configured category over the last half year, one column of whole hours a week, newest on the
-// right. The ground of a cell deepens with the hours, measured against the longest week of its own
-// row, so each row reads as the course of that tag alone.
+// Each configured category over the weeks of this year, one column of whole hours a week. The
+// ground of a cell deepens with the hours, measured against the longest week of its own row, so
+// each row reads as the course of that category alone.
 
 import QtQuick
 import QtQuick.Controls
@@ -12,25 +12,22 @@ Item {
    required property SheetModel sheet
 
    readonly property var table: page.sheet.tagsByWeek
-   readonly property int nameWidth: 160
-   readonly property int cellWidth: 34
-   // As many of the newest weeks as the page has room for.
-   readonly property int shown: Math.max(1, Math.min(page.table.weeks.length, Math.floor((page.width - 48 - page.nameWidth) / page.cellWidth)))
-   readonly property int skipped: page.table.weeks.length - page.shown
+   readonly property int nameWidth: 120
+   // The weeks share the width of the page, down to the narrowest cell two figures fit in. Below
+   // that the table scrolls sideways.
+   readonly property int cellWidth: Math.max(22, Math.floor((page.width - 48 - page.nameWidth) / Math.max(1, page.table.weeks.length)))
+   readonly property int tableWidth: page.nameWidth + page.table.weeks.length * page.cellWidth
 
    Flickable {
       anchors.fill: parent
       anchors.margins: 24
+      contentWidth: page.tableWidth
       contentHeight: rows.implicitHeight
       clip: true
       boundsBehavior: Flickable.StopAtBounds
 
       Column {
          id: rows
-
-         readonly property int tableWidth: page.nameWidth + page.shown * page.cellWidth
-
-         width: parent.width
 
          Row {
             height: Ink.line
@@ -41,7 +38,7 @@ Item {
             }
 
             Repeater {
-               model: page.table.weeks.slice(page.skipped)
+               model: page.table.weeks
 
                Text {
                   required property var modelData
@@ -79,7 +76,7 @@ Item {
                }
 
                Repeater {
-                  model: tag.modelData.cells.slice(page.skipped)
+                  model: tag.modelData.cells
 
                   Rectangle {
                      id: cell
@@ -107,7 +104,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
 
-                        ToolTip.visible: cellAsked.containsMouse
+                        ToolTip.visible: cellAsked.containsMouse && cell.modelData.text.length > 0
                         ToolTip.delay: 400
                         ToolTip.text: cell.modelData.tip
                      }
@@ -126,7 +123,7 @@ Item {
             required property int index
 
             y: (index + 2) * Ink.line - 1
-            width: rows.tableWidth
+            width: page.tableWidth
             height: 1
             color: Ink.hairline
          }
@@ -134,7 +131,7 @@ Item {
 
       // A line down each side of every week, from the first row of hours to the last.
       Repeater {
-         model: page.shown + 1
+         model: page.table.weeks.length + 1
 
          Rectangle {
             required property int index

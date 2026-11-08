@@ -265,14 +265,18 @@ QVariantList SheetModel::totalsOfLog() const
 
 QVariantMap SheetModel::tagsByWeek() const
 {
-   const std::vector<std::string> mondays = weeksUpTo(Store::todayString(), 26);
+   const std::string today = Store::todayString();
+   int year = 0, month = 0, day = 0;
+   splitDate(today, &year, &month, &day);
+   const std::vector<std::string> mondays = weeksOfYear(year);
 
+   // A week is named for the month its Thursday falls in, which is the month most of its days
+   // are in.
    QVariantList weeks;
    int lastMonth = 0;
    for (const auto &monday : mondays)
    {
-      int year = 0, month = 0, day = 0;
-      splitDate(monday, &year, &month, &day);
+      splitDate(shiftDate(monday, 3), &year, &month, &day);
 
       QVariantMap week;
       week["month"] = month == lastMonth ? QString() : QString::fromStdString(shortMonthName(month));
@@ -291,8 +295,9 @@ QVariantMap SheetModel::tagsByWeek() const
          const int minutes = tag.minutes[at];
          const int entries = tag.entries[at];
 
+         // A week that has not started yet is left blank.
          QVariantMap cell;
-         cell["text"] = hoursText(minutes);
+         cell["text"] = mondays[at] > today ? QString() : hoursText(minutes);
          cell["share"] = longest > 0 ? static_cast<double>(minutes) / longest : 0.0;
          cell["tip"] = QString("week %1, %2, %3 %4")
                           .arg(weekNumber(mondays[at]))
