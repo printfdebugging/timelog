@@ -101,6 +101,7 @@ qt_add_qml_module(timelog-models
       qml/CloudUpload.qml
       qml/Info.qml
       qml/SheetView.qml
+      qml/StatsView.qml
       qml/ConfigPanel.qml
       qml/EntryBar.qml
       qml/TagField.qml

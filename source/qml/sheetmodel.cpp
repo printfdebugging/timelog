@@ -1,8 +1,10 @@
 #include "timelog/sheetmodel.hpp"
 
-#include <QVariantMap>
+#include "timelog/civil.hpp"
+#include "timelog/store.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace timelog
 {
@@ -28,6 +30,15 @@ QVariantList linesOf(const std::vector<SheetDay> &days)
    return found;
 }
 
+// Whole hours, so half a year of weeks fits across the page. A week with less than half an hour
+// in it shows a dot, so it still reads as more than nothing.
+QString hoursText(int minutes)
+{
+   if (minutes == 0) return "-";
+   const long hours = std::lround(minutes / 60.0);
+   return hours == 0 ? QString(".") : QString::number(hours);
+}
+
 }  // namespace
 
 SheetModel::SheetModel(QObject *parent)
@@ -38,6 +49,7 @@ SheetModel::SheetModel(QObject *parent)
 void SheetModel::setSource(const std::vector<Entry> &entries, const std::vector<std::string> &tags)
 {
    theWeeks = sheetOf(entries, tags);
+   theTags = tags;
 
    // A week that has gone from the log takes its open state with it, so a week that comes back
    // opens closed like any other.
@@ -249,6 +261,59 @@ QVariantList SheetModel::totalsOfLog() const
    for (const auto &week : theWeeks) days.insert(days.end(), week.days.begin(), week.days.end());
 
    return linesOf(days);
+}
+
+QVariantMap SheetModel::tagsByWeek() const
+{
+   const std::vector<std::string> mondays = weeksUpTo(Store::todayString(), 26);
+
+   QVariantList weeks;
+   int lastMonth = 0;
+   for (const auto &monday : mondays)
+   {
+      int year = 0, month = 0, day = 0;
+      splitDate(monday, &year, &month, &day);
+
+      QVariantMap week;
+      week["month"] = month == lastMonth ? QString() : QString::fromStdString(shortMonthName(month));
+      weeks.append(week);
+      lastMonth = month;
+   }
+
+   QVariantList rows;
+   for (const auto &tag : tagWeeks(theWeeks, theTags, mondays))
+   {
+      const int longest = *std::max_element(tag.minutes.begin(), tag.minutes.end());
+
+      QVariantList cells;
+      for (size_t at = 0; at < mondays.size(); ++at)
+      {
+         const int minutes = tag.minutes[at];
+         const int entries = tag.entries[at];
+
+         QVariantMap cell;
+         cell["text"] = hoursText(minutes);
+         cell["share"] = longest > 0 ? static_cast<double>(minutes) / longest : 0.0;
+         cell["tip"] = QString("week %1, %2, %3 %4")
+                          .arg(weekNumber(mondays[at]))
+                          .arg(QString::fromStdString(durationText(minutes)))
+                          .arg(entries)
+                          .arg(entries == 1 ? "entry" : "entries");
+         cells.append(cell);
+      }
+
+      const int now = tag.minutes.back();
+      const int before = tag.minutes[tag.minutes.size() - 2];
+      const long change = std::lround((now - before) / 60.0);
+
+      QVariantMap row;
+      row["name"] = QString::fromStdString(tag.name);
+      row["cells"] = cells;
+      row["change"] = now == 0 && before == 0 ? QString("-") : change > 0 ? QString("+%1").arg(change) : QString::number(change);
+      rows.append(row);
+   }
+
+   return { { "weeks", weeks }, { "rows", rows } };
 }
 
 int SheetModel::lineOf(int row) const

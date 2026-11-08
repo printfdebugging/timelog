@@ -154,8 +154,8 @@ ApplicationWindow {
             if (log.submission.outcome.length > 0)
                return log.submission.outcome;
             if (window.page !== "timesheet")
-               return "1 now   2 later   3 timesheet   a write   c configure   r reload   q quit";
-            return "1 now   2 later   3 timesheet   a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
+               return "1 now   2 later   3 timesheet   4 stats   a write   c configure   r reload   q quit";
+            return "1 now   2 later   3 timesheet   4 stats   a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
          }
          color: {
             if (log.error.length > 0)
@@ -201,7 +201,7 @@ ApplicationWindow {
          color: Ink.edge
       }
 
-      // The two task pages and the timesheet take turns at the room beside the calendar.
+      // The two task pages, the timesheet and the stats take turns at the room beside the calendar.
       Row {
          id: tabs
 
@@ -212,7 +212,7 @@ ApplicationWindow {
          spacing: 24
 
          Repeater {
-            model: [{ name: "now", key: "1" }, { name: "later", key: "2" }, { name: "timesheet", key: "3" }]
+            model: [{ name: "now", key: "1" }, { name: "later", key: "2" }, { name: "timesheet", key: "3" }, { name: "stats", key: "4" }]
 
             Item {
                id: tab
@@ -281,6 +281,15 @@ ApplicationWindow {
          onKeyboard: keys.forceActiveFocus()
       }
 
+      StatsView {
+         anchors.left: beforePages.right
+         anchors.right: parent.right
+         anchors.top: underTabs.bottom
+         anchors.bottom: parent.bottom
+         visible: window.page === "stats"
+         sheet: log.sheet
+      }
+
       // A ticked task is logged as done now, under its own tags.
       Repeater {
          model: ["now", "later"]
@@ -319,6 +328,9 @@ ApplicationWindow {
             break;
          case Qt.Key_3:
             window.page = "timesheet";
+            break;
+         case Qt.Key_4:
+            window.page = "stats";
             break;
          case Qt.Key_C:
             configPanel.begin();

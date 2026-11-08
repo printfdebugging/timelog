@@ -10,6 +10,7 @@
 #include <QAbstractListModel>
 #include <QString>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QtQmlIntegration>
 
 #include <set>
@@ -30,6 +31,12 @@ class SheetModel : public QAbstractListModel
    QML_UNCREATABLE("The controller owns the timesheet.")
 
    Q_PROPERTY(int count READ rowCount NOTIFY changed)
+   // Each configured category over the last half year, a week at a time. "weeks" holds one map a week,
+   // oldest first, with "month" naming the month on the first week of each. "rows" holds one map
+   // a category, with its "name", a "cells" list that runs alongside "weeks", and the
+   // "change" from last week to this one. A cell holds its hours as "text", what it came to
+   // against the longest week of its row as "share", from nought to one, and a "tip".
+   Q_PROPERTY(QVariantMap tagsByWeek READ tagsByWeek NOTIFY changed)
 
    public:
    enum Kind
@@ -85,6 +92,8 @@ class SheetModel : public QAbstractListModel
    // The same lines as totalsOf, for every day of the log.
    Q_INVOKABLE QVariantList totalsOfLog() const;
 
+   QVariantMap tagsByWeek() const;
+
    // The stretch the row covers, as the first and the last day of it. A row of neither kind
    // covers nothing, and both come back empty.
    Q_INVOKABLE QString firstOf(int row) const;
@@ -117,6 +126,7 @@ class SheetModel : public QAbstractListModel
    void rebuild();
 
    std::vector<SheetWeek> theWeeks;
+   std::vector<std::string> theTags;
    std::set<std::string> theOpen;
    // Whether the log has been read once, which is when the week in hand is opened.
    bool theStarted = false;

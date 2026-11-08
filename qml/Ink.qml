@@ -26,6 +26,8 @@ QtObject {
    // The line between two panes, the edge of a popup, and the line under a field.
    readonly property color edge: "#2c3036"
    readonly property color rule: "#2c3036"
+   // The lines of a grid of figures, only just apart from the ground.
+   readonly property color hairline: "#16191c"
 
    // What is read, what stands beside it and says what it is, and what is read on the accent.
    readonly property color text: "#a0a6ad"
