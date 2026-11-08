@@ -38,7 +38,6 @@ class SheetModel : public QAbstractListModel
       DayRow = 1,
       EntryRow = 2
    };
-   Q_ENUM(Kind)
 
    enum Role
    {
