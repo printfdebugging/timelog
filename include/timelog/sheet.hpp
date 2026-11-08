@@ -65,6 +65,24 @@ struct TopTotal
 // office, and the lines add up to the total of the days.
 std::vector<TopTotal> topTotals(const std::vector<SheetDay> &days);
 
+struct TagWeeks
+{
+   // A category of the configuration, such as "office".
+   std::string name;
+   // One value for each week asked about, in the same order. Every entry written under the
+   // category counts, whichever chain of it the entry sits under. An entry that ran through
+   // midnight counts once.
+   std::vector<int> minutes;
+   std::vector<int> entries;
+};
+
+// The Mondays of the count weeks that end with the week of the date given, oldest first.
+std::vector<std::string> weeksUpTo(const std::string &date, int count);
+
+// What each configured category came to in each of the weeks named by their Mondays, in the order
+// the tags name the categories.
+std::vector<TagWeeks> tagWeeks(const std::vector<SheetWeek> &weeks, const std::vector<std::string> &tags, const std::vector<std::string> &mondays);
+
 // The tag an entry sits under and what is left of it once that tag has been taken off.
 void splitEntry(const std::string &text, const std::vector<std::string> &tags, std::string *tag, std::string *description);
 

@@ -97,6 +97,7 @@ class TimelogTests : public QObject
    void aDayAddsUpTheStretchesItsStampsMeasure();
    void aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain();
    void aDayGathersOnlyItsOwnMinutes();
+   void eachTagIsCountedWeekByWeek();
 
    void aServerIsNamedForACategory();
    void aServerIsMarkedForSubmitting();
@@ -443,6 +444,36 @@ void TimelogTests::aDayGathersOnlyItsOwnMinutes()
    int whole = 0;
    for (const auto &one : totals) whole += one.minutes;
    QCOMPARE(whole, day.minutes);
+}
+
+void TimelogTests::eachTagIsCountedWeekByWeek()
+{
+   const std::vector<SheetWeek> sheet = sheetOf(fixtureEntries(), fixtureConfig().chains());
+   const std::vector<std::string> mondays = weeksUpTo(sheet.front().last, 3);
+
+   // The weeks end with the one the date falls in, oldest first, a week apart.
+   QCOMPARE(static_cast<int>(mondays.size()), 3);
+   QCOMPARE(mondays.back(), sheet.front().first);
+   QCOMPARE(mondays.front(), shiftDate(sheet.front().first, -14));
+
+   const std::vector<TagWeeks> rows = tagWeeks(sheet, fixtureConfig().chains(), mondays);
+
+   // One row a category, in the order the configuration lists them.
+   QCOMPARE(static_cast<int>(rows.size()), 3);
+   QCOMPARE(rows[0].name, std::string("office"));
+   QCOMPARE(rows[2].name, std::string("upkeep"));
+
+   // A category is what the week came to under its first piece, whichever chain an entry sits
+   // under.
+   QCOMPARE(rows[0].minutes.back(), topTotals(sheet.front().days)[0].minutes);
+   QVERIFY(rows[0].entries.back() > 0);
+
+   // A week nothing was logged in comes to nothing under every tag.
+   for (const auto &row : rows)
+   {
+      QCOMPARE(row.minutes.front(), 0);
+      QCOMPARE(row.entries.front(), 0);
+   }
 }
 
 void TimelogTests::aServerIsMarkedForSubmitting()

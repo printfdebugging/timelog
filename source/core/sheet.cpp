@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <set>
 #include <utility>
 
 namespace timelog
@@ -51,6 +52,57 @@ std::vector<TopTotal> topTotals(const std::vector<SheetDay> &days)
 
    std::stable_sort(found.begin(), found.end(), [](const TopTotal &one, const TopTotal &other)
                     { return one.minutes > other.minutes; });
+   return found;
+}
+
+std::vector<std::string> weeksUpTo(const std::string &date, int count)
+{
+   std::string first;
+   std::string last;
+   periodOf(date, Period::Week, &first, &last);
+
+   std::vector<std::string> found;
+   for (int back = count - 1; back >= 0; --back) found.push_back(shiftDate(first, -7 * back));
+   return found;
+}
+
+std::vector<TagWeeks> tagWeeks(const std::vector<SheetWeek> &weeks, const std::vector<std::string> &tags, const std::vector<std::string> &mondays)
+{
+   std::vector<TagWeeks> found;
+   const auto rowOf = [&found](const std::string &name)
+   {
+      return std::find_if(found.begin(), found.end(), [&name](const TagWeeks &one)
+                          { return one.name == name; });
+   };
+
+   for (const auto &tag : tags)
+   {
+      const std::string category = categoryOf(tag);
+      if (rowOf(category) == found.end()) found.push_back(TagWeeks { category, std::vector<int>(mondays.size(), 0), std::vector<int>(mondays.size(), 0) });
+   }
+
+   for (const auto &week : weeks)
+   {
+      const auto column = std::find(mondays.begin(), mondays.end(), week.first);
+      if (column == mondays.end()) continue;
+      const auto at = static_cast<size_t>(column - mondays.begin());
+
+      // The lines of log.txt each row took entries from, so the two halves of an entry that ran
+      // through midnight are one entry.
+      std::vector<std::set<int>> lines(found.size());
+      for (const auto &day : week.days)
+      {
+         for (const auto &entry : day.entries)
+         {
+            const auto row = rowOf(categoryOf(entry.tag.empty() ? entry.description : entry.tag));
+            if (row == found.end()) continue;
+            row->minutes[at] += entry.minutes;
+            lines[static_cast<size_t>(row - found.begin())].insert(entry.line);
+         }
+      }
+      for (size_t row = 0; row < found.size(); ++row) found[row].entries[at] = static_cast<int>(lines[row].size());
+   }
+
    return found;
 }
 
