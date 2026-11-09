@@ -452,17 +452,19 @@ ListView {
          height: parent.height
          verticalAlignment: Text.AlignVCenter
          textFormat: Text.PlainText
-         text: row.modelData.label + ":"
-         color: Ink.tag
+         // The space that ends the tag is a no-break space, so the strike-out runs on to the entry.
+         text: row.modelData.label + ":\u00a0"
+         color: row.modelData.done ? Ink.edge : Ink.tag
          font.family: Ink.face
          font.pixelSize: Ink.size
+         font.strikeout: row.modelData.done
          font.weight: row.modelData.goal ? Font.DemiBold : Font.Normal
       }
 
       Text {
          visible: row.task && !row.changing
          anchors.left: category.visible ? category.right : box.right
-         anchors.leftMargin: 10
+         anchors.leftMargin: category.visible ? 0 : 10
          anchors.right: note.left
          anchors.rightMargin: 12
          height: parent.height
