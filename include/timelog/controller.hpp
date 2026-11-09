@@ -1,8 +1,8 @@
 // What the interface talks to. It holds the directory, reads it, and hands the views the rows they
 // draw. No arithmetic of its own lives here.
 //
-// The files are those of the directory last chosen in the window, or those of the server last chosen
-// there, held in memory.
+// The files are those of the directory last chosen in the window, kept in step with its upstream
+// where it is a git checkout, or those of the server last chosen there, held in memory.
 
 #pragma once
 
@@ -15,6 +15,7 @@
 
 #include "timelog/mirror.hpp"
 #include "timelog/planner.hpp"
+#include "timelog/repository.hpp"
 #include "timelog/sheetmodel.hpp"
 #include "timelog/source.hpp"
 #include "timelog/submission.hpp"
@@ -137,6 +138,10 @@ class Controller : public QObject
    // is read again when they do.
    void serve(std::shared_ptr<Mirror> mirror);
 
+   // Reads the files of a directory on this machine from now on, through git where it is a
+   // checkout.
+   void open(const QString &directory);
+
    // Points the planner at tasks.txt among the files.
    void plan();
 
@@ -144,6 +149,8 @@ class Controller : public QObject
    // in step.
    std::shared_ptr<Mirror> theMirror;
    QString theMirrorTrouble;
+   // The checkout where the directory chosen is one.
+   std::shared_ptr<Repository> theRepository;
    Source theSource;
 
    Store theStore;

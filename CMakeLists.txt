@@ -56,7 +56,7 @@ set_property(TARGET timelog-core PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 # The one piece that reaches outside the machine. It is a library of its own so that a test can
 # link it against a listener on the loopback without dragging the interface in with it.
-qt_add_library(timelog-net STATIC source/net/submitter.cpp include/timelog/submitter.hpp source/net/mirror.cpp include/timelog/mirror.hpp)
+qt_add_library(timelog-net STATIC source/net/submitter.cpp include/timelog/submitter.hpp source/net/mirror.cpp include/timelog/mirror.hpp source/net/repository.cpp include/timelog/repository.hpp)
 target_include_directories(timelog-net PUBLIC
    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )

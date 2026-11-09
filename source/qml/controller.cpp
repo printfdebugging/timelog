@@ -29,7 +29,7 @@ Controller::Controller(QObject *parent)
    if (!theSource.server.empty())
       serve(std::make_shared<Mirror>(QString::fromStdString(theSource.server)));
    else
-      theStore = Store(theSource.directory);
+      open(QString::fromStdString(theSource.directory));
    reload();
 }
 
@@ -38,8 +38,26 @@ std::string Controller::sourcePath()
    return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath("timelog/config.toml").toStdString();
 }
 
+void Controller::open(const QString &directory)
+{
+   if (theRepository) theRepository->disconnect(this);
+   theRepository.reset();
+   if (directory.isEmpty() || !Repository::isCheckout(directory))
+   {
+      theStore = Store(directory.toStdString());
+      return;
+   }
+   theRepository = std::make_shared<Repository>(directory);
+   theStore = Store(theRepository);
+   connect(theRepository.get(), &Repository::changed, this, &Controller::reload);
+   connect(theRepository.get(), &Repository::stateChanged, this, &Controller::changed);
+   QTimer::singleShot(0, theRepository.get(), &Repository::start);
+}
+
 void Controller::serve(std::shared_ptr<Mirror> mirror)
 {
+   if (theRepository) theRepository->disconnect(this);
+   theRepository.reset();
    if (theMirror) theMirror->disconnect(this);
    theMirror = std::move(mirror);
    theMirrorTrouble.clear();
@@ -79,7 +97,7 @@ QString Controller::useDirectory(const QString &path)
    if (theMirror) theMirror->disconnect(this);
    theMirror.reset();
    theMirrorTrouble.clear();
-   theStore = Store(directory.toStdString());
+   open(directory);
    reload();
    return QString();
 }
@@ -87,6 +105,7 @@ QString Controller::useDirectory(const QString &path)
 bool Controller::reachable() const
 {
    if (theMirror) return theMirror->online();
+   if (theRepository) return theRepository->online();
    return ready() && theStore.error().empty();
 }
 
@@ -106,6 +125,7 @@ QString Controller::error() const
    // A copy that cannot be read is most often one the server never filled, so the server's
    // trouble says more.
    if (!theMirrorTrouble.isEmpty()) return theMirrorTrouble;
+   if (theRepository && !theRepository->trouble().isEmpty()) return theRepository->trouble();
    // Files still on their way are not yet missing.
    if (loading()) return QString();
    return QString::fromStdString(theStore.error());
