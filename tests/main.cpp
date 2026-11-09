@@ -20,6 +20,7 @@
 #include "timelog/config.hpp"
 #include "timelog/log.hpp"
 #include "timelog/report.hpp"
+#include "timelog/repository.hpp"
 #include "timelog/sheet.hpp"
 #include "timelog/store.hpp"
 #include "timelog/submitter.hpp"
@@ -127,6 +128,10 @@ class TimelogTests : public QObject
    void aDoneLineKeepsTheTimeItWasClosed();
    void aLineKeepsTheTimeItWasWritten();
    void theSourceChosenOnceIsReadBackNextTime();
+
+   void aLineWrittenOnOneMachineReachesTheOther();
+   void linesAddedOnTwoMachinesAtOnceAreBothKept();
+   void aMachineWithoutGitSaysSo();
 };
 
 void TimelogTests::theFixtureIsReadable()
@@ -1096,6 +1101,94 @@ void TimelogTests::theSourceChosenOnceIsReadBackNextTime()
    QVERIFY(writeSource(path, { "", "/home/me/logs" }));
    QCOMPARE(readSource(path).directory, std::string("/home/me/logs"));
    QVERIFY(readSource(path).server.empty());
+}
+
+namespace
+{
+
+// Runs git in the directory as a person who set the upstream up by hand, and hands back what it
+// printed.
+QString git(const QString &directory, const QStringList &arguments)
+{
+   QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+   environment.insert("GIT_AUTHOR_NAME", "someone");
+   environment.insert("GIT_AUTHOR_EMAIL", "someone@example.org");
+   environment.insert("GIT_COMMITTER_NAME", "someone");
+   environment.insert("GIT_COMMITTER_EMAIL", "someone@example.org");
+   QProcess process;
+   process.setProcessEnvironment(environment);
+   process.setWorkingDirectory(directory);
+   process.setProcessChannelMode(QProcess::MergedChannels);
+   process.start("git", arguments);
+   process.waitForFinished();
+   return QString::fromLocal8Bit(process.readAll());
+}
+
+// An upstream holding a log of one line, and two machines that each cloned it.
+void shareALog(const QTemporaryDir &room)
+{
+   git(room.path(), { "init", "-q", "--bare", "-b", "main", "upstream.git" });
+   git(room.path(), { "clone", "-q", "upstream.git", "first" });
+   std::ofstream(room.filePath("first/log.txt").toStdString()) << "2026-11-09 09:00 arrived\n";
+   git(room.filePath("first"), { "add", "log.txt" });
+   git(room.filePath("first"), { "commit", "-q", "-m", "a log" });
+   git(room.filePath("first"), { "push", "-q", "origin", "main" });
+   git(room.path(), { "clone", "-q", "upstream.git", "second" });
+}
+
+}  // namespace
+
+void TimelogTests::aLineWrittenOnOneMachineReachesTheOther()
+{
+   QTemporaryDir room;
+   shareALog(room);
+   QVERIFY(Repository::isCheckout(room.filePath("first")));
+
+   Repository first(room.filePath("first"));
+   first.start();
+   QVERIFY(first.write("log.txt", "2026-11-09 09:00 arrived\n2026-11-09 10:00 office: review\n"));
+   QTRY_VERIFY_WITH_TIMEOUT(git(room.filePath("upstream.git"), { "show", "main:log.txt" }).contains("office: review"), 10000);
+   QVERIFY(first.trouble().isEmpty());
+
+   Repository second(room.filePath("second"));
+   QSignalSpy taken(&second, &Repository::changed);
+   second.start();
+   QTRY_COMPARE_WITH_TIMEOUT(taken.count(), 1, 10000);
+   QVERIFY(second.read("log.txt")->find("office: review") != std::string::npos);
+}
+
+void TimelogTests::linesAddedOnTwoMachinesAtOnceAreBothKept()
+{
+   QTemporaryDir room;
+   shareALog(room);
+
+   // Both machines add a line to the end of the log, and the first of them pushes it.
+   std::ofstream(room.filePath("first/log.txt").toStdString(), std::ios::app) << "2026-11-09 10:00 office: review\n";
+   git(room.filePath("first"), { "commit", "-q", "-am", "first" });
+   git(room.filePath("first"), { "push", "-q" });
+   std::ofstream(room.filePath("second/log.txt").toStdString(), std::ios::app) << "2026-11-09 10:05 upkeep: food\n";
+   git(room.filePath("second"), { "commit", "-q", "-am", "second" });
+
+   Repository second(room.filePath("second"));
+   second.start();
+   QTRY_VERIFY_WITH_TIMEOUT(git(room.filePath("upstream.git"), { "show", "main:log.txt" }).contains("upkeep: food"), 10000);
+   const QString shared = git(room.filePath("upstream.git"), { "show", "main:log.txt" });
+   QVERIFY(shared.contains("office: review"));
+   QVERIFY(second.trouble().isEmpty());
+}
+
+void TimelogTests::aMachineWithoutGitSaysSo()
+{
+   QTemporaryDir room;
+   shareALog(room);
+
+   const QByteArray path = qgetenv("PATH");
+   qputenv("PATH", room.path().toLocal8Bit());
+   Repository first(room.filePath("first"));
+   first.start();
+   QTRY_VERIFY_WITH_TIMEOUT(first.trouble().contains("cannot run git"), 5000);
+   qputenv("PATH", path);
+   QVERIFY(!first.online());
 }
 
 // A guiless main rather than an appless one, because the wire cases need an event loop to run
