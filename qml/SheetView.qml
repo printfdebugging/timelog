@@ -110,8 +110,8 @@ Item {
       // The height is worked out from the lines rather than read off the popup, because what the
       // popup is going to measure has not been laid out at the moment it has to be placed.
       sums.height = said.length * (sums.lineHeight + 2) - 2 + 2 * sums.padding;
-      // The popup may stand outside the page, over the calendar, so it is kept 8 pixels inside the
-      // window rather than inside the page.
+      // The popup may stand outside the page, so it is kept 8 pixels inside the window rather than
+      // inside the page.
       const window = page.mapFromItem(null, 0, 0);
       sums.x = Math.max(window.x + 8, x);
       sums.y = below + sums.height > page.height ? Math.max(window.y + 8, above - sums.height) : below;

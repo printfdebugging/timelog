@@ -137,8 +137,7 @@ class Controller : public QObject
    // is read again when they do.
    void serve(std::shared_ptr<Mirror> mirror);
 
-   // Points the planner at the calendars the configuration names, or at calendar.ics among the
-   // files where it names none, and at tasks.txt among the files.
+   // Points the planner at tasks.txt among the files.
    void plan();
 
    // The files of the server where a server was chosen, and what last went wrong in keeping them

@@ -16,7 +16,6 @@
 #include <string>
 #include <vector>
 
-#include "timelog/calendar.hpp"
 #include "timelog/civil.hpp"
 #include "timelog/config.hpp"
 #include "timelog/log.hpp"
@@ -116,10 +115,6 @@ class TimelogTests : public QObject
    void writingAnEntryPutsItOnTheEndOfTheLog();
    void editingAnEntryLeavesItsStampAlone();
    void removingAnEntryGivesItsTimeToTheOneAfterIt();
-
-   void aWeeklyEventRepeatsOnTheDaysItNames();
-   void anEventMovedOrTakenOutOfARunIsShownOnlyWhereItNowIs();
-   void anEventTitleIsMatchedByItsFirstWord();
 
    void tasksStandUnderTheirCategoryInAlphabeticalOrder();
    void theLastColonAndSpaceSeparateTheTagsFromTheTask();
@@ -825,75 +820,6 @@ void TimelogTests::removingAnEntryGivesItsTimeToTheOneAfterIt()
 
    QCOMPARE(minutesOf(store, "reading"), 60);
    QCOMPARE(minutesOf(store, "upkeep: care"), 95);
-}
-
-namespace
-{
-
-const char *weeklyCalendar =
-    "BEGIN:VCALENDAR\n"
-    "BEGIN:VEVENT\n"
-    "UID:standup\n"
-    "DTSTART:20261019T090000\n"
-    "DTEND:20261019T093000\n"
-    "SUMMARY:office: standup\n"
-    "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR\n"
-    "EXDATE:20261023T090000\n"
-    "BEGIN:VALARM\n"
-    "SUMMARY:not the title\n"
-    "END:VALARM\n"
-    "END:VEVENT\n"
-    "BEGIN:VEVENT\n"
-    "UID:standup\n"
-    "RECURRENCE-ID:20261021T090000\n"
-    "DTSTART:20261021T110000\n"
-    "DTEND:20261021T113000\n"
-    "SUMMARY:office: standup, moved\n"
-    "END:VEVENT\n"
-    "END:VCALENDAR\n";
-
-std::time_t localMoment(int day, int hour)
-{
-   std::tm held {};
-   held.tm_year = 2026 - 1900;
-   held.tm_mon = 9;
-   held.tm_mday = day;
-   held.tm_hour = hour;
-   held.tm_isdst = -1;
-   return std::mktime(&held);
-}
-
-}  // namespace
-
-void TimelogTests::aWeeklyEventRepeatsOnTheDaysItNames()
-{
-   const auto events = parseCalendar(weeklyCalendar);
-   QCOMPARE(events.size(), size_t(2));
-   QCOMPARE(events[0].summary, std::string("office: standup"));
-
-   // Monday the 26th and Wednesday the 28th, and nothing on the Tuesday between them.
-   const auto found = occurrences(events, localMoment(26, 0), localMoment(29, 0));
-   QCOMPARE(found.size(), size_t(2));
-   QCOMPARE(found[0].start, localMoment(26, 9));
-   QCOMPARE(found[1].start, localMoment(28, 9));
-   QCOMPARE(found[1].finish - found[1].start, std::time_t(1800));
-}
-
-void TimelogTests::anEventMovedOrTakenOutOfARunIsShownOnlyWhereItNowIs()
-{
-   // The Wednesday of the first week was moved to eleven, and its Friday was taken out.
-   const auto found = occurrences(parseCalendar(weeklyCalendar), localMoment(19, 0), localMoment(24, 0));
-   QCOMPARE(found.size(), size_t(2));
-   QCOMPARE(found[0].start, localMoment(19, 9));
-   QCOMPARE(found[1].start, localMoment(21, 11));
-   QCOMPARE(found[1].summary, std::string("office: standup, moved"));
-}
-
-void TimelogTests::anEventTitleIsMatchedByItsFirstWord()
-{
-   QCOMPARE(firstWord("office: standup"), std::string("office"));
-   QCOMPARE(firstWord("Office standup"), std::string("office"));
-   QCOMPARE(firstWord("  gym"), std::string("gym"));
 }
 
 void TimelogTests::tasksStandUnderTheirCategoryInAlphabeticalOrder()

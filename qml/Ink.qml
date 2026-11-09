@@ -47,11 +47,9 @@ QtObject {
    readonly property color accent: "#2d3a47"
    readonly property color lit: "#2aa198"
 
-   // How a thing that was sent, a thing that was refused and a thing worth a second look are
-   // drawn.
+   // How a thing that was sent and a thing that was refused are drawn.
    readonly property color good: "#859900"
    readonly property color bad: "#dc322f"
-   readonly property color warn: "#b58900"
 
    // The whole window is set in one monospaced face, so it reads as a terminal and every column
    // of times lines up. The face travels inside the binary, so it is there on every machine.
@@ -64,12 +62,4 @@ QtObject {
    // The height of one row of text. Every row of every list on the page is this tall, with the
    // room above and below the letters that makes a run of them easy to read.
    readonly property int line: 28
-
-   // The colours the events of each calendar file are marked with, in the order the files are
-   // named. A file past the end of the list takes the colours over again from the start.
-   readonly property var sources: ["#268bd2", "#6c71c4", "#859900", "#b58900", "#d33682"]
-
-   function source(index) {
-      return Ink.sources[index % Ink.sources.length];
-   }
 }

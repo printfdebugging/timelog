@@ -1,7 +1,5 @@
-// The window: the calendar in a narrow column on the left, then the goals for now, the goals for
-// later or the timesheet
-// with the row that writes an entry, one at a time under a strip of tabs, and the panels that open
-// over them.
+// The window: the goals for now, the goals for later, the timesheet with the row that writes an
+// entry, or the stats, one at a time under a strip of tabs, and the panels that open over them.
 
 import QtQuick
 import QtQuick.Controls
@@ -11,7 +9,7 @@ ApplicationWindow {
    id: window
 
    property alias controller: sheet.controller
-   // Which page stands beside the calendar: "now", "later" or "timesheet".
+   // Which page is on show: "now", "later", "timesheet" or "stats".
    property string page: "now"
 
    width: 1680
@@ -181,31 +179,11 @@ ApplicationWindow {
       anchors.fill: parent
       focus: true
 
-      CalendarPane {
-         id: calendar
-
-         anchors.left: parent.left
-         anchors.top: parent.top
-         anchors.bottom: parent.bottom
-         width: 288
-         planner: log.planner
-      }
-
-      Rectangle {
-         id: beforePages
-
-         anchors.left: calendar.right
-         anchors.top: parent.top
-         anchors.bottom: parent.bottom
-         width: 1
-         color: Ink.edge
-      }
-
-      // The two task pages, the timesheet and the stats take turns at the room beside the calendar.
+      // The two task pages, the timesheet and the stats take turns at the room under the tabs.
       Row {
          id: tabs
 
-         anchors.left: beforePages.right
+         anchors.left: parent.left
          anchors.leftMargin: 16
          anchors.top: parent.top
          height: Ink.line + 8
@@ -261,7 +239,7 @@ ApplicationWindow {
       Rectangle {
          id: underTabs
 
-         anchors.left: beforePages.right
+         anchors.left: parent.left
          anchors.right: parent.right
          anchors.top: tabs.bottom
          height: 1
@@ -271,7 +249,7 @@ ApplicationWindow {
       SheetView {
          id: sheet
 
-         anchors.left: beforePages.right
+         anchors.left: parent.left
          anchors.right: parent.right
          anchors.top: underTabs.bottom
          anchors.bottom: parent.bottom
@@ -282,7 +260,7 @@ ApplicationWindow {
       }
 
       StatsView {
-         anchors.left: beforePages.right
+         anchors.left: parent.left
          anchors.right: parent.right
          anchors.top: underTabs.bottom
          anchors.bottom: parent.bottom
@@ -297,7 +275,7 @@ ApplicationWindow {
          TaskPane {
             required property string modelData
 
-            anchors.left: beforePages.right
+            anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: underTabs.bottom
             anchors.bottom: parent.bottom

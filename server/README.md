@@ -1,7 +1,7 @@
 # timelog server
 
-This directory holds the files of timelog, `config.toml`, `log.txt`, `tasks.txt` and
-`calendar.ics`, together with the server that hands them to every machine running the window.
+This directory holds the files of timelog, `config.toml`, `log.txt` and `tasks.txt`, together with
+the server that hands them to every machine running the window.
 Put the files here beside the script.
 
 ## Running it

@@ -4,24 +4,12 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cmath>
-#include <filesystem>
 
 namespace timelog
 {
 
 namespace
 {
-
-// How many days are shown, starting with today, and the fewest hours the timeline spans. The span
-// grows to take in every timed event on show.
-constexpr int shownDays = 2;
-constexpr int fewestHours = 8;
-constexpr int rowSeconds = 1800;
-// Events are placed to the nearest five minutes, so two events that meet at a quarter hour do not
-// share a row.
-constexpr int slotSeconds = 300;
-constexpr int slotsPerRow = rowSeconds / slotSeconds;
 
 std::string lower(std::string text)
 {
@@ -49,53 +37,6 @@ QString timeText(std::time_t t, const char *format)
    return QString::fromLocal8Bit(text);
 }
 
-struct Placed
-{
-   const Occurrence *event;
-   int top;
-   int bottom;
-   int lane = 0;
-   int lanes = 1;
-};
-
-// Gives each event a lane, so events whose rows overlap stand side by side. A run of events that
-// overlap one another shares one lane count.
-void assignLanes(std::vector<Placed> &placed)
-{
-   std::vector<int> laneEnds;
-   size_t runStart = 0;
-   int runEnd = -1;
-   const auto closeRun = [&](size_t until)
-   {
-      for (size_t at = runStart; at < until; ++at) placed[at].lanes = static_cast<int>(laneEnds.size());
-      laneEnds.clear();
-      runStart = until;
-   };
-   for (size_t at = 0; at < placed.size(); ++at)
-   {
-      Placed &one = placed[at];
-      if (one.top >= runEnd)
-      {
-         closeRun(at);
-         runEnd = -1;
-      }
-      size_t lane = laneEnds.size();
-      for (size_t free = 0; free < laneEnds.size(); ++free)
-      {
-         if (laneEnds[free] <= one.top)
-         {
-            lane = free;
-            break;
-         }
-      }
-      if (lane == laneEnds.size()) laneEnds.push_back(one.bottom);
-      else laneEnds[lane] = one.bottom;
-      one.lane = static_cast<int>(lane);
-      runEnd = std::max(runEnd, one.bottom);
-   }
-   closeRun(placed.size());
-}
-
 }  // namespace
 
 Planner::Planner(QObject *parent)
@@ -106,11 +47,9 @@ Planner::Planner(QObject *parent)
    theClock.start();
 }
 
-void Planner::setFiles(std::shared_ptr<Files> files, const std::vector<std::string> &calendars)
+void Planner::setFiles(std::shared_ptr<Files> files)
 {
    theFiles = std::move(files);
-   theCalendars.clear();
-   for (const auto &name : calendars) theCalendars.push_back({ name, {}, false, {} });
    refresh();
 }
 
@@ -122,141 +61,8 @@ void Planner::setEntries(const std::vector<Entry> &entries)
 
 void Planner::refresh()
 {
-   QStringList missing;
-   for (auto &source : theCalendars)
-   {
-      const bool own = std::filesystem::path(source.name).is_absolute();
-      if (!own && !theFiles) continue;
-      const auto text = own ? theDisk.read(source.name) : theFiles->read(source.name);
-      if (!text)
-      {
-         missing.append(QString::fromStdString(own ? source.name : source.name + " in " + theFiles->where()));
-         source.events.clear();
-         source.read = false;
-         continue;
-      }
-      if (!source.read || *text != source.text)
-      {
-         source.events = parseCalendar(*text);
-         source.text = *text;
-         source.read = true;
-      }
-   }
-   theMissing = missing.join(", ");
-
-   const std::time_t now = std::time(nullptr);
-   theOccurrences.clear();
-   for (size_t at = 0; at < theCalendars.size(); ++at)
-   {
-      for (auto one : occurrences(theCalendars[at].events, midnight(now, 0), midnight(now, shownDays)))
-      {
-         one.source = static_cast<int>(at);
-         theOccurrences.push_back(one);
-      }
-   }
-   std::stable_sort(theOccurrences.begin(), theOccurrences.end(), [](const Occurrence &a, const Occurrence &b)
-                    {
-      if (a.start != b.start) return a.start < b.start;
-      return a.finish > b.finish; });
-
-   layOutDays(now);
-   layOutTasks(now);
+   layOutTasks(std::time(nullptr));
    emit changed();
-}
-
-void Planner::layOutDays(std::time_t now)
-{
-   const std::time_t today = midnight(now, 0);
-
-   // The hours the timeline covers take in every timed event on show and the half hour either
-   // side of now, and are widened evenly on both sides to the fewest hours.
-   double first = static_cast<double>(now - today) / 3600 - 0.5;
-   double last = first + 1;
-   for (int day = 0; day < shownDays; ++day)
-   {
-      const std::time_t start = midnight(now, day);
-      const std::time_t finish = midnight(now, day + 1);
-      for (const auto &one : theOccurrences)
-      {
-         if (one.allDay || one.start >= finish || one.finish <= start) continue;
-         first = std::min(first, static_cast<double>(std::max(one.start, start) - start) / 3600);
-         last = std::max(last, static_cast<double>(std::min(one.finish, finish) - start) / 3600);
-      }
-   }
-   int from = static_cast<int>(std::floor(first));
-   int to = static_cast<int>(std::ceil(last));
-   const int shortBy = fewestHours - (to - from);
-   if (shortBy > 0)
-   {
-      from -= shortBy / 2;
-      to += shortBy - shortBy / 2;
-   }
-   if (from < 0)
-   {
-      to -= from;
-      from = 0;
-   }
-   if (to > 24)
-   {
-      from = std::max(0, from - (to - 24));
-      to = 24;
-   }
-   theFirstHour = from;
-   theRows = (to - from) * 2;
-   theNowRow = static_cast<double>(now - today) / rowSeconds - from * 2;
-   theNowText = timeText(now, "%H:%M");
-
-   theDays.clear();
-   for (int day = 0; day < shownDays; ++day)
-   {
-      const std::time_t start = midnight(now, day);
-      const std::time_t finish = midnight(now, day + 1);
-      const int slotCount = theRows * slotsPerRow;
-      const auto slotOf = [&](std::time_t t, bool up)
-      {
-         const double slot = static_cast<double>(std::clamp(t, start, finish) - start) / slotSeconds - from * 2 * slotsPerRow;
-         return std::clamp(static_cast<int>(up ? std::ceil(slot) : std::floor(slot)), 0, slotCount);
-      };
-
-      QVariantList allDay;
-      std::vector<Placed> placed;
-      for (const auto &one : theOccurrences)
-      {
-         const bool here = one.start < finish && (one.finish > start || (one.finish == one.start && one.start >= start));
-         if (!here) continue;
-         if (one.allDay)
-         {
-            allDay.append(QVariantMap { { "title", QString::fromStdString(one.summary) }, { "source", one.source } });
-            continue;
-         }
-         const int top = std::min(slotOf(one.start, false), slotCount - 1);
-         placed.push_back({ &one, top, std::max(top + 1, slotOf(one.finish, true)) });
-      }
-      assignLanes(placed);
-
-      QVariantList events;
-      for (const auto &one : placed)
-      {
-         events.append(QVariantMap {
-             { "title", QString::fromStdString(one.event->summary) },
-             { "source", one.event->source },
-             { "past", one.event->finish <= now },
-             { "row", static_cast<double>(one.top) / slotsPerRow },
-             { "span", static_cast<double>(one.bottom - one.top) / slotsPerRow },
-             { "lane", one.lane },
-             { "lanes", one.lanes },
-         });
-      }
-
-      theDays.append(QVariantMap {
-          { "label", timeText(start, "%a %d").toUpper() },
-          { "weekday", timeText(start, "%A").toUpper() },
-          { "day", timeText(start, "%e").trimmed() },
-          { "today", day == 0 },
-          { "allDay", allDay },
-          { "events", events },
-      });
-   }
 }
 
 void Planner::layOutTasks(std::time_t now)

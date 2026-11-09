@@ -121,9 +121,7 @@ void Controller::reload()
 
 void Controller::plan()
 {
-   std::vector<std::string> calendars = theStore.config().calendars;
-   if (calendars.empty()) calendars.push_back("calendar.ics");
-   thePlanner->setFiles(theStore.files(), calendars);
+   thePlanner->setFiles(theStore.files());
 }
 
 void Controller::refill(bool reread)

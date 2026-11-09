@@ -9,7 +9,6 @@ choose again. These files sit in the directory.
     log.txt       what happened
     config.toml   what the names in the log stand for
     tasks.txt     what there is to do
-    calendar.ics  what is planned, where the configuration names no calendar of its own
 
 `docs/config.example.toml` is a working configuration to copy into that directory. Running the
 application against a directory that has no `config.toml` reports so at the right of the strip along
@@ -80,11 +79,6 @@ words. The `+` beside a heading starts the field at the top with its tags, and t
 a tag and adds the `: ` after it. A double click on a task opens its whole line for changing in
 place.
 
-## The calendar
-
-The next three days, read from iCalendar files. Where the configuration names none, the file is
-`calendar.ics` in the directory.
-
 ## config.toml
 
 ### tasks
@@ -96,14 +90,6 @@ rest of the line is the description. A category listing nothing stands on its ow
     [tasks]
     office = ["cool"]
     upkeep = ["food", "care"]
-
-### calendar
-
-The iCalendar files the calendar is drawn from, each marked in a colour of its own. A path may
-open with `~/`.
-
-    [calendar]
-    files = ["~/.local/share/calendar/personal.ics", "~/.local/share/calendar/work.ics"]
 
 ### server
 

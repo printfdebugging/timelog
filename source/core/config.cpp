@@ -29,13 +29,6 @@ std::vector<std::string> readStrings(const toml::node *node)
    return held;
 }
 
-std::string expandHome(const std::string &path)
-{
-   if (path.rfind("~/", 0) != 0) return path;
-   const char *home = std::getenv("HOME");
-   return home == nullptr ? path : std::string(home) + path.substr(1);
-}
-
 }  // namespace
 
 const ServerTarget *Config::serverFor(const std::string &category) const
@@ -96,11 +89,6 @@ Config parseConfig(const std::string &text, std::string *error)
    {
       for (const auto &pair : *tasks)
          held.tasks.emplace(std::string(pair.first.str()), readStrings(&pair.second));
-   }
-
-   if (const auto *calendar = root["calendar"].as_table())
-   {
-      for (const auto &path : readStrings((*calendar).get("files"))) held.calendars.push_back(expandHome(path));
    }
 
    if (const auto *servers = root["server"].as_table())
