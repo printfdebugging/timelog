@@ -3,8 +3,9 @@
 // tasks that belong to no goal stand straight under the heading, ahead of the goals, among those for
 // now only. A heading with nothing under it on this page is left out.
 //
-// The headings stand in alphabetical order. Ticking a task marks it done in the file and logs it
-// as an entry stamped now. Ticking a goal closes it and logs nothing. A task under any heading can be ticked or unticked, whichever is on top.
+// The headings stand in alphabetical order, and each is folded until it is clicked open. Ticking a
+// task marks it done in the file and logs it as an entry stamped now. Ticking a goal closes it and
+// logs nothing. A task under any heading can be ticked or unticked, whichever is on top.
 //
 // A new task is typed in the field at the top as tags and a task, with the same completion the tag
 // of an entry has, and goes to the end of the first open goal of its first tag on this page. A new goal is typed
@@ -30,6 +31,8 @@ Rectangle {
    // The rows as they were last laid out, as text, so a refresh that changes nothing leaves the
    // list where it was scrolled to and a task open for changing as it is.
    property string shown: ""
+   // The first tags of the headings that are open, in lower case, each mapped to true.
+   property var unfolded: ({})
 
    // A task was ticked, and here is the whole of it.
    signal ticked(string text)
@@ -47,6 +50,7 @@ Rectangle {
          kind: "",
          name: "",
          tags: "",
+         folded: false,
          open: 0,
          depth: 0,
          line: 0,
@@ -85,12 +89,16 @@ Rectangle {
          let open = loose.filter(task => !task.done).length;
          for (let goalAt = 0; goalAt < goals.length; goalAt++)
             open += goals[goalAt].tasks.filter(task => !task.done).length;
+         const folded = !pane.unfolded[group.category.toLowerCase()];
          push({
             kind: "heading",
             name: group.category.length > 0 ? group.category : "untagged",
             tags: group.category,
+            folded: folded,
             open: open
          });
+         if (folded)
+            continue;
          pushTasks(loose, 1, "tasks/" + groupAt);
          for (let goalAt = 0; goalAt < goals.length; goalAt++) {
             const goal = goals[goalAt];
@@ -116,8 +124,19 @@ Rectangle {
       list.show(rows);
    }
 
+   function unfold(tags, open) {
+      const unfolded = Object.assign({}, pane.unfolded);
+      unfolded[tags.toLowerCase()] = open;
+      pane.unfolded = unfolded;
+      pane.layOut();
+   }
+
    function add(field, goal) {
       const words = field.text.trim();
+      // A new task opens the heading of its first tag, so it is in sight once it is written.
+      const tagged = words.indexOf(": ");
+      if (words.length > 0)
+         pane.unfold(tagged < 0 ? "" : words.substring(0, tagged), true);
       if (words.length > 0 && goal)
          pane.planner.addGoal(words, pane.later);
       else if (words.length > 0)
@@ -220,6 +239,9 @@ Rectangle {
       }
       onMarked: function (line, done, goal) {
          pane.mark(line, done, goal);
+      }
+      onToggled: function (tags) {
+         pane.unfold(tags, !pane.unfolded[tags.toLowerCase()]);
       }
       onStartTask: function (tags) {
          pane.addUnder(tags);

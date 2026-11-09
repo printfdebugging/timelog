@@ -37,6 +37,8 @@ ListView {
    signal ticked(string text, bool goal)
    // The box of the task on that line was ticked or unticked.
    signal marked(int line, bool done, bool goal)
+   // A heading was clicked, to fold it or open it, with the tags of the heading.
+   signal toggled(string tags)
    // The plus beside a heading was pressed, with the tags of the heading.
    signal startTask(string tags)
    // A task was given new words, or the change was given up.
@@ -315,15 +317,23 @@ ListView {
          }
       }
 
+      MouseArea {
+         anchors.fill: parent
+         enabled: row.heading
+         cursorShape: Qt.PointingHandCursor
+         onClicked: list.toggled(row.modelData.tags)
+      }
+
       // A heading: the bullet of its level, its name, how many tasks are left under it, and the
-      // plus that starts a task under it.
+      // plus that starts a task under it. A folded heading ends in three dots, the way a folded
+      // week does on the timesheet.
       Text {
          visible: row.heading || row.section
          x: row.inset + (row.section ? row.indent : 0)
          height: parent.height
          verticalAlignment: Text.AlignVCenter
          textFormat: Text.PlainText
-         text: (row.heading ? "◉ " : "○ ") + row.modelData.name
+         text: (row.heading ? "◉ " : "○ ") + row.modelData.name + (row.modelData.folded ? " ..." : "")
          color: row.heading ? Ink.level1 : Ink.level2
          font.family: Ink.face
          font.pixelSize: Ink.size
