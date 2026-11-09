@@ -1,6 +1,6 @@
 // The calendar and the task list beside the timesheet, as plain lists for the panes that draw
 // them. The files are read again whenever one of them changes, and the lists are worked out again
-// every half minute, so the line at the current time and the category on top follow the clock.
+// every half minute, so the line at the current time follows the clock.
 
 #pragma once
 
@@ -40,7 +40,7 @@ class Planner : public QObject
    // Where the current time falls, in rows from the top, with the fraction of the row it is into.
    Q_PROPERTY(double nowRow READ nowRow NOTIFY changed)
    Q_PROPERTY(QString nowText READ nowText NOTIFY changed)
-   // Each first tag a map with category, now, loose, its tasks that belong to no goal, and goals. A
+   // Each first tag a map with category, loose, its tasks that belong to no goal, and goals. A
    // goal holds line, text, entry, label, done, later, spent, the time logged on it, and tasks. A task holds line, text, entry, label and done. The label is
    // the tags between the first and the words, less those a task shares with its goal.
    //

@@ -315,8 +315,8 @@ ListView {
          }
       }
 
-      // A heading: the bullet of its level, its name, a mark when it is the one for now, how
-      // many tasks are left under it, and the plus that starts a task under it.
+      // A heading: the bullet of its level, its name, how many tasks are left under it, and the
+      // plus that starts a task under it.
       Text {
          visible: row.heading || row.section
          x: row.inset + (row.section ? row.indent : 0)
@@ -328,18 +328,6 @@ ListView {
          font.family: Ink.face
          font.pixelSize: Ink.size
          font.weight: Font.DemiBold
-
-         Text {
-            anchors.left: parent.right
-            anchors.leftMargin: 12
-            height: parent.height
-            verticalAlignment: Text.AlignVCenter
-            visible: row.modelData.now
-            text: "<- now"
-            color: Ink.warn
-            font.family: Ink.face
-            font.pixelSize: Ink.small
-         }
       }
 
       Row {

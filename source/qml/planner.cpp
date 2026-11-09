@@ -261,12 +261,6 @@ void Planner::layOutDays(std::time_t now)
 
 void Planner::layOutTasks(std::time_t now)
 {
-   // The categories on top are the first words of the events going on now, an all-day event of
-   // today among them.
-   std::vector<std::string> nowWords;
-   for (const auto &one : theOccurrences)
-      if (one.start <= now && now < one.finish) nowWords.push_back(firstWord(one.summary));
-
    const std::vector<Task> tasks = parseTasks(theFiles ? theFiles->read("tasks.txt").value_or(std::string()) : std::string());
    const std::string nowStamp = timeText(now, "%Y-%m-%d %H:%M").toStdString();
 
@@ -298,7 +292,7 @@ void Planner::layOutTasks(std::time_t now)
    };
 
    theGroups.clear();
-   for (const auto &group : groupTasks(tasks, nowWords))
+   for (const auto &group : groupTasks(tasks))
    {
       QVariantList loose;
       for (const auto &task : group.loose) loose.append(taskOf(task, {}));
@@ -331,7 +325,6 @@ void Planner::layOutTasks(std::time_t now)
       }
       theGroups.append(QVariantMap {
           { "category", QString::fromStdString(group.category) },
-          { "now", group.now },
           { "loose", loose },
           { "goals", goals },
       });

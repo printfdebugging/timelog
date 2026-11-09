@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <fstream>
+#include <map>
 #include <sstream>
 
 namespace timelog
@@ -170,48 +171,23 @@ std::string taskEntry(const std::string &text)
    return trimmed(at == std::string::npos ? text : text.substr(at + 2));
 }
 
-std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks, const std::vector<std::string> &nowWords)
+std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks)
 {
-   struct Group
-   {
-      TaskGroup group;
-      double lines = 0;
-      int count = 0;
-   };
-
-   std::vector<Group> groups;
-   std::vector<std::string> keys;
+   std::map<std::string, TaskGroup> groups;
    for (const auto &task : tasks)
    {
-      const std::string key = lower(firstTag(task.text));
-      auto found = std::find(keys.begin(), keys.end(), key);
-      if (found == keys.end())
-      {
-         keys.push_back(key);
-         Group group;
-         group.group.category = firstTag(task.text);
-         for (const auto &word : nowWords)
-            if (!key.empty() && lower(word) == key) group.group.now = true;
-         groups.push_back(group);
-         found = keys.end() - 1;
-      }
-      Group &group = groups[static_cast<size_t>(found - keys.begin())];
-      group.lines += task.line;
-      group.count += 1;
+      TaskGroup &group = groups[lower(firstTag(task.text))];
+      if (group.category.empty()) group.category = firstTag(task.text);
       if (task.goal)
-         group.group.goals.push_back({ task, {} });
-      else if (group.group.goals.empty())
-         group.group.loose.push_back(task);
+         group.goals.push_back({ task, {} });
+      else if (group.goals.empty())
+         group.loose.push_back(task);
       else
-         group.group.goals.back().tasks.push_back(task);
+         group.goals.back().tasks.push_back(task);
    }
 
-   std::stable_sort(groups.begin(), groups.end(), [](const Group &a, const Group &b)
-                    {
-      if (a.group.now != b.group.now) return a.group.now;
-      return a.lines / a.count < b.lines / b.count; });
    std::vector<TaskGroup> ordered;
-   for (const auto &group : groups) ordered.push_back(group.group);
+   for (const auto &[key, group] : groups) ordered.push_back(group);
    return ordered;
 }
 

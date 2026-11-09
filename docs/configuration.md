@@ -72,11 +72,8 @@ that is done leaves the order.
 
 The list reads as an outline. The first tag is a heading, the last tag a heading under it, and
 the task an item with a box to tick. A task with only the one tag stands straight under the first
-heading, ahead of the headings under it. A heading stands above another when its tasks, on
-average, stand higher in the file.
-
-A first tag that is the first word of an event going on now in the calendar stands at the top, so
-a meeting called `office: standup` or `Office standup` brings up the office tasks.
+heading, ahead of the headings under it. The first tags stand in alphabetical order, apart from
+case.
 
 Ticking a task marks its line done and logs it as an entry stamped now, with its tags and its
 words. The `+` beside a heading starts the field at the top with its tags, and tab there completes

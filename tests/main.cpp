@@ -121,9 +121,8 @@ class TimelogTests : public QObject
    void anEventMovedOrTakenOutOfARunIsShownOnlyWhereItNowIs();
    void anEventTitleIsMatchedByItsFirstWord();
 
-   void tasksStandUnderTheirCategoryWithTheOneForNowOnTop();
+   void tasksStandUnderTheirCategoryInAlphabeticalOrder();
    void theLastColonAndSpaceSeparateTheTagsFromTheTask();
-   void aCategoryMostOfWhoseTasksStandHigherComesFirst();
    void aNewTaskJoinsTheOthersOfItsCategory();
    void tickingAndRewordingATaskChangesOnlyItsLine();
    void aNewTaskGoesToTheEndOfTheFirstOpenGoal();
@@ -897,7 +896,7 @@ void TimelogTests::anEventTitleIsMatchedByItsFirstWord()
    QCOMPARE(firstWord("  gym"), std::string("gym"));
 }
 
-void TimelogTests::tasksStandUnderTheirCategoryWithTheOneForNowOnTop()
+void TimelogTests::tasksStandUnderTheirCategoryInAlphabeticalOrder()
 {
    const auto tasks = parseTasks(
        "upkeep: food: buy groceries\n"
@@ -919,26 +918,20 @@ void TimelogTests::tasksStandUnderTheirCategoryWithTheOneForNowOnTop()
    QCOMPARE(tasks[3].text, std::string("office: cool: review the patch"));
    QCOMPARE(tasks[5].created, std::string("2026-11-02 09:00"));
 
-   // Upkeep stands higher in the file on average, and the task with no tags lowest of all.
-   const auto calm = groupTasks(tasks, {});
-   QCOMPARE(calm.size(), size_t(3));
-   QCOMPARE(calm[0].category, std::string("upkeep"));
-   QCOMPARE(calm[0].loose.size(), size_t(2));
-   QCOMPARE(calm[1].category, std::string("office"));
-   QCOMPARE(calm[2].category, std::string());
-
-   // A meeting called "Office" brings the office tasks to the top. A task belongs to the goal
+   // The task with no tags comes first, as its first tag is empty. A task belongs to the goal
    // above it, and the one above every goal to none.
-   const auto busy = groupTasks(tasks, { "Office" });
-   QCOMPARE(busy[0].category, std::string("office"));
-   QVERIFY(busy[0].now);
-   QCOMPARE(busy[0].loose.size(), size_t(1));
-   QVERIFY(busy[0].loose[0].done);
-   QCOMPARE(busy[0].goals.size(), size_t(2));
-   QCOMPARE(busy[0].goals[0].tasks.size(), size_t(1));
-   QCOMPARE(busy[0].goals[0].tasks[0].text, std::string("office: cool: review the patch"));
-   QCOMPARE(busy[0].goals[1].tasks[0].text, std::string("office: cool: answer the comments"));
-   QCOMPARE(busy[1].category, std::string("upkeep"));
+   const auto groups = groupTasks(tasks);
+   QCOMPARE(groups.size(), size_t(3));
+   QCOMPARE(groups[0].category, std::string());
+   QCOMPARE(groups[1].category, std::string("office"));
+   QCOMPARE(groups[1].loose.size(), size_t(1));
+   QVERIFY(groups[1].loose[0].done);
+   QCOMPARE(groups[1].goals.size(), size_t(2));
+   QCOMPARE(groups[1].goals[0].tasks.size(), size_t(1));
+   QCOMPARE(groups[1].goals[0].tasks[0].text, std::string("office: cool: review the patch"));
+   QCOMPARE(groups[1].goals[1].tasks[0].text, std::string("office: cool: answer the comments"));
+   QCOMPARE(groups[2].category, std::string("upkeep"));
+   QCOMPARE(groups[2].loose.size(), size_t(2));
 }
 
 void TimelogTests::theLastColonAndSpaceSeparateTheTagsFromTheTask()
@@ -949,21 +942,6 @@ void TimelogTests::theLastColonAndSpaceSeparateTheTagsFromTheTask()
    QCOMPARE(taskEntry("office: cool: half past 3:15"), std::string("half past 3:15"));
    QVERIFY(taskTags("run 5k").empty());
    QCOMPARE(taskEntry("run 5k"), std::string("run 5k"));
-}
-
-void TimelogTests::aCategoryMostOfWhoseTasksStandHigherComesFirst()
-{
-   // Office has the first line, but most of its tasks stand below those of upkeep.
-   const auto groups = groupTasks(parseTasks(
-       "office: one\n"
-       "upkeep: two\n"
-       "upkeep: three\n"
-       "upkeep: four\n"
-       "office: five\n"
-       "office: six\n"
-   ), {});
-   QCOMPARE(groups[0].category, std::string("upkeep"));
-   QCOMPARE(groups[1].category, std::string("office"));
 }
 
 void TimelogTests::aNewTaskJoinsTheOthersOfItsCategory()
@@ -1036,7 +1014,7 @@ void TimelogTests::aGoalPutOffForLaterKeepsItsTasks()
 
    QVERIFY(setGoalLater(files, "tasks.txt", 1, true));
    QCOMPARE(read(), std::string("goal: later: office: first\noffice: one\n2026-11-02 09:00 goal: office: second\noffice: two\n"));
-   const auto groups = groupTasks(readTasks(path), {});
+   const auto groups = groupTasks(readTasks(path));
    QVERIFY(groups[0].goals[0].goal.later);
    QCOMPARE(groups[0].goals[0].tasks[0].text, std::string("office: one"));
    QVERIFY(!groups[0].goals[1].goal.later);

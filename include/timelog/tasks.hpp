@@ -61,8 +61,6 @@ struct TaskGroup
 {
    // The first tag as the first line under it writes it, and empty for the tasks with no tags.
    std::string category;
-   // True where the first tag is the first word of an event happening now.
-   bool now = false;
    // The tasks that belong to no goal, in the order of the file.
    std::vector<Task> loose;
    std::vector<TaskGoal> goals;
@@ -75,13 +73,9 @@ std::vector<Task> readTasks(const std::string &path);
 std::vector<std::string> taskTags(const std::string &text);
 std::string taskEntry(const std::string &text);
 
-// The tasks and goals under their first tag.
-//
-// A group that matches one of the given words comes first. A first tag matches a word when the
-// two are the same apart from case. Otherwise one group comes before another when, on average,
-// its lines stand higher in the file, so a group most of whose lines are written above those of
-// another is listed above it.
-std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks, const std::vector<std::string> &nowWords);
+// The tasks and goals under their first tag, with the first tags in alphabetical order apart from
+// case.
+std::vector<TaskGroup> groupTasks(const std::vector<Task> &tasks);
 
 // Marks the task on that line as done, closed at the time given, or as open again.
 bool setTaskDone(Files &files, const std::string &name, int line, bool done, const std::string &closed = std::string());

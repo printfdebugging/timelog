@@ -3,10 +3,8 @@
 // tasks that belong to no goal stand straight under the heading, ahead of the goals, among those for
 // now only. A heading with nothing under it on this page is left out.
 //
-// A first tag that is the first word of an event going on now stands at the top. Otherwise a
-// heading stands above another when its lines, on average, stand higher in the file. Ticking a task
-// marks it done in the file and logs it as an entry stamped now. Ticking a goal closes it and logs
-// nothing. A task under any heading can be ticked or unticked, whichever is on top.
+// The headings stand in alphabetical order. Ticking a task marks it done in the file and logs it
+// as an entry stamped now. Ticking a goal closes it and logs nothing. A task under any heading can be ticked or unticked, whichever is on top.
 //
 // A new task is typed in the field at the top as tags and a task, with the same completion the tag
 // of an entry has, and goes to the end of the first open goal of its first tag on this page. A new goal is typed
@@ -49,7 +47,6 @@ Rectangle {
          kind: "",
          name: "",
          tags: "",
-         now: false,
          open: 0,
          depth: 0,
          line: 0,
@@ -92,7 +89,6 @@ Rectangle {
             kind: "heading",
             name: group.category.length > 0 ? group.category : "untagged",
             tags: group.category,
-            now: group.now,
             open: open
          });
          pushTasks(loose, 1, "tasks/" + groupAt);
