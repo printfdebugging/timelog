@@ -49,6 +49,7 @@ release:
 
 test: debug
 	./build/Debug/bin/timelog-tests
+	QT_QPA_PLATFORM=offscreen ./build/Debug/bin/timelog-qmltests
 
 # An install adds to a bundle and never takes files out of it, so the old bundle goes first.
 install: release

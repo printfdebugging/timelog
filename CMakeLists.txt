@@ -18,7 +18,7 @@ if(CCACHE_PROGRAM)
    set(CMAKE_CXX_COMPILER_LAUNCHER "ccache")
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 Test)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickTest Test)
 qt_standard_project_setup(REQUIRES 6.5)
 
 add_subdirectory(vendor/tomlplusplus)
@@ -166,6 +166,19 @@ target_compile_definitions(timelog-tests PRIVATE
    TIMELOG_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
 )
 add_test(NAME timelog-tests COMMAND timelog-tests)
+
+# The pages of the window, each case run against a log of its own. They draw off screen, so they
+# need no display either.
+qt_add_executable(timelog-qmltests tests/qml/main.cpp)
+target_link_libraries(timelog-qmltests PRIVATE
+   timelog-flags timelog-core timelog-models timelog-modelsplugin
+   Qt6::Quick Qt6::QuickControls2 Qt6::QuickTest
+)
+target_compile_definitions(timelog-qmltests PRIVATE
+   QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/qml"
+)
+add_test(NAME timelog-qmltests COMMAND timelog-qmltests)
+set_tests_properties(timelog-qmltests PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
    set(CLANGD_COMPLETION_HEADER_INSERTION Never)
