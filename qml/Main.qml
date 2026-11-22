@@ -1,5 +1,5 @@
-// The window: the goals for now, the goals for later, the timesheet with the row that writes an
-// entry, or the stats, one at a time under a strip of tabs, and the panels that open over them.
+// The window: the tasks, the timesheet with the row that writes an entry, or the stats, one at a
+// time under a strip of tabs, and the panels that open over them.
 
 import QtQuick
 import QtQuick.Controls
@@ -9,8 +9,8 @@ ApplicationWindow {
    id: window
 
    property alias controller: sheet.controller
-   // Which page is on show: "now", "later", "timesheet" or "stats".
-   property string page: "now"
+   // Which page is on show: "tasks", "timesheet" or "stats".
+   property string page: "tasks"
 
    width: 1680
    height: 1000
@@ -152,8 +152,8 @@ ApplicationWindow {
             if (log.submission.outcome.length > 0)
                return log.submission.outcome;
             if (window.page !== "timesheet")
-               return "1 now   2 later   3 timesheet   4 stats   a write   c configure   r reload   q quit";
-            return "1 now   2 later   3 timesheet   4 stats   a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
+               return "1 tasks   2 timesheet   3 stats   a write   c configure   r reload   q quit";
+            return "1 tasks   2 timesheet   3 stats   a write   j k move   space open a week   e change the words   s report   c configure   r reload   q quit";
          }
          color: {
             if (log.error.length > 0)
@@ -179,7 +179,7 @@ ApplicationWindow {
       anchors.fill: parent
       focus: true
 
-      // The two task pages, the timesheet and the stats take turns at the room under the tabs.
+      // The tasks, the timesheet and the stats take turns at the room under the tabs.
       Row {
          id: tabs
 
@@ -190,7 +190,7 @@ ApplicationWindow {
          spacing: 24
 
          Repeater {
-            model: [{ name: "now", key: "1" }, { name: "later", key: "2" }, { name: "timesheet", key: "3" }, { name: "stats", key: "4" }]
+            model: [{ name: "tasks", key: "1" }, { name: "timesheet", key: "2" }, { name: "stats", key: "3" }]
 
             Item {
                id: tab
@@ -269,26 +269,19 @@ ApplicationWindow {
       }
 
       // A ticked task is logged as done now, under its own tags.
-      Repeater {
-         model: ["now", "later"]
+      TaskPane {
+         anchors.left: parent.left
+         anchors.right: parent.right
+         anchors.top: underTabs.bottom
+         anchors.bottom: parent.bottom
+         visible: window.page === "tasks"
+         controller: log
+         planner: log.planner
 
-         TaskPane {
-            required property string modelData
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: underTabs.bottom
-            anchors.bottom: parent.bottom
-            visible: window.page === modelData
-            later: modelData === "later"
-            controller: log
-            planner: log.planner
-
-            onTicked: function (text) {
-               sheet.write(text);
-            }
-            onFinished: keys.forceActiveFocus()
+         onTicked: function (text) {
+            sheet.write(text);
          }
+         onFinished: keys.forceActiveFocus()
       }
 
       Keys.onPressed: function (event) {
@@ -299,15 +292,12 @@ ApplicationWindow {
 
          switch (event.key) {
          case Qt.Key_1:
-            window.page = "now";
+            window.page = "tasks";
             break;
          case Qt.Key_2:
-            window.page = "later";
-            break;
-         case Qt.Key_3:
             window.page = "timesheet";
             break;
-         case Qt.Key_4:
+         case Qt.Key_3:
             window.page = "stats";
             break;
          case Qt.Key_C:

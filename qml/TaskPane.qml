@@ -1,14 +1,14 @@
-// The goals of tasks.txt that are for now, or those put off for later, as an outline, one row of text each: the first tag of a task is a heading,
+// The goals of tasks.txt as an outline, one row of text each: the first tag of a task is a heading,
 // the goals of that tag stand under it, and the tasks of each goal are set in under the goal. The
-// tasks that belong to no goal stand straight under the heading, ahead of the goals, among those for
-// now only. A heading with nothing under it on this page is left out.
+// tasks that belong to no goal stand straight under the heading, ahead of the goals. A heading with
+// nothing under it is left out.
 //
-// The headings stand in alphabetical order, and each is folded until it is clicked open. Ticking a
-// task marks it done in the file and logs it as an entry stamped now. Ticking a goal closes it and
+// The headings stand in alphabetical order, and each is open until it is clicked to fold it. Ticking
+// a task marks it done in the file and logs it as an entry stamped now. Ticking a goal closes it and
 // logs nothing. A task under any heading can be ticked or unticked, whichever is on top.
 //
 // A new task is typed in the field at the top as tags and a task, with the same completion the tag
-// of an entry has, and goes to the end of the first open goal of its first tag on this page. A new goal is typed
+// of an entry has, and goes to the end of the first open goal of its first tag. A new goal is typed
 // in the field under it and goes after the last goal of its first tag. The plus beside a heading
 // starts the task field with its tags. A double click on a task or a goal opens its whole line for
 // changing in place.
@@ -25,14 +25,12 @@ Rectangle {
 
    required property Controller controller
    required property Planner planner
-   // Whether the page holds the goals put off for later.
-   property bool later: false
 
    // The rows as they were last laid out, as text, so a refresh that changes nothing leaves the
    // list where it was scrolled to and a task open for changing as it is.
    property string shown: ""
-   // The first tags of the headings that are open, in lower case, each mapped to true.
-   property var unfolded: ({})
+   // The first tags of the headings that are folded, in lower case, each mapped to true.
+   property var folded: ({})
 
    // A task was ticked, and here is the whole of it.
    signal ticked(string text)
@@ -82,14 +80,14 @@ Rectangle {
       };
       for (let groupAt = 0; groupAt < pane.planner.groups.length; groupAt++) {
          const group = pane.planner.groups[groupAt];
-         const loose = pane.later ? [] : group.loose;
-         const goals = group.goals.filter(goal => goal.later === pane.later);
+         const loose = group.loose;
+         const goals = group.goals;
          if (loose.length === 0 && goals.length === 0)
             continue;
          let open = loose.filter(task => !task.done).length;
          for (let goalAt = 0; goalAt < goals.length; goalAt++)
             open += goals[goalAt].tasks.filter(task => !task.done).length;
-         const folded = !pane.unfolded[group.category.toLowerCase()];
+         const folded = pane.folded[group.category.toLowerCase()] === true;
          push({
             kind: "heading",
             name: group.category.length > 0 ? group.category : "untagged",
@@ -124,10 +122,10 @@ Rectangle {
       list.show(rows);
    }
 
-   function unfold(tags, open) {
-      const unfolded = Object.assign({}, pane.unfolded);
-      unfolded[tags.toLowerCase()] = open;
-      pane.unfolded = unfolded;
+   function fold(tags, folded) {
+      const all = Object.assign({}, pane.folded);
+      all[tags.toLowerCase()] = folded;
+      pane.folded = all;
       pane.layOut();
    }
 
@@ -136,11 +134,11 @@ Rectangle {
       // A new task opens the heading of its first tag, so it is in sight once it is written.
       const tagged = words.indexOf(": ");
       if (words.length > 0)
-         pane.unfold(tagged < 0 ? "" : words.substring(0, tagged), true);
+         pane.fold(tagged < 0 ? "" : words.substring(0, tagged), false);
       if (words.length > 0 && goal)
-         pane.planner.addGoal(words, pane.later);
+         pane.planner.addGoal(words, false);
       else if (words.length > 0)
-         pane.planner.add(words, pane.later);
+         pane.planner.add(words, false);
       field.text = "";
       pane.finished();
    }
@@ -222,6 +220,7 @@ Rectangle {
    TaskList {
       id: list
 
+      objectName: "taskList"
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: goalAdder.bottom
@@ -232,7 +231,6 @@ Rectangle {
       anchors.leftMargin: 6
       anchors.rightMargin: 6
       freeTasks: true
-      shelf: pane.later ? "now" : "later"
 
       onTicked: function (text, goal) {
          pane.tick(text, goal);
@@ -241,7 +239,7 @@ Rectangle {
          pane.mark(line, done, goal);
       }
       onToggled: function (tags) {
-         pane.unfold(tags, !pane.unfolded[tags.toLowerCase()]);
+         pane.fold(tags, pane.folded[tags.toLowerCase()] !== true);
       }
       onStartTask: function (tags) {
          pane.addUnder(tags);
@@ -255,9 +253,6 @@ Rectangle {
       }
       onPlaced: function (line, anchor, after) {
          pane.planner.moveTask(line, anchor, after);
-      }
-      onShelved: function (line) {
-         pane.planner.setLater(line, !pane.later);
       }
       onRemoved: function (line) {
          pane.planner.remove(line);
