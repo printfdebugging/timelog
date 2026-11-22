@@ -129,6 +129,7 @@ class TimelogTests : public QObject
    void aDoneLineKeepsTheTimeItWasClosed();
    void aLineKeepsTheTimeItWasWritten();
    void theSourceChosenOnceIsReadBackNextTime();
+   void aFolderIsSyncedUnlessTheSourceSaysNot();
 
    void aLineWrittenOnOneMachineReachesTheOther();
    void linesAddedOnTwoMachinesAtOnceAreBothKept();
@@ -1139,6 +1140,24 @@ void TimelogTests::theSourceChosenOnceIsReadBackNextTime()
    QVERIFY(writeSource(path, { "", "/home/me/logs" }));
    QCOMPARE(readSource(path).directory, std::string("/home/me/logs"));
    QVERIFY(readSource(path).server.empty());
+}
+
+void TimelogTests::aFolderIsSyncedUnlessTheSourceSaysNot()
+{
+   QTemporaryDir room;
+   const std::string path = room.filePath("timelog/config.toml").toStdString();
+
+   // A file written before there was a choice says nothing, and the folder is synced.
+   QVERIFY(writeSource(path, { "", "/home/me/logs" }));
+   std::ofstream(path, std::ios::trunc) << "directory = \"/home/me/logs\"\n";
+   QVERIFY(readSource(path).sync);
+
+   QVERIFY(writeSource(path, { "", "/home/me/logs", false }));
+   QVERIFY(!readSource(path).sync);
+   QCOMPARE(readSource(path).directory, std::string("/home/me/logs"));
+
+   QVERIFY(writeSource(path, { "", "/home/me/logs", true }));
+   QVERIFY(readSource(path).sync);
 }
 
 namespace

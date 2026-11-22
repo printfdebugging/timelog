@@ -42,7 +42,7 @@ void Controller::open(const QString &directory)
 {
    if (theRepository) theRepository->disconnect(this);
    theRepository.reset();
-   if (directory.isEmpty() || !Repository::isCheckout(directory))
+   if (directory.isEmpty() || !theSource.sync || !Repository::isCheckout(directory))
    {
       theStore = Store(directory.toStdString());
       return;
@@ -86,12 +86,12 @@ QString Controller::useServer(const QString &address)
    return QString();
 }
 
-QString Controller::useDirectory(const QString &path)
+QString Controller::useDirectory(const QString &path, bool sync)
 {
    const QString directory = QDir::cleanPath(path.trimmed().startsWith("~") ? QDir::homePath() + path.trimmed().mid(1) : path.trimmed());
    if (directory.isEmpty()) return "type the path of the directory";
    if (!QFileInfo(directory).isDir()) return "there is no directory at " + directory;
-   const Source source { std::string(), directory.toStdString() };
+   const Source source { std::string(), directory.toStdString(), sync };
    if (!writeSource(sourcePath(), source)) return "cannot write " + QString::fromStdString(sourcePath());
    theSource = source;
    if (theMirror) theMirror->disconnect(this);

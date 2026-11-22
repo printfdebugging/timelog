@@ -2,7 +2,8 @@
 // draw. No arithmetic of its own lives here.
 //
 // The files are those of the directory last chosen in the window, kept in step with its upstream
-// where it is a git checkout, or those of the server last chosen there, held in memory.
+// where it is a git checkout and syncing was left on, or those of the server last chosen there,
+// held in memory.
 
 #pragma once
 
@@ -39,6 +40,8 @@ class Controller : public QObject
    // server answered the last request, or the directory holds a configuration that reads.
    Q_PROPERTY(QString server READ server NOTIFY changed)
    Q_PROPERTY(QString chosenDirectory READ chosenDirectory NOTIFY changed)
+   // Whether the directory chosen is kept in step with its upstream where it is a git checkout.
+   Q_PROPERTY(bool autoSync READ autoSync NOTIFY changed)
    Q_PROPERTY(bool reachable READ reachable NOTIFY changed)
    Q_PROPERTY(QString today READ today NOTIFY changed)
    Q_PROPERTY(QString error READ error NOTIFY changed)
@@ -71,6 +74,10 @@ class Controller : public QObject
    {
       return QString::fromStdString(theSource.directory);
    }
+   bool autoSync() const
+   {
+      return theSource.sync;
+   }
    bool reachable() const;
    QString today() const;
    QString error() const;
@@ -95,11 +102,12 @@ class Controller : public QObject
    // Reads the three files again and fills the models.
    Q_INVOKABLE void reload();
 
-   // Reads the log from that server, or from that directory, from now on and at every start. The
+   // Reads the log from that server, or from that directory, from now on and at every start. A
+   // directory that is a git checkout is kept in step with its upstream where sync is true. The
    // answer is empty where it worked, and says what went wrong where it did not, in which case
    // nothing changes.
    Q_INVOKABLE QString useServer(const QString &address);
-   Q_INVOKABLE QString useDirectory(const QString &path);
+   Q_INVOKABLE QString useDirectory(const QString &path, bool sync = true);
 
    // Writes an entry with the time now, which closes whatever was being done since the line above
    // it in the log.

@@ -1,6 +1,9 @@
 // Where the log is, asked for once: the address of a timelog server, or a directory on this machine
 // that holds the files. What is chosen is kept, so the window starts there every time after. It is
 // opened again from the mark in the strip along the top, with the choice as it stands.
+//
+// The box under the folder says whether a folder that is a git clone is kept in step with its
+// upstream. It is taken with the folder when the folder is opened.
 
 import QtQuick
 import QtQuick.Controls
@@ -16,6 +19,7 @@ Rectangle {
    property bool asked: false
    readonly property TextField server: serverChoice.field
    readonly property TextField directory: directoryChoice.field
+   readonly property CheckBox sync: syncChoice
 
    color: Ink.panel
    border.width: 1
@@ -31,7 +35,7 @@ Rectangle {
    }
 
    function useDirectory() {
-      panel.trouble = panel.controller.useDirectory(panel.directory.text);
+      panel.trouble = panel.controller.useDirectory(panel.directory.text, panel.sync.checked);
       if (panel.trouble.length === 0)
          panel.leave();
    }
@@ -39,6 +43,7 @@ Rectangle {
    function ask() {
       panel.server.text = panel.controller.server;
       panel.directory.text = panel.controller.chosenDirectory;
+      panel.sync.checked = panel.controller.autoSync;
       panel.trouble = "";
       panel.asked = true;
    }
@@ -174,6 +179,32 @@ Rectangle {
          hint: "~/logs, holding config.toml and log.txt"
          action: "Open"
          onChosen: panel.useDirectory()
+      }
+
+      // Set in under the folder field, where the field itself starts.
+      CheckBox {
+         id: syncChoice
+
+         objectName: "autoSync"
+         x: 72 + 12
+         // It shows the setting as it stands each time the panel opens, and a click changes only
+         // the box until the folder is opened.
+         checked: panel.controller.autoSync
+         text: "auto sync: commit, push and pull a folder that is a git clone"
+         font.family: Ink.face
+         font.pixelSize: Ink.small
+         padding: 0
+         topPadding: -6
+
+         Keys.onPressed: function (event) {
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+               panel.useDirectory();
+               event.accepted = true;
+            } else if (event.key === Qt.Key_Escape) {
+               panel.leave();
+               event.accepted = true;
+            }
+         }
       }
 
       Label {

@@ -38,6 +38,23 @@ was not kept.
 A report is sent from the machine the window runs on, through its own network, so the server
 does not need to reach the far end itself.
 
+## A directory that is a git clone
+
+A directory that is the top of a git clone can be shared through its upstream instead of a
+server. Every file the window writes is committed and pushed, and every ten seconds the upstream
+is fetched and what it holds is rebased under the commits made here. Lines two machines added to
+the end of `log.txt` at the same time are both kept. Any other file changed on both sides is left
+for you to settle with git.
+
+The box under the folder, **auto sync**, turns this off. It is kept as `sync` beside the
+directory, and a configuration without it syncs:
+
+    directory = "/home/me/logs"
+    sync = false
+
+With it off, the window reads and writes the files and never runs git, so committing, pulling and
+pushing are left to you.
+
 ## log.txt
 
 A line is a timestamp, a colon, a space, and the entry.
