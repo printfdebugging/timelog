@@ -180,6 +180,11 @@ target_compile_definitions(timelog-qmltests PRIVATE
 add_test(NAME timelog-qmltests COMMAND timelog-qmltests)
 set_tests_properties(timelog-qmltests PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
+# How long the steps from a log to the stats take on ten years of it. They are not run as tests,
+# since they only mean something in a release build.
+add_executable(timelog-bench tests/bench/main.cpp)
+target_link_libraries(timelog-bench PRIVATE timelog-flags timelog-core timelog-models Qt6::Test)
+
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
    set(CLANGD_COMPLETION_HEADER_INSERTION Never)
    set(CLANGD_DIAGNOSTICS_UNUSED_INCLUDES None)

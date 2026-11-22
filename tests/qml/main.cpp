@@ -1,6 +1,7 @@
 // The pages of the window, run against logs of their own. Each case writes the files it needs into
 // a directory of its own with the fixture below, and the controller it makes then reads them, the
-// way the window reads the directory chosen in it.
+// way the window reads the directory chosen in it. The cases in tests/qml run by default, and the
+// timings in tests/bench run when that directory is given with -input.
 //
 // The configuration directory of the user is a temporary one for the whole run, so the directory
 // a case chooses is never the one the window on this machine reads.
@@ -14,6 +15,7 @@
 #include <QTemporaryDir>
 #include <QtQuickTest>
 
+#include "../generated.hpp"
 #include "timelog/civil.hpp"
 #include "timelog/sheet.hpp"
 #include "timelog/source.hpp"
@@ -64,6 +66,16 @@ class Fixture : public QObject
    Q_INVOKABLE QString shift(const QString &date, int days) const
    {
       return QString::fromStdString(timelog::shiftDate(date.toStdString(), days));
+   }
+
+   // The configuration of the generated log, and that many years of the log up to today.
+   Q_INVOKABLE QString generatedConfig() const
+   {
+      return QString::fromStdString(timelog::generated::config());
+   }
+   Q_INVOKABLE QString generatedLog(int years) const
+   {
+      return QString::fromStdString(timelog::generated::log(years, timelog::Store::todayString()));
    }
 
    // The whole of a file, and empty where there is none.

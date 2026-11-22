@@ -51,6 +51,12 @@ test: debug
 	./build/Debug/bin/timelog-tests
 	QT_QPA_PLATFORM=offscreen ./build/Debug/bin/timelog-qmltests
 
+# The timings of ten years of log, in a release build, since the sanitizers of the debug build
+# slow some steps far more than others.
+bench: release
+	./build/Release/bin/timelog-bench
+	QT_QPA_PLATFORM=offscreen ./build/Release/bin/timelog-qmltests -input tests/bench
+
 # An install adds to a bundle and never takes files out of it, so the old bundle goes first.
 install: release
 ifeq ($(shell uname -s),Darwin)
