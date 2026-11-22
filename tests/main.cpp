@@ -99,6 +99,7 @@ class TimelogTests : public QObject
    void aWeekGathersItsMinutesUnderTheFirstPieceOfEachChain();
    void aDayGathersOnlyItsOwnMinutes();
    void eachTagIsCountedWeekByWeek();
+   void aCategoryIsSplitByTheLastPieceOfItsTags();
 
    void aServerIsNamedForACategory();
    void aServerIsMarkedForSubmitting();
@@ -477,6 +478,42 @@ void TimelogTests::eachTagIsCountedWeekByWeek()
       QCOMPARE(row.minutes.front(), 0);
       QCOMPARE(row.entries.front(), 0);
    }
+}
+
+void TimelogTests::aCategoryIsSplitByTheLastPieceOfItsTags()
+{
+   const std::vector<std::string> tags = { "admin: foo: bar: baz", "admin: mail", "office" };
+   const std::vector<Entry> entries = parseEntries(
+       "2026-09-21 09:00 +0530: start\n"
+       "2026-09-21 10:00 +0530: admin: foo: bar: baz: filed the claims\n"
+       "2026-09-21 10:30 +0530: admin: mail: answered\n"
+       "2026-09-21 12:30 +0530: admin: foo: bar: baz: more claims\n"
+       "2026-09-21 13:00 +0530: admin: a call\n"
+   );
+   const std::vector<std::string> mondays = weeksOfYear(2026);
+   const auto at = static_cast<size_t>(std::find(mondays.begin(), mondays.end(), "2026-09-21") - mondays.begin());
+
+   const std::vector<TagWeeks> rows = tagWeeks(sheetOf(entries, tags), tags, mondays);
+   QCOMPARE(static_cast<int>(rows.size()), 2);
+   QCOMPARE(rows[0].name, std::string("admin"));
+
+   // The last piece of the tag names the part, the largest first, and an entry no tag covers
+   // counts under the name of its category. Equal parts stand in alphabetical order.
+   const std::vector<TagWeeks> &parts = rows[0].parts;
+   QCOMPARE(static_cast<int>(parts.size()), 3);
+   QCOMPARE(parts[0].name, std::string("baz"));
+   QCOMPARE(parts[0].minutes[at], 180);
+   QCOMPARE(parts[0].entries[at], 2);
+   QCOMPARE(parts[1].name, std::string("admin"));
+   QCOMPARE(parts[1].minutes[at], 30);
+   QCOMPARE(parts[2].name, std::string("mail"));
+   QCOMPARE(parts[2].minutes[at], 30);
+
+   // The parts add up to their category, and a category nothing was logged under has none.
+   int whole = 0;
+   for (const auto &part : parts) whole += part.minutes[at];
+   QCOMPARE(whole, rows[0].minutes[at]);
+   QVERIFY(rows[1].parts.empty());
 }
 
 void TimelogTests::aServerIsMarkedForSubmitting()

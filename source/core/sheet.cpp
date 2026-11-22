@@ -5,7 +5,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <map>
-#include <set>
+#include <numeric>
+#include <string_view>
 #include <utility>
 
 namespace timelog
@@ -78,11 +79,26 @@ std::vector<TagWeeks> tagWeeks(const std::vector<SheetWeek> &weeks, const std::v
       return std::find_if(found.begin(), found.end(), [&name](const TagWeeks &one)
                           { return one.name == name; });
    };
+   // The place of the part in the parts of the row, made where the row has none of that name.
+   const auto partOf = [&mondays](TagWeeks &row, std::string_view name)
+   {
+      const auto held = std::find_if(row.parts.begin(), row.parts.end(), [&name](const TagWeeks &one)
+                                     { return one.name == name; });
+      if (held != row.parts.end()) return static_cast<size_t>(held - row.parts.begin());
+      row.parts.push_back(TagWeeks { std::string(name), std::vector<int>(mondays.size(), 0), std::vector<int>(mondays.size(), 0), {} });
+      return row.parts.size() - 1;
+   };
+   // How many different lines of log.txt are held.
+   const auto distinct = [](std::vector<int> &lines)
+   {
+      std::sort(lines.begin(), lines.end());
+      return static_cast<int>(std::unique(lines.begin(), lines.end()) - lines.begin());
+   };
 
    for (const auto &tag : tags)
    {
       const std::string category = categoryOf(tag);
-      if (rowOf(category) == found.end()) found.push_back(TagWeeks { category, std::vector<int>(mondays.size(), 0), std::vector<int>(mondays.size(), 0) });
+      if (rowOf(category) == found.end()) found.push_back(TagWeeks { category, std::vector<int>(mondays.size(), 0), std::vector<int>(mondays.size(), 0), {} });
    }
 
    for (const auto &week : weeks)
@@ -91,20 +107,45 @@ std::vector<TagWeeks> tagWeeks(const std::vector<SheetWeek> &weeks, const std::v
       if (column == mondays.end()) continue;
       const auto at = static_cast<size_t>(column - mondays.begin());
 
-      // The lines of log.txt each row took entries from, so the two halves of an entry that ran
-      // through midnight are one entry.
-      std::vector<std::set<int>> lines(found.size());
+      // The lines of log.txt each row and each of its parts took entries from, so the two halves
+      // of an entry that ran through midnight are one entry. The lines of a part stand at the
+      // place the part has in its row.
+      std::vector<std::vector<int>> lines(found.size());
+      std::vector<std::vector<std::vector<int>>> partLines(found.size());
       for (const auto &day : week.days)
       {
          for (const auto &entry : day.entries)
          {
-            const auto row = rowOf(categoryOf(entry.tag.empty() ? entry.description : entry.tag));
+            const std::string category = categoryOf(entry.tag.empty() ? entry.description : entry.tag);
+            const auto row = rowOf(category);
             if (row == found.end()) continue;
+            const auto index = static_cast<size_t>(row - found.begin());
             row->minutes[at] += entry.minutes;
-            lines[static_cast<size_t>(row - found.begin())].insert(entry.line);
+            lines[index].push_back(entry.line);
+
+            const std::string_view chain = entry.tag.empty() ? std::string_view(category) : std::string_view(entry.tag);
+            const auto last = chain.rfind(": ");
+            const size_t part = partOf(*row, last == std::string_view::npos ? chain : chain.substr(last + 2));
+            row->parts[part].minutes[at] += entry.minutes;
+            if (partLines[index].size() <= part) partLines[index].resize(part + 1);
+            partLines[index][part].push_back(entry.line);
          }
       }
-      for (size_t row = 0; row < found.size(); ++row) found[row].entries[at] = static_cast<int>(lines[row].size());
+      for (size_t row = 0; row < found.size(); ++row)
+      {
+         found[row].entries[at] = distinct(lines[row]);
+         for (size_t part = 0; part < partLines[row].size(); ++part) found[row].parts[part].entries[at] = distinct(partLines[row][part]);
+      }
+   }
+
+   for (auto &row : found)
+   {
+      std::vector<std::pair<int, TagWeeks>> totalled;
+      for (auto &part : row.parts) totalled.emplace_back(std::accumulate(part.minutes.begin(), part.minutes.end(), 0), std::move(part));
+      std::sort(totalled.begin(), totalled.end(), [](const auto &one, const auto &other)
+                { return one.first != other.first ? one.first > other.first : one.second.name < other.second.name; });
+      row.parts.clear();
+      for (auto &one : totalled) row.parts.push_back(std::move(one.second));
    }
 
    return found;

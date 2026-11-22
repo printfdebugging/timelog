@@ -33,9 +33,11 @@ class SheetModel : public QAbstractListModel
    Q_PROPERTY(int count READ rowCount NOTIFY changed)
    // Each configured category over the weeks of this year, a week at a time. "weeks" holds one
    // map a week, oldest first, with "month" naming the month on the first week of each. "rows"
-   // holds one map a category, with its "name" and a "cells" list that runs alongside "weeks". A
-   // cell holds its hours as "text", empty on a week still to come, what it came to against the
-   // longest week of its row as "share", from nought to one, and a "tip".
+   // holds one map a category, with its "name", a "cells" list that runs alongside "weeks", the
+   // hours of the whole year as "total" with a "totalTip", and how many "parts" it has, which are
+   // the last pieces of the tags its entries were filed under. A cell holds its hours as "text",
+   // empty on a week still to come, what it came to against the longest week of its row as
+   // "share", from nought to one, and a "tip".
    Q_PROPERTY(QVariantMap tagsByWeek READ tagsByWeek NOTIFY changed)
 
    public:
@@ -93,6 +95,10 @@ class SheetModel : public QAbstractListModel
    Q_INVOKABLE QVariantList totalsOfLog() const;
 
    QVariantMap tagsByWeek() const;
+
+   // The parts of the category, each a map of the kind a category is in tagsByWeek, the largest
+   // total first. A category nothing was logged under this year has none.
+   Q_INVOKABLE QVariantList partsOf(const QString &category) const;
 
    // The stretch the row covers, as the first and the last day of it. A row of neither kind
    // covers nothing, and both come back empty.

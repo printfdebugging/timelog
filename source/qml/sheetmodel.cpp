@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 
 namespace timelog
 {
@@ -37,6 +38,40 @@ QString hoursText(int minutes)
    if (minutes == 0) return "-";
    const long hours = std::lround(minutes / 60.0);
    return hours == 0 ? QString(".") : QString::number(hours);
+}
+
+// A row of the stats table: the name, a cell for each of the weeks named by their Mondays, and
+// the total of the year.
+QVariantMap tableRowOf(const TagWeeks &tag, const std::vector<std::string> &mondays, const std::string &today)
+{
+   const int longest = *std::max_element(tag.minutes.begin(), tag.minutes.end());
+
+   QVariantList cells;
+   for (size_t at = 0; at < mondays.size(); ++at)
+   {
+      const int minutes = tag.minutes[at];
+      const int entries = tag.entries[at];
+
+      // A week that has not started yet is left blank.
+      QVariantMap cell;
+      cell["text"] = mondays[at] > today ? QString() : hoursText(minutes);
+      cell["share"] = longest > 0 ? static_cast<double>(minutes) / longest : 0.0;
+      cell["tip"] = QString("week %1, %2, %3 %4")
+                        .arg(weekNumber(mondays[at]))
+                        .arg(QString::fromStdString(durationText(minutes)))
+                        .arg(entries)
+                        .arg(entries == 1 ? "entry" : "entries");
+      cells.append(cell);
+   }
+
+   const int total = std::accumulate(tag.minutes.begin(), tag.minutes.end(), 0);
+
+   QVariantMap row;
+   row["name"] = QString::fromStdString(tag.name);
+   row["cells"] = cells;
+   row["total"] = hoursText(total);
+   row["totalTip"] = QString("the year, %1").arg(QString::fromStdString(durationText(total)));
+   return row;
 }
 
 }  // namespace
@@ -249,7 +284,8 @@ QVariantList SheetModel::totalsOf(int row) const
    if (asked.kind == DayRow)
    {
       const std::string date = asked.first.toStdString();
-      std::erase_if(days, [&date](const SheetDay &one) { return one.date != date; });
+      std::erase_if(days, [&date](const SheetDay &one)
+                    { return one.date != date; });
    }
 
    return linesOf(days);
@@ -287,33 +323,28 @@ QVariantMap SheetModel::tagsByWeek() const
    QVariantList rows;
    for (const auto &tag : tagWeeks(theWeeks, theTags, mondays))
    {
-      const int longest = *std::max_element(tag.minutes.begin(), tag.minutes.end());
-
-      QVariantList cells;
-      for (size_t at = 0; at < mondays.size(); ++at)
-      {
-         const int minutes = tag.minutes[at];
-         const int entries = tag.entries[at];
-
-         // A week that has not started yet is left blank.
-         QVariantMap cell;
-         cell["text"] = mondays[at] > today ? QString() : hoursText(minutes);
-         cell["share"] = longest > 0 ? static_cast<double>(minutes) / longest : 0.0;
-         cell["tip"] = QString("week %1, %2, %3 %4")
-                          .arg(weekNumber(mondays[at]))
-                          .arg(QString::fromStdString(durationText(minutes)))
-                          .arg(entries)
-                          .arg(entries == 1 ? "entry" : "entries");
-         cells.append(cell);
-      }
-
-      QVariantMap row;
-      row["name"] = QString::fromStdString(tag.name);
-      row["cells"] = cells;
+      QVariantMap row = tableRowOf(tag, mondays, today);
+      row["parts"] = static_cast<int>(tag.parts.size());
       rows.append(row);
    }
 
    return { { "weeks", weeks }, { "rows", rows } };
+}
+
+QVariantList SheetModel::partsOf(const QString &category) const
+{
+   const std::string today = Store::todayString();
+   int year = 0, month = 0, day = 0;
+   splitDate(today, &year, &month, &day);
+   const std::vector<std::string> mondays = weeksOfYear(year);
+
+   QVariantList parts;
+   for (const auto &tag : tagWeeks(theWeeks, theTags, mondays))
+   {
+      if (tag.name != category.toStdString()) continue;
+      for (const auto &part : tag.parts) parts.append(tableRowOf(part, mondays, today));
+   }
+   return parts;
 }
 
 int SheetModel::lineOf(int row) const

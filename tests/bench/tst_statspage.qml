@@ -29,9 +29,23 @@ TestCase {
       }
    }
 
+   // A page made once, for the timings of what happens on a page already made.
+   property var made: null
+
    function initTestCase() {
       const directory = fixture.start(fixture.generatedConfig(), fixture.generatedLog(10), "");
       compare(controller.useDirectory(directory), "");
+      testCase.made = pageMaker.createObject(testCase, { sheet: controller.sheet });
+   }
+
+   function cleanupTestCase() {
+      testCase.made.destroy();
+   }
+
+   // A category of the generated log has seven parts: its six tags and the entries under none.
+   function benchmark_openingAndClosingACategory() {
+      testCase.made.toggle("admin");
+      testCase.made.toggle("admin");
    }
 
    function benchmark_makingThePage() {

@@ -74,6 +74,11 @@ struct TagWeeks
    // midnight counts once.
    std::vector<int> minutes;
    std::vector<int> entries;
+   // The same weeks split by the last piece of the tag an entry was filed under, so
+   // "admin: foo: bar: baz" counts under "baz". An entry no configured tag covers counts under the
+   // name of the category itself. Only the pieces something was logged under in those weeks are
+   // here, the largest total first, and each holds no parts of its own.
+   std::vector<TagWeeks> parts;
 };
 
 // The Mondays of the weeks of the year, oldest first. A week belongs to the year its Thursday
@@ -81,7 +86,7 @@ struct TagWeeks
 std::vector<std::string> weeksOfYear(int year);
 
 // What each configured category came to in each of the weeks named by their Mondays, in the order
-// the tags name the categories.
+// the tags name the categories, with the parts of each.
 std::vector<TagWeeks> tagWeeks(const std::vector<SheetWeek> &weeks, const std::vector<std::string> &tags, const std::vector<std::string> &mondays);
 
 // The tag an entry sits under and what is left of it once that tag has been taken off.
