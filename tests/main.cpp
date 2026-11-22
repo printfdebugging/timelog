@@ -133,6 +133,7 @@ class TimelogTests : public QObject
    void aLineWrittenOnOneMachineReachesTheOther();
    void linesAddedOnTwoMachinesAtOnceAreBothKept();
    void aMachineWithoutGitSaysSo();
+   void aFolderClosedDuringARoundLetsTheRoundEnd();
 };
 
 void TimelogTests::theFixtureIsReadable()
@@ -1226,6 +1227,25 @@ void TimelogTests::aMachineWithoutGitSaysSo()
    QTRY_VERIFY_WITH_TIMEOUT(first.trouble().contains("cannot run git"), 5000);
    qputenv("PATH", path);
    QVERIFY(!first.online());
+}
+
+void TimelogTests::aFolderClosedDuringARoundLetsTheRoundEnd()
+{
+   QTemporaryDir room;
+   shareALog(room);
+   QTest::failOnWarning(QRegularExpression("Destroyed while process"));
+
+   // The folder closes while the first round of keeping in step is still running git, with a
+   // line written that the round has not yet taken.
+   {
+      Repository first(room.filePath("first"));
+      first.start();
+      QVERIFY(first.write("log.txt", "2026-11-09 09:00 arrived\n2026-11-09 10:00 office: review\n"));
+   }
+
+   // The line is committed before the folder goes, and the checkout is left clean.
+   QVERIFY(git(room.filePath("first"), { "show", "HEAD:log.txt" }).contains("office: review"));
+   QCOMPARE(git(room.filePath("first"), { "status", "--porcelain" }).trimmed(), QString());
 }
 
 // A guiless main rather than an appless one, because the wire cases need an event loop to run

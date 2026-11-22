@@ -68,8 +68,12 @@ Repository::Repository(const QString &directory, QObject *parent)
 Repository::~Repository()
 {
    theClock.stop();
-   // A rebase cut short would leave the checkout half way through, so the command is let finish.
-   if (theGit.state() != QProcess::NotRunning) theGit.waitForFinished(limitMilliseconds);
+   // A rebase cut short would leave the checkout half way through, so the round under way is let
+   // run to its end. Each command that finishes here starts the next one of the round, up to the
+   // last, and a command that runs past the limit ends the wait.
+   while (theGit.state() != QProcess::NotRunning && theGit.waitForFinished(limitMilliseconds))
+   {
+   }
    theThen = nullptr;
    if (theWritten.isEmpty()) return;
 
