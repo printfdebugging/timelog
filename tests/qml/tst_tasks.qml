@@ -119,6 +119,17 @@ TestCase {
       verify(texts.indexOf("now") < 0);
    }
 
+   function test_fourTasksTickedInARowShareAnEntry() {
+      const directory = fixture.start("[tasks]\noffice = [\"cool\"]\n", "2026-11-09 09:00 +0000: arrived\n", "");
+      const controller = createTemporaryObject(controllerMaker, testCase);
+      for (const words of ["the tile cache", "the sidebar", "a review", "the docs"])
+         verify(controller.addTicked("office: cool: " + words));
+
+      const lines = fixture.read(directory + "/log.txt").trim().split("\n");
+      compare(lines.length, 2);
+      verify(lines[1].endsWith(": office: cool: the tile cache, the sidebar, a review, the docs"));
+   }
+
    function test_aNewTaskOpensTheFoldedHeadingItGoesUnder() {
       const pane = paneOver(testCase.tasks);
       mouseClick(rowAt(pane, 0), 60, rowAt(pane, 0).height / 2);

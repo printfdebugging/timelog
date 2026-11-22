@@ -92,7 +92,10 @@ heading, ahead of the headings under it. The first tags stand in alphabetical or
 case. Every heading starts open, and a click on it folds it until it is clicked again.
 
 Ticking a task marks its line done and logs it as an entry stamped now, with its tags and its
-words. The `+` beside a heading starts the field at the top with its tags, and tab there completes
+words. Tasks ticked together share an entry: a task ticked within a minute of the one before,
+under the same first tag, goes on the end of that entry after a comma, as
+`office: cool: the tile cache, the sidebar`. A task under other tags of the same first tag keeps
+them there, as `, lo: a crash`. The `+` beside a heading starts the field at the top with its tags, and tab there completes
 a tag and adds the `: ` after it. A double click on a task opens its whole line for changing in
 place.
 

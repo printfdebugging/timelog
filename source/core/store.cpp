@@ -111,6 +111,43 @@ bool Store::writeNow(const std::string &text)
    return write(text, stampNow());
 }
 
+int Store::writeTicked(const std::string &task, const std::string &stamp, int recent)
+{
+   if (!theFiles) return 0;
+   std::vector<std::string> lines = splitLines(theFiles->read("log.txt").value_or(std::string()));
+
+   // The tags of a task or an entry, which is everything before the last colon and space.
+   const auto tagsOf = [](const std::string &text)
+   {
+      const auto at = text.rfind(": ");
+      return at == std::string::npos ? std::string() : text.substr(0, at);
+   };
+
+   static const std::regex stamped(R"(^(\d{4}-\d{2}-\d{2} \d{2}:\d{2} [-+]\d{4}): (.*)$)");
+   std::smatch pieces;
+   const int last = static_cast<int>(lines.size());
+   if (last > 0 && std::regex_match(lines.back(), pieces, stamped))
+   {
+      const std::string held = pieces[2].str();
+      const bool together = pieces[1].str() == stamp || last == recent;
+      if (together && held.find("***") == std::string::npos && categoryOf(held) == categoryOf(task))
+      {
+         const std::string tags = tagsOf(task);
+         std::string added = task;
+         if (!tags.empty()) added = tags == tagsOf(held) ? task.substr(tags.size() + 2) : task.substr(task.find(": ") + 2);
+         lines.back() += ", " + added;
+         if (!theFiles->write("log.txt", joinLines(lines))) return 0;
+         reload();
+         return last;
+      }
+   }
+
+   lines.push_back(stamp + ": " + task);
+   if (!theFiles->write("log.txt", joinLines(lines))) return 0;
+   reload();
+   return static_cast<int>(lines.size());
+}
+
 bool Store::edit(int line, const std::string &text)
 {
    if (!theFiles) return false;

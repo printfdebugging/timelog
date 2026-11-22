@@ -31,9 +31,10 @@ Rectangle {
       tag.take();
    }
 
-   // Writes a whole entry, tags and words, stamped now, and leaves the fields as they are.
+   // Writes a ticked task, tags and words, stamped now, and leaves the fields as they are. A task
+   // ticked within a minute of the one before, under the same first tag, joins its entry.
    function log(entry) {
-      if (bar.controller.addEntry(entry))
+      if (bar.controller.addTicked(entry))
          bar.tick();
    }
 

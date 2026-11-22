@@ -172,6 +172,21 @@ bool Controller::addEntry(const QString &text)
    return true;
 }
 
+bool Controller::addTicked(const QString &text)
+{
+   const QString said = text.trimmed();
+   if (said.isEmpty()) return false;
+   // The stamps of the log hold no seconds, so how long ago the last tick was is kept here.
+   const int recent = theTicked.isValid() && theTicked.elapsed() < 60 * 1000 ? theTickedLine : 0;
+   const int line = theStore.writeTicked(said.toStdString(), Store::stampNow(), recent);
+   if (line == 0) return false;
+   theTickedLine = line;
+   theTicked.start();
+   refill(true);
+   emit changed();
+   return true;
+}
+
 bool Controller::editEntry(int line, const QString &text)
 {
    const QString said = text.trimmed();

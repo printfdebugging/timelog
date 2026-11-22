@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -112,6 +113,11 @@ class Controller : public QObject
    // Writes an entry with the time now, which closes whatever was being done since the line above
    // it in the log.
    Q_INVOKABLE bool addEntry(const QString &text);
+
+   // Writes a task that was ticked, stamped now. A task ticked within a minute of the one before,
+   // under the same first tag, goes on the end of the line that one went to, after a comma, so
+   // tasks ticked together share an entry rather than each measuring nothing.
+   Q_INVOKABLE bool addTicked(const QString &text);
    Q_INVOKABLE bool editEntry(int line, const QString &text);
 
    // Changes the words of the entry on that line, keeping the tag it was filed under. An entry
@@ -167,6 +173,10 @@ class Controller : public QObject
    std::unique_ptr<SheetModel> theSheet;
    std::unique_ptr<Submission> theSubmission;
    std::unique_ptr<Planner> thePlanner;
+   // The line of log.txt the last ticked task went to, and the time since it was ticked, which is
+   // not running until a task has been ticked.
+   int theTickedLine = 0;
+   QElapsedTimer theTicked;
 };
 
 }  // namespace timelog

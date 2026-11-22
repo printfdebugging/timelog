@@ -117,6 +117,8 @@ class TimelogTests : public QObject
    void writingAnEntryPutsItOnTheEndOfTheLog();
    void editingAnEntryLeavesItsStampAlone();
    void removingAnEntryGivesItsTimeToTheOneAfterIt();
+   void tasksTickedTogetherShareAnEntry();
+   void aTaskTickedApartOrUnderAnotherCategoryHasALineOfItsOwn();
 
    void tasksStandUnderTheirCategoryInAlphabeticalOrder();
    void theLastColonAndSpaceSeparateTheTagsFromTheTask();
@@ -819,6 +821,61 @@ void TimelogTests::writingAnEntryPutsItOnTheEndOfTheLog()
    QCOMPARE(last.text, std::string("office: cool: the tile cache"));
    QCOMPARE(last.date, std::string("2026-09-27"));
    QCOMPARE(endedAt(last), 12 * 60);
+}
+
+void TimelogTests::tasksTickedTogetherShareAnEntry()
+{
+   QTemporaryDir room;
+   QVERIFY(layOut(room));
+   Store store(room.path().toStdString());
+   store.reload();
+   const auto lastLine = [&room]
+   {
+      std::ifstream file(room.filePath("log.txt").toStdString());
+      std::string line, last;
+      while (std::getline(file, line))
+         if (!line.empty()) last = line;
+      return last;
+   };
+
+   const int first = store.writeTicked("office: cool: the tile cache", "2026-09-27 12:00 +0530", 0);
+   QVERIFY(first > 0);
+   const int before = static_cast<int>(store.entries().size());
+
+   // Ticked the same minute: the words go on the end of the line.
+   QCOMPARE(store.writeTicked("office: cool: the sidebar", "2026-09-27 12:00 +0530", 0), first);
+   // A minute later, but the line is named as the one just written.
+   QCOMPARE(store.writeTicked("office: cool: a review", "2026-09-27 12:01 +0530", first), first);
+   // Other tags under the same first one keep them, after the first tag.
+   QCOMPARE(store.writeTicked("office: lo: a crash", "2026-09-27 12:01 +0530", first), first);
+   QCOMPARE(lastLine(), std::string("2026-09-27 12:00 +0530: office: cool: the tile cache, the sidebar, a review, lo: a crash"));
+
+   // One entry holds them all, and it keeps the stretch the first tick measured.
+   QCOMPARE(static_cast<int>(store.entries().size()), before);
+   QCOMPARE(endedAt(store.entries().back()), 12 * 60);
+}
+
+void TimelogTests::aTaskTickedApartOrUnderAnotherCategoryHasALineOfItsOwn()
+{
+   QTemporaryDir room;
+   QVERIFY(layOut(room));
+   Store store(room.path().toStdString());
+   store.reload();
+
+   const int first = store.writeTicked("office: cool: the tile cache", "2026-09-27 12:00 +0530", 0);
+   // Another first tag, though ticked the same minute.
+   const int other = store.writeTicked("upkeep: food: lunch", "2026-09-27 12:00 +0530", first);
+   QCOMPARE(other, first + 1);
+   // The same first tag, but a minute later and with no recent line named.
+   const int later = store.writeTicked("upkeep: food: the dishes", "2026-09-27 12:01 +0530", 0);
+   QCOMPARE(later, other + 1);
+   // A recent line that is no longer the last one takes nothing.
+   const int dishes = store.writeTicked("upkeep: food: the dishes", "2026-09-27 12:02 +0530", other);
+   QCOMPARE(dishes, later + 1);
+
+   // A line held out of the totals takes nothing either.
+   QVERIFY(store.write("upkeep: *** stepped away", "2026-09-27 12:03 +0530"));
+   QCOMPARE(store.writeTicked("upkeep: food: lunch", "2026-09-27 12:03 +0530", dishes + 1), dishes + 2);
 }
 
 void TimelogTests::editingAnEntryLeavesItsStampAlone()

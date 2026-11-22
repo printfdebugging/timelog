@@ -56,6 +56,15 @@ class Store
    // The same with the stamp taken from the clock now.
    bool writeNow(const std::string &text);
 
+   // Writes a task that was ticked, tags and words, with the stamp given, and hands back the line
+   // of log.txt it went to, or zero where nothing could be written. A line of its own would
+   // measure nothing when the last line was written moments before, so where the last line is
+   // under the same first tag, and is stamped the same minute or is the line recent names, the
+   // task goes on its end after a comma instead. What goes there is the words of the task where
+   // the tags of the two are the same, and the task without its first tag where they are not. A
+   // line held out of the totals with three asterisks takes nothing.
+   int writeTicked(const std::string &task, const std::string &stamp, int recent);
+
    // Changes the words of the entry on that line of log.txt, leaving its stamp alone.
    bool edit(int line, const std::string &text);
 
