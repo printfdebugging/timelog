@@ -22,12 +22,11 @@ hold and which keys the window takes.
 ## Building
 
     ./tooling/dependencies.sh
-    make init
     make debug
     make test
 
-Qt 6.5 or later comes from the system. The one thing vendored is the TOML reader, which is a git
-submodule under `vendor/`.
+Qt 6.5 or later comes from the system. The one thing vendored is the TOML reader, a single header
+copied into `vendor/toml++/`, whose README says which version it is and how to update it.
 
 ## Installing
 

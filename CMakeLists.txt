@@ -21,7 +21,10 @@ endif()
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickTest Test)
 qt_standard_project_setup(REQUIRES 6.5)
 
-add_subdirectory(vendor/tomlplusplus)
+# The TOML reader is one header, kept in vendor/. It is included as a system header, so the
+# warnings of the code written here are not raised in it.
+add_library(tomlplusplus INTERFACE)
+target_include_directories(tomlplusplus SYSTEM INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/vendor)
 
 # The sanitizers go on everything, so a bad read anywhere is caught wherever it happens. The
 # warnings go on the code written here and not on the C++ that Qt generates from the QML.
@@ -51,7 +54,7 @@ target_include_directories(timelog-core PUBLIC
    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
-target_link_libraries(timelog-core PRIVATE timelog-flags tomlplusplus::tomlplusplus)
+target_link_libraries(timelog-core PRIVATE timelog-flags tomlplusplus)
 set_property(TARGET timelog-core PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 # The one piece that reaches outside the machine. It is a library of its own so that a test can

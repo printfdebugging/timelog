@@ -73,7 +73,8 @@ endif
 
 licenses:
 	@rm -rf install/share/licenses
-	@git submodule foreach --quiet 'echo $$sm_path' | while read -r path; do \
+	@for path in vendor/*/; do \
+		path=$${path%/}; \
 		found=$$(ls "$$path"/LICENSE* "$$path"/LICENCE* "$$path"/COPYING* "$$path"/UNLICENSE* 2>/dev/null | head -1); \
 		if [ -n "$$found" ]; then \
 			mkdir -p "$(PREFIX)/share/licenses/$$(basename $$path)"; \
@@ -102,8 +103,3 @@ clean:
 	rm -rf tags
 	rm -rf .clangd
 
-update:
-	git submodule update --remote --merge
-
-init:
-	git submodule update --init --recursive
