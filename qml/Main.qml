@@ -206,7 +206,8 @@ ApplicationWindow {
 
                   anchors.verticalCenter: parent.verticalCenter
                   text: tab.modelData.name
-                  color: tab.chosen || tabAsked.containsMouse ? Ink.bright : Ink.faint
+                  // The chosen tab is named in the green of a top-level heading.
+                  color: tab.chosen ? Ink.level1 : (tabAsked.containsMouse ? Ink.bright : Ink.faint)
                   font.family: Ink.face
                   font.pixelSize: Ink.size
                }
