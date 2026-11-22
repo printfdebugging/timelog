@@ -13,38 +13,41 @@ QtObject {
    // The ground the window stands on, the ground a panel makes for itself over it, and the strip
    // a heading sits in inside one.
    //
-   // All three are the one colour, black, so the page reads as one buffer of text. The names stay
-   // apart so a part of the page can still be told apart again. The text is the terminal's own.
-   // The other colours are the ones the editor's Solarized theme gives the same parts of its
-   // screen.
-   readonly property color page: "#000000"
-   readonly property color panel: "#000000"
-   readonly property color strip: "#000000"
-   // The line the cursor or the pointer is on, and the ground of a popup.
-   readonly property color raised: "#242526"
+   // All three are the one colour so the page reads as one buffer of text. The names stay apart so
+   // a part of the page can still be told apart again. The ground is the terminal's own, the one
+   // the editor's Solarized theme is drawn over, and every other colour is the one that theme gives
+   // the same part of its screen.
+   readonly property color page: "#00212b"
+   readonly property color panel: "#00212b"
+   readonly property color strip: "#00212b"
+   // The line the cursor or the pointer is on, and the ground of a popup: base02.
+   readonly property color raised: "#073642"
 
-   // The line between two panes, the edge of a popup, and the line under a field.
-   readonly property color edge: "#2c3036"
-   readonly property color rule: "#2c3036"
-   // The lines of a grid of figures, only just apart from the ground.
-   readonly property color hairline: "#16191c"
-   // The wash over a row picked out of a table, a light blue at a tenth of its strength.
-   readonly property color picked: "#1a9fd3ff"
+   // The line between two panes, the edge of a popup, and the line under a field. The edge is the
+   // editor's indent guide, which still shows over a raised ground; the rule is its window split.
+   readonly property color edge: "#3d555c"
+   readonly property color rule: "#073642"
+   // The lines of a grid of figures, only just apart from the ground: base03.
+   readonly property color hairline: "#002b36"
+   // The wash over a row picked out of a table, the Solarized blue at a tenth of its strength.
+   readonly property color picked: "#1a268bd2"
 
-   // What is read, what stands beside it and says what it is, and what is read on the accent.
-   readonly property color text: "#a0a6ad"
-   readonly property color faint: "#6e757d"
-   readonly property color bright: "#bbbebf"
+   // What is read, what stands beside it and says what it is, and what is read on the accent:
+   // base0, base01 and base1, the editor's code, comments and strings.
+   readonly property color text: "#839496"
+   readonly property color faint: "#586e75"
+   readonly property color bright: "#93a1a1"
 
-   // The headings of the outline the timesheet reads as: a week, and a day under it.
-   readonly property color level1: "#6a9fb5"
-   readonly property color level2: "#cfa45c"
-   // The tags in front of a task, quieter than either heading.
-   readonly property color tag: "#9a94c4"
+   // The headings of the outline the timesheet reads as: a week, and a day under it. Solarized
+   // green, and the editor's yellow, a little darker than the canonical #b58900.
+   readonly property color level1: "#859900"
+   readonly property color level2: "#a88c26"
+   // The tags in front of a task: Solarized blue.
+   readonly property color tag: "#268bd2"
 
-   // The ground of what is selected, and the colour of what holds the keyboard or answers a
-   // click.
-   readonly property color accent: "#2d3a47"
+   // The ground of what is selected, the editor's selection, and the colour of what holds the
+   // keyboard or answers a click.
+   readonly property color accent: "#004454"
    readonly property color lit: "#2aa198"
 
    // How a thing that was sent and a thing that was refused are drawn.
