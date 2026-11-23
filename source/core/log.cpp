@@ -2,6 +2,8 @@
 
 #include "timelog/civil.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -105,6 +107,36 @@ std::vector<std::string> matching(const std::vector<std::string> &choices, const
 
    opens.insert(opens.end(), holds.begin(), holds.end());
    return opens;
+}
+
+bool chainBefore(const std::string &first, const std::string &second)
+{
+   const auto lowerBefore = [](char one, char other)
+   { return std::tolower(static_cast<unsigned char>(one)) < std::tolower(static_cast<unsigned char>(other)); };
+
+   size_t fromFirst = 0;
+   size_t fromSecond = 0;
+   for (;;)
+   {
+      const size_t endFirst = std::min(first.find(": ", fromFirst), first.size());
+      const size_t endSecond = std::min(second.find(": ", fromSecond), second.size());
+      const auto pieceFirst = first.begin() + static_cast<std::ptrdiff_t>(fromFirst);
+      const auto pieceFirstEnd = first.begin() + static_cast<std::ptrdiff_t>(endFirst);
+      const auto pieceSecond = second.begin() + static_cast<std::ptrdiff_t>(fromSecond);
+      const auto pieceSecondEnd = second.begin() + static_cast<std::ptrdiff_t>(endSecond);
+
+      if (std::lexicographical_compare(pieceFirst, pieceFirstEnd, pieceSecond, pieceSecondEnd, lowerBefore)) return true;
+      if (std::lexicographical_compare(pieceSecond, pieceSecondEnd, pieceFirst, pieceFirstEnd, lowerBefore)) return false;
+
+      // The pieces read the same. A chain that ends here holds the other, so it goes first, and two
+      // that end together differ only in case, which the plain order settles.
+      const bool firstEnds = endFirst == first.size();
+      const bool secondEnds = endSecond == second.size();
+      if (firstEnds && secondEnds) return first < second;
+      if (firstEnds || secondEnds) return firstEnds;
+      fromFirst = endFirst + 2;
+      fromSecond = endSecond + 2;
+   }
 }
 
 std::string categoryOf(const std::string &text)

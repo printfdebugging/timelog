@@ -50,6 +50,11 @@ int endedAt(const Entry &entry);
 // Everything typed is matched, so a tag with a space in it is matched whole.
 std::vector<std::string> matching(const std::vector<std::string> &choices, const std::string &typed);
 
+// Whether one chain goes before another in a list of chains. They are compared a piece at a time,
+// ignoring case, so a tag comes straight before the chains under it: "admin", then "admin: mail",
+// then "admin: mail: inbox", then "admin: review", and only then "admin-old" or "audit".
+bool chainBefore(const std::string &first, const std::string &second);
+
 // The first piece of a chain, which is the category the entry was filed under.
 std::string categoryOf(const std::string &text);
 

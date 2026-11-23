@@ -89,6 +89,7 @@ class TimelogTests : public QObject
    void midnightAtTheEndOfADayReadsAsTwentyFour();
 
    void aChoiceMatchesAnywhereAndTheOpeningOnesComeFirst();
+   void aTagComesBeforeTheChainsUnderIt();
 
    void anEntryIsFiledUnderTheLongestTagItSitsUnder();
    void aLengthIsWrittenAsHoursAndMinutes();
@@ -255,6 +256,18 @@ void TimelogTests::aChoiceMatchesAnywhereAndTheOpeningOnesComeFirst()
 
    // A chain holds a space, so the whole of what is typed is matched rather than a word of it.
    QCOMPARE(matching(all, "keep: ca"), std::vector<std::string>({ "upkeep: care" }));
+}
+
+void TimelogTests::aTagComesBeforeTheChainsUnderIt()
+{
+   std::vector<std::string> all = { "audit", "admin: review", "admin-old", "Admin: mail: inbox", "admin", "admin: mail", "Beta" };
+   std::sort(all.begin(), all.end(), chainBefore);
+   QCOMPARE(all, std::vector<std::string>({ "admin", "admin: mail", "Admin: mail: inbox", "admin: review", "admin-old", "audit", "Beta" }));
+
+   // Two that read the same but for case still have an order, so a sort is the same every time.
+   QVERIFY(chainBefore("Admin", "admin"));
+   QVERIFY(!chainBefore("admin", "Admin"));
+   QVERIFY(!chainBefore("admin", "admin"));
 }
 
 void TimelogTests::durationsReadWithAColon()

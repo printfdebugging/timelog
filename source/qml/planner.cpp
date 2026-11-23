@@ -76,10 +76,7 @@ void Planner::layOutTasks(std::time_t now)
       if (std::find(theChains.begin(), theChains.end(), chain) == theChains.end()) theChains.push_back(chain);
    };
    for (const auto &task : tasks)
-   {
       for (size_t at = task.text.find(": "); at != std::string::npos; at = task.text.find(": ", at + 2)) keep(task.text.substr(0, at));
-      if (!task.done && !task.goal) keep(task.text);
-   }
 
    // The label leaves out the tags the row above already shows: the first tag, which is the
    // heading, and as many more as the task shares with the goal it stands under.

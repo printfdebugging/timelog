@@ -223,6 +223,8 @@ QStringList Controller::matchingChains(const QString &typed) const
    std::vector<std::string> choices = theStore.config().chains();
    for (const auto &one : thePlanner->chains())
       if (std::find(choices.begin(), choices.end(), one) == choices.end()) choices.push_back(one);
+   // The matches keep the order they are handed in, so the list reads in the order of the tags.
+   std::sort(choices.begin(), choices.end(), chainBefore);
 
    QStringList held;
    for (const auto &one : matching(choices, typed.toStdString())) held.append(QString::fromStdString(one));
