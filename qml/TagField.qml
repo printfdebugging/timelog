@@ -17,6 +17,9 @@ TextField {
    // What was last taken from the list, so taking it does not put the list straight back up.
    property string took: ""
 
+   // The text as it stood before the last change, to tell a deletion from typing.
+   property string before: ""
+
    // What is put after a chain once it is taken. With ": " the next piece of the chain can be
    // typed straight away.
    property string joiner: ""
@@ -55,8 +58,16 @@ TextField {
    }
 
    onTextChanged: {
+      const deleted = field.text.length < field.before.length;
+      field.before = field.text;
       if (field.text === field.took)
          return;
+      // A deletion takes the offer away until something is typed again, so the field shows only
+      // the text that is left.
+      if (deleted) {
+         choices.dismiss();
+         return;
+      }
       const said = field.text.length > 0 ? field.controller.matchingChains(field.text) : [];
       // The one on offer is held back only where the ghost text can show it, and the ghost shows
       // nothing for a name matched in the middle, so that one goes in the list.

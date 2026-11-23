@@ -181,6 +181,7 @@ Rectangle {
    TagField {
       id: adder
 
+      objectName: "adder"
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top

@@ -139,4 +139,23 @@ TestCase {
       compare(rowsOf(pane)[0].folded, false);
       verify(wordsOf(pane).indexOf("office: cool: review it") >= 0);
    }
+
+   function test_aBackspaceLeavesTheFieldShorterOnScreen() {
+      const pane = paneOver(testCase.tasks);
+      const adder = findChild(pane, "adder");
+      adder.forceActiveFocus();
+      for (const key of [Qt.Key_U, Qt.Key_P, Qt.Key_K, Qt.Key_E, Qt.Key_E, Qt.Key_P, Qt.Key_Colon, Qt.Key_Space, Qt.Key_F])
+         keyClick(key);
+      compare(adder.text, "upkeep: f");
+      compare(adder.ghost(), "ood");
+
+      // The rest of the tag is no longer shown after the cursor, so what was deleted stays gone.
+      keyClick(Qt.Key_Backspace);
+      compare(adder.text, "upkeep: ");
+      compare(adder.ghost(), "");
+
+      // Typing brings the offer back.
+      keyClick(Qt.Key_F);
+      compare(adder.ghost(), "ood");
+   }
 }
