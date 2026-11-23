@@ -407,7 +407,6 @@ Item {
                   x: 28
                   width: Math.max(0, number.x - x - 16)
                   anchors.verticalCenter: parent.verticalCenter
-                  maximumLength: 255
                   font.family: Ink.face
                   font.pixelSize: Ink.size
                   background: Underline {

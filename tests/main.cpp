@@ -108,6 +108,7 @@ class TimelogTests : public QObject
    void theReportStripsTheCategoryAndSortsLongestFirst();
    void aReportGoesOnTheWireAsAFieldADay();
    void aPeriodWithNothingInItSendsNothing();
+   void wordsLongerThanALineAreCutShortOnlyInTheReport();
 
    void aReportGoesOverTheWireAsOneForm();
    void aFarEndThatRefusesIsNeverCalledSent();
@@ -623,6 +624,36 @@ void TimelogTests::aPeriodWithNothingInItSendsNothing()
    // A category the log holds nothing under does the same over a period that is otherwise busy.
    const Report none = buildReport(fixtureConfig(), fixtureEntries(), "gardening", "2026-09-24", "2026-09-27");
    QVERIFY(reportFields(none).empty());
+}
+
+void TimelogTests::wordsLongerThanALineAreCutShortOnlyInTheReport()
+{
+   // Words of exactly 255 characters fit on a line and go as they are. Words longer than that
+   // keep their first 251 characters and end in " ...", which makes 255 again. A character
+   // written in two bytes counts once, and the cut never falls inside it.
+   const std::string fits = "cool: " + std::string(249, 'a');
+   const std::string longer = "cool: " + std::string(300, 'b');
+   const std::string wide = "cool: " + std::string(244, 'c') + "\xc3\xa9\xc3\xa9" + std::string(50, 'd');
+   std::vector<Entry> entries;
+   entries.push_back(Entry { 1, "2026-09-25", 540, 60, "office: " + fits, false });
+   entries.push_back(Entry { 2, "2026-09-25", 600, 30, "office: " + longer, false });
+   entries.push_back(Entry { 3, "2026-09-25", 630, 20, "office: " + wide, false });
+   // Two entries that read the same once cut share a line and add up their time.
+   entries.push_back(Entry { 4, "2026-09-25", 650, 10, "office: " + longer + " and more", false });
+
+   const Report report = buildReport(fixtureConfig(), entries, "office", "2026-09-25", "2026-09-25");
+   QCOMPARE(static_cast<int>(report.days.size()), 1);
+   const std::vector<ReportLine> &lines = report.days[0].lines;
+   QCOMPARE(static_cast<int>(lines.size()), 3);
+
+   QCOMPARE(lines[0].text, fits);
+   QCOMPARE(lines[1].text, longer.substr(0, 251) + " ...");
+   QCOMPARE(lines[1].minutes, 40);
+   QCOMPARE(lines[2].text, "cool: " + std::string(244, 'c') + "\xc3\xa9" + " ...");
+   QCOMPARE(QString::fromStdString(lines[2].text).size(), 255);
+
+   // The log keeps every entry whole. Only what is sent is cut.
+   QCOMPARE(entries[1].text, "office: " + longer);
 }
 
 // A host on the loopback that takes one request, remembers what it was asked, and answers with

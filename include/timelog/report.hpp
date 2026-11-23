@@ -3,7 +3,8 @@
 // The format and the transport belong to the person's configuration rather than to the
 // application, so this hands over the parsed entries for a period and a body per day and stops
 // there. The shape it builds is one form field per day, named by the date, holding "H:MM entry"
-// lines sorted longest first with the category prefix stripped.
+// lines sorted longest first with the category prefix stripped. The words of a line are at most
+// 255 characters, and longer words are cut to 251 characters followed by " ...".
 
 #pragma once
 

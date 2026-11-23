@@ -153,9 +153,6 @@ Rectangle {
 
             Layout.fillWidth: true
             Layout.preferredHeight: Ink.line
-            // A description is a line about what was done, not a document, so it stops where a
-            // timesheet field stops.
-            maximumLength: 255
             placeholderText: "what you did"
             selectByMouse: true
             font.family: Ink.face

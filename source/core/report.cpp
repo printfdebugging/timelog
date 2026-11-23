@@ -20,6 +20,30 @@ std::string withoutCategory(const std::string &text, const std::string &category
    return text;
 }
 
+// The far end takes at most this many characters of words on a line.
+constexpr size_t longestLine = 255;
+const std::string cutMark = " ...";
+
+// The text as it fits on a line of the report. Text of up to longestLine characters stays as it
+// is. Longer text keeps as many characters as leave room for cutMark, and cutMark follows them, so
+// the line ends up exactly longestLine characters long. A character is a whole UTF-8 sequence, so
+// the cut always falls between two characters.
+std::string fitted(const std::string &text)
+{
+   const size_t kept = longestLine - cutMark.size();
+   size_t characters = 0;
+   size_t cut = text.size();
+   for (size_t at = 0; at < text.size(); ++at)
+   {
+      // A byte of the form 10xxxxxx continues a character rather than starting one.
+      if ((static_cast<unsigned char>(text[at]) & 0xc0) == 0x80) continue;
+      if (characters == kept) cut = at;
+      ++characters;
+      if (characters > longestLine) return text.substr(0, cut) + cutMark;
+   }
+   return text;
+}
+
 std::string clockOf(int minutes)
 {
    char held[32];
@@ -46,13 +70,14 @@ Report buildReport(const Config &config, const std::vector<Entry> &entries, cons
    // The days are gathered in date order, and within a day the entries are ordered by how much
    // time went to each, longest first. An entry is kept whole but for the category on the front of
    // it, because the words are the report: the person reading it wants to know what was done, not
-   // which of the configured tasks it was filed under.
+   // which of the configured tasks it was filed under. Words longer than the far end takes are cut
+   // short first, so two entries that read the same once cut share a line.
    std::map<std::string, std::map<std::string, int>> held;
    for (const auto &entry : entries)
    {
       if (entry.date < first || entry.date > last) continue;
       if (!matches(entry.text, category)) continue;
-      held[entry.date][withoutCategory(entry.text, category)] += entry.minutes;
+      held[entry.date][fitted(withoutCategory(entry.text, category))] += entry.minutes;
    }
 
    for (const auto &day : held)

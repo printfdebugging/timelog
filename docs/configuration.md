@@ -180,8 +180,9 @@ left that means anything. The lines add up to what the week's own row says.
 
 ## Writing an entry
 
-The row along the top is the whole of it: the tag, a description of at most 255 characters, and
-`Save`.
+The row along the top is the whole of it: the tag, a description, and `Save`. The description can
+be as long as you like. A report sends at most 255 characters of words on a line, so longer words
+are cut to 251 characters and end in ` ...`. The log keeps them whole.
 
 **There is no date to pick.** A line of the log is a stamp, and the only stamp the application can
 write honestly is the moment it saves, so today is the only day an entry can land on. The date
