@@ -8,7 +8,7 @@
 // A file written here is sent to the server along with the version it was changed from, and the
 // server refuses it where another machine changed the file in between. A file changed on the
 // server, by another machine or by hand, is fetched as soon as the server says so. The protocol is
-// described at the top of server/timelog-server.py.
+// described at the top of timelog-server.py, in the repository of the server.
 
 #pragma once
 
@@ -36,8 +36,8 @@ class Mirror : public QObject, public Files
    Q_OBJECT
 
    public:
-   // The port the server listens on, on the machine it runs on. It is PORT in
-   // server/timelog-server.py, so the two are changed together.
+   // The port the server listens on, on the machine it runs on. It is PORT in timelog-server.py, in
+   // the repository of the server, so the two are changed together.
    static constexpr int thePort = 8765;
 
    // The machine the server runs on, written as ssh takes it: me@192.168.1.50, or a name from
