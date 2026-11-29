@@ -1,0 +1,9 @@
+[1] work: website: fix the focus ring on the sign-up form
+[2] work: api: document the export endpoint
+work: review: the caching patch
+[1] side: timelog: a chart of the last month
+side: editor: match brackets across lines
+upkeep: care: book the car service
+upkeep: care: water the plants
+reading: book: finish chapter four
+x work: website: dark mode for the settings page

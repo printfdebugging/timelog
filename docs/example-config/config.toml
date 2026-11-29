@@ -5,10 +5,12 @@
 # upkeep = ["food"] offers "upkeep" and "upkeep: food". A category with an
 # empty list is a tag on its own.
 [tasks]
-work = ["website", "review", "meeting"]
+work = ["website", "api", "review", "meeting", "mail"]
+side = ["timelog", "editor"]
 upkeep = ["food", "care"]
-reading = ["book"]
 health = []
+social = []
+reading = ["book", "articles"]
 
 # Where the report of a category is sent: right-clicking a week or a day
 # sends the entries of that category to this address.

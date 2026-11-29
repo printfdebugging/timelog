@@ -4,8 +4,17 @@
 #
 # Copy it into the directory that holds config.toml, log.txt and tasks.txt, and run python3
 # server.py there. It listens on 127.0.0.1:8765 only, so the window reaches it through an ssh
-# tunnel: when the window asks where the log is, give it this machine as ssh takes it, such as
-# me@192.168.1.50.
+# tunnel. When the window asks where the log is, give it this machine as ssh takes it, such as
+# me@192.168.1.10, or a host from ~/.ssh/config, here timelog:
+#
+#     Host timelog
+#        HostName 192.168.1.10
+#        User me
+#        IdentityFile ~/.ssh/timelog
+#        IdentitiesOnly yes
+#        AddKeysToAgent yes
+#
+# ssh runs with no terminal, so the key needs no passphrase or has to be in the ssh agent.
 #
 # Where that directory is a git repository, every change written through the server is committed
 # a couple of seconds after the writes stop, and pushed where the branch has an upstream.

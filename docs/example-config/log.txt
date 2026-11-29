@@ -1,0 +1,1024 @@
+2026-09-06 22:20 +0000: side: timelog: the week view
+2026-09-07 07:20 +0000: sleep
+2026-09-07 07:45 +0000: upkeep: food: breakfast
+2026-09-07 07:51 +0000: work: meeting: standup
+2026-09-07 10:27 +0000: work: api: rate limits
+2026-09-07 10:53 +0000: work: mail
+2026-09-07 11:29 +0000: upkeep: food: lunch
+2026-09-07 13:21 +0000: work: review: a colleague's patch
+2026-09-07 14:24 +0000: work: review: a colleague's patch
+2026-09-07 15:07 +0000: health: a run
+2026-09-07 15:44 +0000: upkeep: food: dinner
+2026-09-07 16:41 +0000: reading: book: the pragmatic programmer
+2026-09-07 17:03 +0000: side: editor: syntax colours
+2026-09-08 07:30 +0000: sleep
+2026-09-08 07:55 +0000: upkeep: food: breakfast
+2026-09-08 08:12 +0000: work: meeting: standup
+2026-09-08 10:33 +0000: work: api: the export endpoint
+2026-09-08 11:00 +0000: work: mail
+2026-09-08 11:36 +0000: upkeep: food: lunch
+2026-09-08 13:43 +0000: work: website: the sign-up form
+2026-09-08 14:37 +0000: work: meeting: standup
+2026-09-08 15:16 +0000: health: a run
+2026-09-08 16:04 +0000: upkeep: food: dinner
+2026-09-08 16:58 +0000: reading: articles
+2026-09-08 17:35 +0000: side: editor: syntax colours
+2026-09-09 07:00 +0000: sleep
+2026-09-09 07:40 +0000: upkeep: food: breakfast
+2026-09-09 08:02 +0000: work: meeting: standup
+2026-09-09 10:44 +0000: work: website: page load time
+2026-09-09 11:06 +0000: work: mail
+2026-09-09 11:59 +0000: upkeep: food: lunch
+2026-09-09 13:50 +0000: work: api: the export endpoint
+2026-09-09 14:59 +0000: work: meeting: standup
+2026-09-09 15:35 +0000: health: a run
+2026-09-09 16:25 +0000: upkeep: food: dinner
+2026-09-09 17:36 +0000: reading: book: the pragmatic programmer
+2026-09-09 18:43 +0000: side: editor: syntax colours
+2026-09-10 07:30 +0000: sleep
+2026-09-10 08:00 +0000: upkeep: food: breakfast
+2026-09-10 08:27 +0000: work: meeting: standup
+2026-09-10 11:11 +0000: work: api: rate limits
+2026-09-10 11:38 +0000: work: mail
+2026-09-10 12:15 +0000: upkeep: food: lunch
+2026-09-10 14:23 +0000: work: api: the export endpoint
+2026-09-10 15:22 +0000: work: mail
+2026-09-10 16:08 +0000: health: a run
+2026-09-10 16:58 +0000: upkeep: food: dinner
+2026-09-10 17:58 +0000: reading: book: a philosophy of software design
+2026-09-10 19:11 +0000: side: timelog: tag completion
+2026-09-11 07:30 +0000: sleep
+2026-09-11 08:00 +0000: upkeep: food: breakfast
+2026-09-11 08:09 +0000: work: meeting: standup
+2026-09-11 10:44 +0000: work: api: the export endpoint
+2026-09-11 11:17 +0000: work: mail
+2026-09-11 11:53 +0000: upkeep: food: lunch
+2026-09-11 14:04 +0000: work: website: the sign-up form
+2026-09-11 14:56 +0000: work: review: a colleague's patch
+2026-09-11 15:50 +0000: health: a run
+2026-09-11 16:42 +0000: upkeep: food: dinner
+2026-09-11 17:50 +0000: reading: articles
+2026-09-11 19:05 +0000: side: timelog: tag completion
+2026-09-12 07:20 +0000: sleep
+2026-09-12 07:50 +0000: upkeep: food: breakfast
+2026-09-12 09:48 +0000: side: editor: syntax colours
+2026-09-12 11:23 +0000: health: a long walk
+2026-09-12 12:20 +0000: upkeep: food: lunch
+2026-09-12 14:01 +0000: reading: book: a philosophy of software design
+2026-09-12 14:53 +0000: upkeep: care: groceries
+2026-09-12 16:24 +0000: side: editor: syntax colours
+2026-09-12 17:27 +0000: upkeep: food: dinner
+2026-09-12 20:59 +0000: social: friends
+2026-09-12 21:58 +0000: reading: book: a philosophy of software design
+2026-09-12 22:08 +0000: side: timelog: the stats page
+2026-09-13 07:30 +0000: sleep
+2026-09-13 08:00 +0000: upkeep: food: breakfast
+2026-09-13 10:09 +0000: side: editor: syntax colours
+2026-09-13 11:32 +0000: health: a long walk
+2026-09-13 12:22 +0000: upkeep: food: lunch
+2026-09-13 13:43 +0000: reading: book: a philosophy of software design
+2026-09-13 14:39 +0000: upkeep: care: groceries
+2026-09-13 16:33 +0000: side: editor: syntax colours
+2026-09-13 17:22 +0000: upkeep: food: dinner
+2026-09-13 18:46 +0000: social: friends
+2026-09-13 19:59 +0000: reading: book: a philosophy of software design
+2026-09-13 19:56 +0000: side: timelog: tag completion
+2026-09-14 07:30 +0000: sleep
+2026-09-14 08:00 +0000: upkeep: food: breakfast
+2026-09-14 08:18 +0000: work: meeting: standup
+2026-09-14 10:55 +0000: work: api: rate limits
+2026-09-14 11:23 +0000: work: mail
+2026-09-14 12:20 +0000: upkeep: food: lunch
+2026-09-14 14:23 +0000: work: website: the sign-up form
+2026-09-14 15:24 +0000: work: meeting: standup
+2026-09-14 16:15 +0000: health: a run
+2026-09-14 17:02 +0000: upkeep: food: dinner
+2026-09-14 17:59 +0000: reading: book: a philosophy of software design
+2026-09-14 19:23 +0000: side: timelog: tag completion
+2026-09-15 07:00 +0000: sleep
+2026-09-15 07:25 +0000: upkeep: food: breakfast
+2026-09-15 07:30 +0000: work: meeting: standup
+2026-09-15 09:54 +0000: work: website: dark mode
+2026-09-15 10:27 +0000: work: mail
+2026-09-15 11:19 +0000: upkeep: food: lunch
+2026-09-15 13:20 +0000: work: website: dark mode
+2026-09-15 14:19 +0000: work: call with a client ** ran long
+2026-09-15 15:27 +0000: work: meeting: standup
+2026-09-15 16:07 +0000: health: a run
+2026-09-15 16:46 +0000: upkeep: food: dinner
+2026-09-15 17:58 +0000: reading: book: the pragmatic programmer
+2026-09-15 19:04 +0000: side: timelog: tag completion
+2026-09-16 07:00 +0000: sleep
+2026-09-16 07:30 +0000: upkeep: food: breakfast
+2026-09-16 07:55 +0000: work: meeting: standup
+2026-09-16 10:27 +0000: work: review: a colleague's patch
+2026-09-16 10:48 +0000: work: mail
+2026-09-16 11:29 +0000: upkeep: food: lunch
+2026-09-16 13:21 +0000: work: api: the export endpoint
+2026-09-16 14:07 +0000: work: call with a client ** ran long
+2026-09-16 15:11 +0000: work: mail
+2026-09-16 15:46 +0000: health: a run
+2026-09-16 16:24 +0000: upkeep: food: dinner
+2026-09-16 17:24 +0000: reading: book: a philosophy of software design
+2026-09-16 19:33 +0000: side: timelog: tag completion
+2026-09-17 07:00 +0000: sleep
+2026-09-17 07:25 +0000: upkeep: food: breakfast
+2026-09-17 07:32 +0000: work: meeting: standup
+2026-09-17 09:58 +0000: work: website: the sign-up form
+2026-09-17 10:37 +0000: work: mail
+2026-09-17 11:24 +0000: upkeep: food: lunch
+2026-09-17 13:18 +0000: work: api: the export endpoint
+2026-09-17 14:28 +0000: work: meeting: standup
+2026-09-17 15:06 +0000: health: a run
+2026-09-17 15:52 +0000: upkeep: food: dinner
+2026-09-17 17:01 +0000: reading: articles
+2026-09-17 18:32 +0000: side: timelog: the stats page
+2026-09-18 07:30 +0000: sleep
+2026-09-18 07:55 +0000: upkeep: food: breakfast
+2026-09-18 08:03 +0000: work: meeting: standup
+2026-09-18 10:46 +0000: work: website: the sign-up form
+2026-09-18 11:16 +0000: work: mail
+2026-09-18 12:14 +0000: upkeep: food: lunch
+2026-09-18 14:12 +0000: work: api: rate limits
+2026-09-18 15:07 +0000: work: call with a client ** ran long
+2026-09-18 16:19 +0000: work: mail
+2026-09-18 16:54 +0000: health: a run
+2026-09-18 17:45 +0000: upkeep: food: dinner
+2026-09-18 18:35 +0000: reading: book: a philosophy of software design
+2026-09-18 20:01 +0000: side: timelog: tag completion
+2026-09-19 07:20 +0000: sleep
+2026-09-19 07:45 +0000: upkeep: food: breakfast
+2026-09-19 09:43 +0000: side: editor: syntax colours
+2026-09-19 11:19 +0000: health: a long walk
+2026-09-19 12:05 +0000: upkeep: food: lunch
+2026-09-19 13:30 +0000: reading: articles
+2026-09-19 14:31 +0000: upkeep: care: groceries
+2026-09-19 17:15 +0000: side: timelog: the stats page
+2026-09-19 18:02 +0000: upkeep: food: dinner
+2026-09-19 20:39 +0000: social: friends
+2026-09-19 21:46 +0000: reading: articles
+2026-09-19 23:30 +0000: side: timelog: the stats page
+2026-09-20 07:20 +0000: sleep
+2026-09-20 08:00 +0000: upkeep: food: breakfast
+2026-09-20 10:06 +0000: side: timelog: the stats page
+2026-09-20 11:41 +0000: health: a long walk
+2026-09-20 12:27 +0000: upkeep: food: lunch
+2026-09-20 14:10 +0000: reading: articles
+2026-09-20 15:00 +0000: upkeep: care: groceries
+2026-09-20 15:50 +0000: side: timelog: the stats page
+2026-09-20 16:55 +0000: upkeep: food: dinner
+2026-09-20 19:23 +0000: social: friends
+2026-09-20 20:28 +0000: reading: articles
+2026-09-20 20:26 +0000: side: timelog: the stats page
+2026-09-21 07:10 +0000: sleep
+2026-09-21 07:50 +0000: upkeep: food: breakfast
+2026-09-21 07:58 +0000: work: meeting: standup
+2026-09-21 10:25 +0000: work: api: the export endpoint
+2026-09-21 11:00 +0000: work: mail
+2026-09-21 11:41 +0000: upkeep: food: lunch
+2026-09-21 13:41 +0000: work: website: page load time
+2026-09-21 14:27 +0000: work: call with a client ** ran long
+2026-09-21 15:32 +0000: work: mail
+2026-09-21 16:21 +0000: health: a run
+2026-09-21 17:15 +0000: upkeep: food: dinner
+2026-09-21 18:05 +0000: reading: articles
+2026-09-21 19:40 +0000: side: timelog: tag completion
+2026-09-22 07:20 +0000: sleep
+2026-09-22 08:00 +0000: upkeep: food: breakfast
+2026-09-22 08:10 +0000: work: meeting: standup
+2026-09-22 10:43 +0000: work: website: the sign-up form
+2026-09-22 11:28 +0000: work: mail
+2026-09-22 12:23 +0000: upkeep: food: lunch
+2026-09-22 14:23 +0000: work: review: a colleague's patch
+2026-09-22 15:15 +0000: work: review: a colleague's patch
+2026-09-22 16:10 +0000: health: a run
+2026-09-22 17:08 +0000: upkeep: food: dinner
+2026-09-22 18:10 +0000: reading: book: a philosophy of software design
+2026-09-22 19:14 +0000: side: editor: syntax colours
+2026-09-23 07:30 +0000: sleep
+2026-09-23 08:10 +0000: upkeep: food: breakfast
+2026-09-23 08:29 +0000: work: meeting: standup
+2026-09-23 11:14 +0000: work: website: the sign-up form
+2026-09-23 11:54 +0000: work: mail
+2026-09-23 12:33 +0000: upkeep: food: lunch
+2026-09-23 14:42 +0000: work: review: a colleague's patch
+2026-09-23 15:41 +0000: work: call with a client ** ran long
+2026-09-23 16:46 +0000: work: meeting: standup
+2026-09-23 17:37 +0000: health: a run
+2026-09-23 18:23 +0000: upkeep: food: dinner
+2026-09-23 19:17 +0000: reading: book: the pragmatic programmer
+2026-09-23 19:54 +0000: side: timelog: the stats page
+2026-09-24 07:10 +0000: sleep
+2026-09-24 07:35 +0000: upkeep: food: breakfast
+2026-09-24 07:46 +0000: work: meeting: standup
+2026-09-24 10:12 +0000: work: website: the sign-up form
+2026-09-24 10:32 +0000: work: mail
+2026-09-24 11:15 +0000: upkeep: food: lunch
+2026-09-24 13:11 +0000: work: review: a colleague's patch
+2026-09-24 14:10 +0000: work: review: a colleague's patch
+2026-09-24 14:56 +0000: health: a run
+2026-09-24 15:38 +0000: upkeep: food: dinner
+2026-09-24 16:52 +0000: reading: articles
+2026-09-24 18:00 +0000: side: editor: syntax colours
+2026-09-25 07:20 +0000: sleep
+2026-09-25 07:50 +0000: upkeep: food: breakfast
+2026-09-25 08:16 +0000: work: meeting: standup
+2026-09-25 10:54 +0000: work: api: the export endpoint
+2026-09-25 11:30 +0000: work: mail
+2026-09-25 12:18 +0000: upkeep: food: lunch
+2026-09-25 14:24 +0000: work: api: rate limits
+2026-09-25 15:18 +0000: work: meeting: standup
+2026-09-25 16:05 +0000: health: a run
+2026-09-25 16:44 +0000: upkeep: food: dinner
+2026-09-25 17:50 +0000: reading: book: the pragmatic programmer
+2026-09-25 19:26 +0000: side: editor: syntax colours
+2026-09-26 07:00 +0000: sleep
+2026-09-26 07:30 +0000: upkeep: food: breakfast
+2026-09-26 09:43 +0000: side: timelog: the stats page
+2026-09-26 11:06 +0000: health: a long walk
+2026-09-26 11:58 +0000: upkeep: food: lunch
+2026-09-26 13:19 +0000: reading: articles
+2026-09-26 14:19 +0000: upkeep: care: groceries
+2026-09-26 15:30 +0000: side: timelog: the stats page
+2026-09-26 16:26 +0000: upkeep: food: dinner
+2026-09-26 18:02 +0000: social: friends
+2026-09-26 19:09 +0000: reading: book: the pragmatic programmer
+2026-09-26 20:44 +0000: side: timelog: tag completion
+2026-09-27 07:00 +0000: sleep
+2026-09-27 07:40 +0000: upkeep: food: breakfast
+2026-09-27 09:47 +0000: side: timelog: the stats page
+2026-09-27 11:07 +0000: health: a long walk
+2026-09-27 12:06 +0000: upkeep: food: lunch
+2026-09-27 13:28 +0000: reading: book: the pragmatic programmer
+2026-09-27 14:32 +0000: upkeep: care: groceries
+2026-09-27 16:12 +0000: side: timelog: the stats page
+2026-09-27 17:11 +0000: upkeep: food: dinner
+2026-09-27 18:47 +0000: social: friends
+2026-09-27 19:56 +0000: reading: book: the pragmatic programmer
+2026-09-27 20:47 +0000: side: editor: syntax colours
+2026-09-28 07:10 +0000: sleep
+2026-09-28 07:50 +0000: upkeep: food: breakfast
+2026-09-28 08:01 +0000: work: meeting: standup
+2026-09-28 10:35 +0000: work: website: page load time
+2026-09-28 10:59 +0000: work: mail
+2026-09-28 11:47 +0000: upkeep: food: lunch
+2026-09-28 13:40 +0000: work: api: rate limits
+2026-09-28 14:42 +0000: work: mail
+2026-09-28 15:26 +0000: health: a run
+2026-09-28 16:11 +0000: upkeep: food: dinner
+2026-09-28 17:03 +0000: reading: articles
+2026-09-28 18:44 +0000: side: timelog: the stats page
+2026-09-29 07:10 +0000: sleep
+2026-09-29 07:40 +0000: upkeep: food: breakfast
+2026-09-29 07:49 +0000: work: meeting: standup
+2026-09-29 10:23 +0000: work: website: the sign-up form
+2026-09-29 10:50 +0000: work: mail
+2026-09-29 11:48 +0000: upkeep: food: lunch
+2026-09-29 13:41 +0000: work: website: dark mode
+2026-09-29 14:33 +0000: work: call with a client ** ran long
+2026-09-29 15:38 +0000: work: meeting: planning
+2026-09-29 16:13 +0000: health: a run
+2026-09-29 17:09 +0000: upkeep: food: dinner
+2026-09-29 18:06 +0000: reading: book: the pragmatic programmer
+2026-09-29 19:31 +0000: side: timelog: the stats page
+2026-09-30 07:30 +0000: sleep
+2026-09-30 08:10 +0000: upkeep: food: breakfast
+2026-09-30 08:26 +0000: work: meeting: standup
+2026-09-30 10:46 +0000: work: api: rate limits
+2026-09-30 11:16 +0000: work: mail
+2026-09-30 12:08 +0000: upkeep: food: lunch
+2026-09-30 14:12 +0000: work: website: page load time
+2026-09-30 15:06 +0000: work: call with a client ** ran long
+2026-09-30 16:18 +0000: work: mail
+2026-09-30 16:48 +0000: health: a run
+2026-09-30 17:35 +0000: upkeep: food: dinner
+2026-09-30 18:35 +0000: reading: book: the pragmatic programmer
+2026-09-30 20:11 +0000: side: timelog: tag completion
+2026-10-01 07:20 +0000: sleep
+2026-10-01 08:00 +0000: upkeep: food: breakfast
+2026-10-01 08:29 +0000: work: meeting: standup
+2026-10-01 10:54 +0000: work: website: the sign-up form
+2026-10-01 11:22 +0000: work: mail
+2026-10-01 12:21 +0000: upkeep: food: lunch
+2026-10-01 14:15 +0000: work: website: the sign-up form
+2026-10-01 15:08 +0000: work: call with a client ** ran long
+2026-10-01 16:19 +0000: work: meeting: standup
+2026-10-01 16:57 +0000: health: a run
+2026-10-01 17:44 +0000: upkeep: food: dinner
+2026-10-01 18:38 +0000: reading: book: the pragmatic programmer
+2026-10-01 20:15 +0000: side: timelog: the stats page
+2026-10-02 07:30 +0000: sleep
+2026-10-02 08:10 +0000: upkeep: food: breakfast
+2026-10-02 08:17 +0000: work: meeting: standup
+2026-10-02 10:45 +0000: work: website: page load time
+2026-10-02 11:05 +0000: work: mail
+2026-10-02 12:00 +0000: upkeep: food: lunch
+2026-10-02 13:52 +0000: work: website: the sign-up form
+2026-10-02 15:07 +0000: work: meeting: planning
+2026-10-02 15:45 +0000: health: a run
+2026-10-02 16:22 +0000: upkeep: food: dinner
+2026-10-02 17:31 +0000: reading: book: the pragmatic programmer
+2026-10-02 18:28 +0000: side: editor: syntax colours
+2026-10-03 07:00 +0000: sleep
+2026-10-03 07:30 +0000: upkeep: food: breakfast
+2026-10-03 09:24 +0000: side: timelog: the stats page
+2026-10-03 10:45 +0000: health: a long walk
+2026-10-03 11:36 +0000: upkeep: food: lunch
+2026-10-03 13:18 +0000: reading: book: a philosophy of software design
+2026-10-03 14:15 +0000: upkeep: care: groceries
+2026-10-03 15:48 +0000: side: timelog: the stats page
+2026-10-03 16:33 +0000: upkeep: food: dinner
+2026-10-03 19:51 +0000: social: friends
+2026-10-03 20:42 +0000: reading: book: a philosophy of software design
+2026-10-03 22:07 +0000: side: timelog: tag completion
+2026-10-04 07:10 +0000: sleep
+2026-10-04 07:40 +0000: upkeep: food: breakfast
+2026-10-04 09:35 +0000: side: editor: syntax colours
+2026-10-04 11:03 +0000: health: a long walk
+2026-10-04 11:49 +0000: upkeep: food: lunch
+2026-10-04 13:34 +0000: reading: book: a philosophy of software design
+2026-10-04 14:24 +0000: upkeep: care: groceries
+2026-10-04 15:22 +0000: side: editor: syntax colours
+2026-10-04 16:03 +0000: upkeep: food: dinner
+2026-10-04 18:23 +0000: social: friends
+2026-10-04 19:13 +0000: reading: book: a philosophy of software design
+2026-10-04 20:56 +0000: side: editor: syntax colours
+2026-10-05 07:10 +0000: sleep
+2026-10-05 07:50 +0000: upkeep: food: breakfast
+2026-10-05 08:12 +0000: work: meeting: standup
+2026-10-05 10:44 +0000: work: api: rate limits
+2026-10-05 11:20 +0000: work: mail
+2026-10-05 12:04 +0000: upkeep: food: lunch
+2026-10-05 14:16 +0000: work: website: dark mode
+2026-10-05 15:12 +0000: work: mail
+2026-10-05 15:49 +0000: health: a run
+2026-10-05 16:34 +0000: upkeep: food: dinner
+2026-10-05 17:30 +0000: reading: book: the pragmatic programmer
+2026-10-05 19:42 +0000: side: editor: syntax colours
+2026-10-06 07:10 +0000: sleep
+2026-10-06 07:40 +0000: upkeep: food: breakfast
+2026-10-06 07:46 +0000: work: meeting: standup
+2026-10-06 10:08 +0000: work: website: page load time
+2026-10-06 10:49 +0000: work: mail
+2026-10-06 11:36 +0000: upkeep: food: lunch
+2026-10-06 13:42 +0000: work: website: the sign-up form
+2026-10-06 14:53 +0000: work: meeting: standup
+2026-10-06 15:32 +0000: health: a run
+2026-10-06 16:26 +0000: upkeep: food: dinner
+2026-10-06 17:23 +0000: reading: book: the pragmatic programmer
+2026-10-06 19:05 +0000: side: timelog: the stats page
+2026-10-07 07:20 +0000: sleep
+2026-10-07 07:45 +0000: upkeep: food: breakfast
+2026-10-07 08:00 +0000: work: meeting: standup
+2026-10-07 10:37 +0000: work: api: rate limits
+2026-10-07 11:07 +0000: work: mail
+2026-10-07 11:49 +0000: upkeep: food: lunch
+2026-10-07 13:40 +0000: work: website: dark mode
+2026-10-07 14:29 +0000: work: call with a client ** ran long
+2026-10-07 15:25 +0000: work: meeting: standup
+2026-10-07 16:06 +0000: health: a run
+2026-10-07 16:46 +0000: upkeep: food: dinner
+2026-10-07 17:36 +0000: reading: book: a philosophy of software design
+2026-10-07 18:06 +0000: side: timelog: tag completion
+2026-10-08 07:30 +0000: sleep
+2026-10-08 07:55 +0000: upkeep: food: breakfast
+2026-10-08 08:02 +0000: work: meeting: standup
+2026-10-08 10:26 +0000: work: api: rate limits
+2026-10-08 10:58 +0000: work: mail
+2026-10-08 11:51 +0000: upkeep: food: lunch
+2026-10-08 13:42 +0000: work: website: page load time
+2026-10-08 14:34 +0000: work: call with a client ** ran long
+2026-10-08 15:24 +0000: work: meeting: standup
+2026-10-08 16:03 +0000: health: a run
+2026-10-08 16:47 +0000: upkeep: food: dinner
+2026-10-08 17:57 +0000: reading: book: the pragmatic programmer
+2026-10-08 18:24 +0000: side: editor: syntax colours
+2026-10-09 07:00 +0000: sleep
+2026-10-09 07:40 +0000: upkeep: food: breakfast
+2026-10-09 08:08 +0000: work: meeting: standup
+2026-10-09 10:47 +0000: work: api: the export endpoint
+2026-10-09 11:27 +0000: work: mail
+2026-10-09 12:06 +0000: upkeep: food: lunch
+2026-10-09 13:57 +0000: work: website: dark mode
+2026-10-09 14:59 +0000: work: call with a client ** ran long
+2026-10-09 16:05 +0000: work: mail
+2026-10-09 16:55 +0000: health: a run
+2026-10-09 17:43 +0000: upkeep: food: dinner
+2026-10-09 18:56 +0000: reading: book: a philosophy of software design
+2026-10-09 21:08 +0000: side: editor: syntax colours
+2026-10-10 07:10 +0000: sleep
+2026-10-10 07:50 +0000: upkeep: food: breakfast
+2026-10-10 10:00 +0000: side: editor: syntax colours
+2026-10-10 11:27 +0000: health: a long walk
+2026-10-10 12:04 +0000: upkeep: food: lunch
+2026-10-10 13:24 +0000: reading: articles
+2026-10-10 14:15 +0000: upkeep: care: groceries
+2026-10-10 16:39 +0000: side: timelog: the stats page
+2026-10-10 17:39 +0000: upkeep: food: dinner
+2026-10-10 21:00 +0000: social: friends
+2026-10-10 21:53 +0000: reading: articles
+2026-10-10 23:25 +0000: side: editor: syntax colours
+2026-10-11 07:30 +0000: sleep
+2026-10-11 08:10 +0000: upkeep: food: breakfast
+2026-10-11 10:08 +0000: side: timelog: the stats page
+2026-10-11 11:28 +0000: health: a long walk
+2026-10-11 12:17 +0000: upkeep: food: lunch
+2026-10-11 14:02 +0000: reading: articles
+2026-10-11 14:54 +0000: upkeep: care: groceries
+2026-10-11 17:37 +0000: side: timelog: the stats page
+2026-10-11 18:33 +0000: upkeep: food: dinner
+2026-10-11 22:00 +0000: social: friends
+2026-10-11 22:52 +0000: reading: articles
+2026-10-11 23:48 +0000: side: timelog: the stats page
+2026-10-12 07:00 +0000: sleep
+2026-10-12 07:40 +0000: upkeep: food: breakfast
+2026-10-12 07:51 +0000: work: meeting: standup
+2026-10-12 10:18 +0000: work: review: a colleague's patch
+2026-10-12 11:01 +0000: work: mail
+2026-10-12 11:56 +0000: upkeep: food: lunch
+2026-10-12 14:00 +0000: work: api: rate limits
+2026-10-12 15:05 +0000: work: meeting: planning
+2026-10-12 15:47 +0000: health: a run
+2026-10-12 16:24 +0000: upkeep: food: dinner
+2026-10-12 17:29 +0000: reading: book: the pragmatic programmer
+2026-10-12 18:40 +0000: side: timelog: tag completion
+2026-10-13 07:20 +0000: sleep
+2026-10-13 07:45 +0000: upkeep: food: breakfast
+2026-10-13 08:10 +0000: work: meeting: standup
+2026-10-13 10:53 +0000: work: api: the export endpoint
+2026-10-13 11:35 +0000: work: mail
+2026-10-13 12:19 +0000: upkeep: food: lunch
+2026-10-13 14:28 +0000: work: review: a colleague's patch
+2026-10-13 15:36 +0000: work: meeting: standup
+2026-10-13 16:10 +0000: health: a run
+2026-10-13 16:45 +0000: upkeep: food: dinner
+2026-10-13 17:50 +0000: reading: book: the pragmatic programmer
+2026-10-13 18:41 +0000: side: editor: syntax colours
+2026-10-14 07:30 +0000: sleep
+2026-10-14 08:00 +0000: upkeep: food: breakfast
+2026-10-14 08:14 +0000: work: meeting: standup
+2026-10-14 10:48 +0000: work: review: a colleague's patch
+2026-10-14 11:22 +0000: work: mail
+2026-10-14 12:11 +0000: upkeep: food: lunch
+2026-10-14 14:25 +0000: work: website: the sign-up form
+2026-10-14 15:18 +0000: work: meeting: standup
+2026-10-14 16:05 +0000: health: a run
+2026-10-14 16:46 +0000: upkeep: food: dinner
+2026-10-14 17:45 +0000: reading: articles
+2026-10-14 19:07 +0000: side: timelog: tag completion
+2026-10-15 07:30 +0000: sleep
+2026-10-15 07:55 +0000: upkeep: food: breakfast
+2026-10-15 08:06 +0000: work: meeting: standup
+2026-10-15 10:28 +0000: work: website: page load time
+2026-10-15 11:06 +0000: work: mail
+2026-10-15 11:43 +0000: upkeep: food: lunch
+2026-10-15 13:37 +0000: work: api: rate limits
+2026-10-15 14:50 +0000: work: review: a colleague's patch
+2026-10-15 15:36 +0000: health: a run
+2026-10-15 16:19 +0000: upkeep: food: dinner
+2026-10-15 17:20 +0000: reading: articles
+2026-10-15 18:44 +0000: side: timelog: tag completion
+2026-10-16 07:20 +0000: sleep
+2026-10-16 07:45 +0000: upkeep: food: breakfast
+2026-10-16 07:50 +0000: work: meeting: standup
+2026-10-16 10:25 +0000: work: review: a colleague's patch
+2026-10-16 11:06 +0000: work: mail
+2026-10-16 11:55 +0000: upkeep: food: lunch
+2026-10-16 13:57 +0000: work: website: page load time
+2026-10-16 14:46 +0000: work: call with a client ** ran long
+2026-10-16 15:59 +0000: work: meeting: standup
+2026-10-16 16:33 +0000: health: a run
+2026-10-16 17:21 +0000: upkeep: food: dinner
+2026-10-16 18:22 +0000: reading: book: a philosophy of software design
+2026-10-16 20:24 +0000: side: timelog: tag completion
+2026-10-17 07:20 +0000: sleep
+2026-10-17 07:45 +0000: upkeep: food: breakfast
+2026-10-17 09:35 +0000: side: timelog: tag completion
+2026-10-17 11:18 +0000: health: a long walk
+2026-10-17 12:02 +0000: upkeep: food: lunch
+2026-10-17 13:30 +0000: reading: book: the pragmatic programmer
+2026-10-17 14:31 +0000: upkeep: care: groceries
+2026-10-17 16:03 +0000: side: timelog: tag completion
+2026-10-17 16:55 +0000: upkeep: food: dinner
+2026-10-17 19:27 +0000: social: friends
+2026-10-17 20:35 +0000: reading: book: the pragmatic programmer
+2026-10-17 21:57 +0000: side: timelog: the stats page
+2026-10-18 07:20 +0000: sleep
+2026-10-18 07:50 +0000: upkeep: food: breakfast
+2026-10-18 09:44 +0000: side: timelog: tag completion
+2026-10-18 11:11 +0000: health: a long walk
+2026-10-18 11:54 +0000: upkeep: food: lunch
+2026-10-18 13:27 +0000: reading: book: the pragmatic programmer
+2026-10-18 14:33 +0000: upkeep: care: groceries
+2026-10-18 15:33 +0000: side: timelog: tag completion
+2026-10-18 16:19 +0000: upkeep: food: dinner
+2026-10-18 18:03 +0000: social: friends
+2026-10-18 19:04 +0000: reading: articles
+2026-10-18 20:49 +0000: side: timelog: tag completion
+2026-10-19 07:30 +0000: sleep
+2026-10-19 07:55 +0000: upkeep: food: breakfast
+2026-10-19 08:13 +0000: work: meeting: standup
+2026-10-19 10:47 +0000: work: review: a colleague's patch
+2026-10-19 11:26 +0000: work: mail
+2026-10-19 12:25 +0000: upkeep: food: lunch
+2026-10-19 14:19 +0000: work: api: rate limits
+2026-10-19 15:29 +0000: work: meeting: standup
+2026-10-19 16:08 +0000: health: a run
+2026-10-19 16:58 +0000: upkeep: food: dinner
+2026-10-19 17:49 +0000: reading: articles
+2026-10-19 18:26 +0000: side: timelog: the stats page
+2026-10-20 07:10 +0000: sleep
+2026-10-20 07:35 +0000: upkeep: food: breakfast
+2026-10-20 08:00 +0000: work: meeting: standup
+2026-10-20 10:28 +0000: work: api: rate limits
+2026-10-20 11:00 +0000: work: mail
+2026-10-20 11:55 +0000: upkeep: food: lunch
+2026-10-20 13:52 +0000: work: api: rate limits
+2026-10-20 14:51 +0000: work: meeting: planning
+2026-10-20 15:36 +0000: health: a run
+2026-10-20 16:28 +0000: upkeep: food: dinner
+2026-10-20 17:39 +0000: reading: book: a philosophy of software design
+2026-10-20 19:11 +0000: side: timelog: tag completion
+2026-10-21 07:00 +0000: sleep
+2026-10-21 07:25 +0000: upkeep: food: breakfast
+2026-10-21 07:44 +0000: work: meeting: standup
+2026-10-21 10:14 +0000: work: review: a colleague's patch
+2026-10-21 10:58 +0000: work: mail
+2026-10-21 11:47 +0000: upkeep: food: lunch
+2026-10-21 13:50 +0000: work: website: dark mode
+2026-10-21 14:44 +0000: work: review: a colleague's patch
+2026-10-21 15:31 +0000: health: a run
+2026-10-21 16:12 +0000: upkeep: food: dinner
+2026-10-21 17:09 +0000: reading: book: the pragmatic programmer
+2026-10-21 19:01 +0000: side: editor: syntax colours
+2026-10-22 07:10 +0000: sleep
+2026-10-22 07:40 +0000: upkeep: food: breakfast
+2026-10-22 07:51 +0000: work: meeting: standup
+2026-10-22 10:11 +0000: work: api: the export endpoint
+2026-10-22 10:54 +0000: work: mail
+2026-10-22 11:42 +0000: upkeep: food: lunch
+2026-10-22 13:44 +0000: work: website: the sign-up form
+2026-10-22 14:47 +0000: work: meeting: planning
+2026-10-22 15:40 +0000: health: a run
+2026-10-22 16:31 +0000: upkeep: food: dinner
+2026-10-22 17:27 +0000: reading: book: the pragmatic programmer
+2026-10-22 18:59 +0000: side: timelog: tag completion
+2026-10-23 07:20 +0000: sleep
+2026-10-23 07:50 +0000: upkeep: food: breakfast
+2026-10-23 08:11 +0000: work: meeting: standup
+2026-10-23 10:51 +0000: work: website: the sign-up form
+2026-10-23 11:36 +0000: work: mail
+2026-10-23 12:17 +0000: upkeep: food: lunch
+2026-10-23 14:09 +0000: work: api: rate limits
+2026-10-23 15:07 +0000: work: meeting: planning
+2026-10-23 15:44 +0000: health: a run
+2026-10-23 16:31 +0000: upkeep: food: dinner
+2026-10-23 17:33 +0000: reading: articles
+2026-10-23 18:43 +0000: side: timelog: tag completion
+2026-10-24 07:30 +0000: sleep
+2026-10-24 08:00 +0000: upkeep: food: breakfast
+2026-10-24 10:05 +0000: side: timelog: tag completion
+2026-10-24 11:25 +0000: health: a long walk
+2026-10-24 12:02 +0000: upkeep: food: lunch
+2026-10-24 13:34 +0000: reading: book: the pragmatic programmer
+2026-10-24 14:40 +0000: upkeep: care: groceries
+2026-10-24 15:44 +0000: side: timelog: the stats page
+2026-10-24 16:38 +0000: upkeep: food: dinner
+2026-10-24 19:05 +0000: social: friends
+2026-10-24 20:20 +0000: reading: articles
+2026-10-24 21:43 +0000: side: timelog: tag completion
+2026-10-25 07:10 +0000: sleep
+2026-10-25 07:35 +0000: upkeep: food: breakfast
+2026-10-25 09:27 +0000: side: timelog: the stats page
+2026-10-25 11:04 +0000: health: a long walk
+2026-10-25 12:03 +0000: upkeep: food: lunch
+2026-10-25 13:24 +0000: reading: articles
+2026-10-25 14:14 +0000: upkeep: care: groceries
+2026-10-25 15:29 +0000: side: editor: syntax colours
+2026-10-25 16:13 +0000: upkeep: food: dinner
+2026-10-25 19:30 +0000: social: friends
+2026-10-25 20:38 +0000: reading: articles
+2026-10-25 21:14 +0000: side: editor: syntax colours
+2026-10-26 07:20 +0000: sleep
+2026-10-26 07:45 +0000: upkeep: food: breakfast
+2026-10-26 08:06 +0000: work: meeting: standup
+2026-10-26 10:44 +0000: work: review: a colleague's patch
+2026-10-26 11:10 +0000: work: mail
+2026-10-26 11:57 +0000: upkeep: food: lunch
+2026-10-26 13:55 +0000: work: website: page load time
+2026-10-26 14:42 +0000: work: call with a client ** ran long
+2026-10-26 15:57 +0000: work: mail
+2026-10-26 16:46 +0000: health: a run
+2026-10-26 17:21 +0000: upkeep: food: dinner
+2026-10-26 18:11 +0000: reading: articles
+2026-10-26 18:48 +0000: side: timelog: the stats page
+2026-10-27 07:20 +0000: sleep
+2026-10-27 07:50 +0000: upkeep: food: breakfast
+2026-10-27 07:55 +0000: work: meeting: standup
+2026-10-27 10:28 +0000: work: website: page load time
+2026-10-27 11:10 +0000: work: mail
+2026-10-27 12:05 +0000: upkeep: food: lunch
+2026-10-27 14:04 +0000: work: website: page load time
+2026-10-27 14:55 +0000: work: meeting: standup
+2026-10-27 15:25 +0000: health: a run
+2026-10-27 16:06 +0000: upkeep: food: dinner
+2026-10-27 17:11 +0000: reading: book: a philosophy of software design
+2026-10-27 18:22 +0000: side: editor: syntax colours
+2026-10-28 07:30 +0000: sleep
+2026-10-28 07:55 +0000: upkeep: food: breakfast
+2026-10-28 08:10 +0000: work: meeting: standup
+2026-10-28 10:52 +0000: work: website: page load time
+2026-10-28 11:25 +0000: work: mail
+2026-10-28 12:11 +0000: upkeep: food: lunch
+2026-10-28 14:22 +0000: work: website: dark mode
+2026-10-28 15:14 +0000: work: call with a client ** ran long
+2026-10-28 16:10 +0000: work: mail
+2026-10-28 16:40 +0000: health: a run
+2026-10-28 17:40 +0000: upkeep: food: dinner
+2026-10-28 18:39 +0000: reading: book: a philosophy of software design
+2026-10-28 20:52 +0000: side: timelog: the stats page
+2026-10-29 07:00 +0000: sleep
+2026-10-29 07:25 +0000: upkeep: food: breakfast
+2026-10-29 07:54 +0000: work: meeting: standup
+2026-10-29 10:23 +0000: work: api: rate limits
+2026-10-29 10:46 +0000: work: mail
+2026-10-29 11:40 +0000: upkeep: food: lunch
+2026-10-29 13:45 +0000: work: website: dark mode
+2026-10-29 14:44 +0000: work: call with a client ** ran long
+2026-10-29 15:39 +0000: work: meeting: planning
+2026-10-29 16:16 +0000: health: a run
+2026-10-29 17:06 +0000: upkeep: food: dinner
+2026-10-29 18:09 +0000: reading: book: the pragmatic programmer
+2026-10-29 20:20 +0000: side: timelog: the stats page
+2026-10-30 07:00 +0000: sleep
+2026-10-30 07:40 +0000: upkeep: food: breakfast
+2026-10-30 08:07 +0000: work: meeting: standup
+2026-10-30 10:28 +0000: work: website: dark mode
+2026-10-30 10:53 +0000: work: mail
+2026-10-30 11:40 +0000: upkeep: food: lunch
+2026-10-30 13:44 +0000: work: api: rate limits
+2026-10-30 14:56 +0000: work: review: a colleague's patch
+2026-10-30 15:36 +0000: health: a run
+2026-10-30 16:34 +0000: upkeep: food: dinner
+2026-10-30 17:27 +0000: reading: book: the pragmatic programmer
+2026-10-30 18:19 +0000: side: timelog: the stats page
+2026-10-31 07:10 +0000: sleep
+2026-10-31 07:40 +0000: upkeep: food: breakfast
+2026-10-31 09:51 +0000: side: timelog: the stats page
+2026-10-31 11:34 +0000: health: a long walk
+2026-10-31 12:21 +0000: upkeep: food: lunch
+2026-10-31 13:52 +0000: reading: book: the pragmatic programmer
+2026-10-31 14:52 +0000: upkeep: care: groceries
+2026-10-31 17:26 +0000: side: editor: syntax colours
+2026-10-31 18:11 +0000: upkeep: food: dinner
+2026-10-31 21:24 +0000: social: friends
+2026-10-31 22:14 +0000: reading: book: a philosophy of software design
+2026-10-31 22:51 +0000: side: timelog: the stats page
+2026-11-01 07:20 +0000: sleep
+2026-11-01 07:45 +0000: upkeep: food: breakfast
+2026-11-01 10:00 +0000: side: timelog: tag completion
+2026-11-01 11:33 +0000: health: a long walk
+2026-11-01 12:10 +0000: upkeep: food: lunch
+2026-11-01 13:31 +0000: reading: book: a philosophy of software design
+2026-11-01 14:43 +0000: upkeep: care: groceries
+2026-11-01 17:18 +0000: side: timelog: the stats page
+2026-11-01 18:04 +0000: upkeep: food: dinner
+2026-11-01 19:35 +0000: social: friends
+2026-11-01 20:42 +0000: reading: book: a philosophy of software design
+2026-11-01 21:31 +0000: side: timelog: tag completion
+2026-11-02 07:10 +0000: sleep
+2026-11-02 07:40 +0000: upkeep: food: breakfast
+2026-11-02 08:05 +0000: work: meeting: standup
+2026-11-02 10:49 +0000: work: website: page load time
+2026-11-02 11:21 +0000: work: mail
+2026-11-02 11:57 +0000: upkeep: food: lunch
+2026-11-02 13:59 +0000: work: review: a colleague's patch
+2026-11-02 14:40 +0000: work: call with a client ** ran long
+2026-11-02 15:44 +0000: work: mail
+2026-11-02 16:16 +0000: health: a run
+2026-11-02 17:16 +0000: upkeep: food: dinner
+2026-11-02 18:07 +0000: reading: book: the pragmatic programmer
+2026-11-02 20:05 +0000: side: editor: syntax colours
+2026-11-03 07:10 +0000: sleep
+2026-11-03 07:50 +0000: upkeep: food: breakfast
+2026-11-03 08:14 +0000: work: meeting: standup
+2026-11-03 10:35 +0000: work: website: the sign-up form
+2026-11-03 11:03 +0000: work: mail
+2026-11-03 12:01 +0000: upkeep: food: lunch
+2026-11-03 14:13 +0000: work: api: the export endpoint
+2026-11-03 15:25 +0000: work: meeting: planning
+2026-11-03 16:05 +0000: health: a run
+2026-11-03 16:48 +0000: upkeep: food: dinner
+2026-11-03 17:47 +0000: reading: book: a philosophy of software design
+2026-11-03 19:07 +0000: side: timelog: tag completion
+2026-11-04 07:00 +0000: sleep
+2026-11-04 07:25 +0000: upkeep: food: breakfast
+2026-11-04 07:43 +0000: work: meeting: standup
+2026-11-04 10:18 +0000: work: website: dark mode
+2026-11-04 10:42 +0000: work: mail
+2026-11-04 11:32 +0000: upkeep: food: lunch
+2026-11-04 13:27 +0000: work: website: the sign-up form
+2026-11-04 14:17 +0000: work: mail
+2026-11-04 15:12 +0000: health: a run
+2026-11-04 16:10 +0000: upkeep: food: dinner
+2026-11-04 17:09 +0000: reading: articles
+2026-11-04 19:21 +0000: side: timelog: tag completion
+2026-11-05 07:10 +0000: sleep
+2026-11-05 07:50 +0000: upkeep: food: breakfast
+2026-11-05 08:07 +0000: work: meeting: standup
+2026-11-05 10:51 +0000: work: website: dark mode
+2026-11-05 11:16 +0000: work: mail
+2026-11-05 11:58 +0000: upkeep: food: lunch
+2026-11-05 14:01 +0000: work: website: page load time
+2026-11-05 14:53 +0000: work: meeting: planning
+2026-11-05 15:43 +0000: health: a run
+2026-11-05 16:19 +0000: upkeep: food: dinner
+2026-11-05 17:24 +0000: reading: book: a philosophy of software design
+2026-11-05 18:01 +0000: side: timelog: tag completion
+2026-11-06 07:20 +0000: sleep
+2026-11-06 07:45 +0000: upkeep: food: breakfast
+2026-11-06 08:03 +0000: work: meeting: standup
+2026-11-06 10:38 +0000: work: api: rate limits
+2026-11-06 11:20 +0000: work: mail
+2026-11-06 12:09 +0000: upkeep: food: lunch
+2026-11-06 14:04 +0000: work: website: the sign-up form
+2026-11-06 14:51 +0000: work: call with a client ** ran long
+2026-11-06 15:45 +0000: work: review: a colleague's patch
+2026-11-06 16:28 +0000: health: a run
+2026-11-06 17:17 +0000: upkeep: food: dinner
+2026-11-06 18:26 +0000: reading: book: a philosophy of software design
+2026-11-06 19:07 +0000: side: editor: syntax colours
+2026-11-07 07:10 +0000: sleep
+2026-11-07 07:50 +0000: upkeep: food: breakfast
+2026-11-07 09:51 +0000: side: editor: syntax colours
+2026-11-07 11:19 +0000: health: a long walk
+2026-11-07 12:17 +0000: upkeep: food: lunch
+2026-11-07 13:45 +0000: reading: articles
+2026-11-07 14:41 +0000: upkeep: care: groceries
+2026-11-07 16:25 +0000: side: timelog: the stats page
+2026-11-07 17:12 +0000: upkeep: food: dinner
+2026-11-07 19:37 +0000: social: friends
+2026-11-07 20:34 +0000: reading: book: a philosophy of software design
+2026-11-07 21:16 +0000: side: editor: syntax colours
+2026-11-08 07:10 +0000: sleep
+2026-11-08 07:40 +0000: upkeep: food: breakfast
+2026-11-08 09:46 +0000: side: editor: syntax colours
+2026-11-08 11:13 +0000: health: a long walk
+2026-11-08 12:08 +0000: upkeep: food: lunch
+2026-11-08 13:53 +0000: reading: book: the pragmatic programmer
+2026-11-08 14:46 +0000: upkeep: care: groceries
+2026-11-08 15:56 +0000: side: timelog: tag completion
+2026-11-08 16:50 +0000: upkeep: food: dinner
+2026-11-08 19:11 +0000: social: friends
+2026-11-08 20:04 +0000: reading: book: a philosophy of software design
+2026-11-08 21:24 +0000: side: timelog: the stats page
+2026-11-09 07:30 +0000: sleep
+2026-11-09 07:55 +0000: upkeep: food: breakfast
+2026-11-09 08:19 +0000: work: meeting: standup
+2026-11-09 10:57 +0000: work: api: rate limits
+2026-11-09 11:23 +0000: work: mail
+2026-11-09 12:00 +0000: upkeep: food: lunch
+2026-11-09 14:01 +0000: work: website: page load time
+2026-11-09 14:57 +0000: work: call with a client ** ran long
+2026-11-09 15:52 +0000: work: review: a colleague's patch
+2026-11-09 16:36 +0000: health: a run
+2026-11-09 17:30 +0000: upkeep: food: dinner
+2026-11-09 18:28 +0000: reading: book: a philosophy of software design
+2026-11-09 19:12 +0000: side: timelog: the stats page
+2026-11-10 07:00 +0000: sleep
+2026-11-10 07:25 +0000: upkeep: food: breakfast
+2026-11-10 07:31 +0000: work: meeting: standup
+2026-11-10 09:57 +0000: work: review: a colleague's patch
+2026-11-10 10:25 +0000: work: mail
+2026-11-10 11:01 +0000: upkeep: food: lunch
+2026-11-10 13:10 +0000: work: api: the export endpoint
+2026-11-10 14:23 +0000: work: meeting: planning
+2026-11-10 15:13 +0000: health: a run
+2026-11-10 15:54 +0000: upkeep: food: dinner
+2026-11-10 16:44 +0000: reading: book: the pragmatic programmer
+2026-11-10 18:14 +0000: side: timelog: the stats page
+2026-11-11 07:30 +0000: sleep
+2026-11-11 08:10 +0000: upkeep: food: breakfast
+2026-11-11 08:32 +0000: work: meeting: standup
+2026-11-11 11:07 +0000: work: website: page load time
+2026-11-11 11:29 +0000: work: mail
+2026-11-11 12:17 +0000: upkeep: food: lunch
+2026-11-11 14:10 +0000: work: website: dark mode
+2026-11-11 15:25 +0000: work: meeting: planning
+2026-11-11 16:07 +0000: health: a run
+2026-11-11 17:03 +0000: upkeep: food: dinner
+2026-11-11 18:10 +0000: reading: book: the pragmatic programmer
+2026-11-11 18:34 +0000: side: timelog: the stats page
+2026-11-12 07:00 +0000: sleep
+2026-11-12 07:40 +0000: upkeep: food: breakfast
+2026-11-12 07:46 +0000: work: meeting: standup
+2026-11-12 10:15 +0000: work: website: dark mode
+2026-11-12 10:58 +0000: work: mail
+2026-11-12 11:51 +0000: upkeep: food: lunch
+2026-11-12 13:52 +0000: work: api: rate limits
+2026-11-12 14:55 +0000: work: meeting: planning
+2026-11-12 15:38 +0000: health: a run
+2026-11-12 16:13 +0000: upkeep: food: dinner
+2026-11-12 17:27 +0000: reading: book: a philosophy of software design
+2026-11-12 19:12 +0000: side: timelog: tag completion
+2026-11-13 07:20 +0000: sleep
+2026-11-13 08:00 +0000: upkeep: food: breakfast
+2026-11-13 08:18 +0000: work: meeting: standup
+2026-11-13 10:41 +0000: work: website: dark mode
+2026-11-13 11:03 +0000: work: mail
+2026-11-13 11:50 +0000: upkeep: food: lunch
+2026-11-13 13:58 +0000: work: api: rate limits
+2026-11-13 14:59 +0000: work: mail
+2026-11-13 15:43 +0000: health: a run
+2026-11-13 16:42 +0000: upkeep: food: dinner
+2026-11-13 17:37 +0000: reading: book: the pragmatic programmer
+2026-11-13 19:31 +0000: side: timelog: the stats page
+2026-11-14 07:00 +0000: sleep
+2026-11-14 07:25 +0000: upkeep: food: breakfast
+2026-11-14 09:38 +0000: side: editor: syntax colours
+2026-11-14 11:14 +0000: health: a long walk
+2026-11-14 11:54 +0000: upkeep: food: lunch
+2026-11-14 13:18 +0000: reading: book: the pragmatic programmer
+2026-11-14 14:19 +0000: upkeep: care: groceries
+2026-11-14 15:58 +0000: side: editor: syntax colours
+2026-11-14 16:43 +0000: upkeep: food: dinner
+2026-11-14 18:19 +0000: social: friends
+2026-11-14 19:14 +0000: reading: articles
+2026-11-14 19:51 +0000: side: editor: syntax colours
+2026-11-15 07:00 +0000: sleep
+2026-11-15 07:30 +0000: upkeep: food: breakfast
+2026-11-15 09:39 +0000: side: timelog: tag completion
+2026-11-15 11:19 +0000: health: a long walk
+2026-11-15 12:06 +0000: upkeep: food: lunch
+2026-11-15 13:28 +0000: reading: book: the pragmatic programmer
+2026-11-15 14:40 +0000: upkeep: care: groceries
+2026-11-15 15:49 +0000: side: timelog: tag completion
+2026-11-15 16:51 +0000: upkeep: food: dinner
+2026-11-15 18:16 +0000: social: friends
+2026-11-15 19:26 +0000: reading: book: a philosophy of software design
+2026-11-15 19:41 +0000: side: timelog: tag completion
+2026-11-16 07:10 +0000: sleep
+2026-11-16 07:50 +0000: upkeep: food: breakfast
+2026-11-16 08:11 +0000: work: meeting: standup
+2026-11-16 10:36 +0000: work: api: rate limits
+2026-11-16 11:08 +0000: work: mail
+2026-11-16 11:54 +0000: upkeep: food: lunch
+2026-11-16 13:47 +0000: work: api: the export endpoint
+2026-11-16 14:31 +0000: work: call with a client ** ran long
+2026-11-16 15:28 +0000: work: meeting: standup
+2026-11-16 16:21 +0000: health: a run
+2026-11-16 17:02 +0000: upkeep: food: dinner
+2026-11-16 17:53 +0000: reading: book: a philosophy of software design
+2026-11-16 19:00 +0000: side: timelog: the stats page
+2026-11-17 07:00 +0000: sleep
+2026-11-17 07:40 +0000: upkeep: food: breakfast
+2026-11-17 07:54 +0000: work: meeting: standup
+2026-11-17 10:32 +0000: work: website: page load time
+2026-11-17 10:59 +0000: work: mail
+2026-11-17 11:47 +0000: upkeep: food: lunch
+2026-11-17 13:49 +0000: work: website: the sign-up form
+2026-11-17 15:00 +0000: work: mail
+2026-11-17 15:41 +0000: health: a run
+2026-11-17 16:30 +0000: upkeep: food: dinner
+2026-11-17 17:36 +0000: reading: articles
+2026-11-17 19:10 +0000: side: timelog: tag completion
+2026-11-18 07:10 +0000: sleep
+2026-11-18 07:35 +0000: upkeep: food: breakfast
+2026-11-18 08:04 +0000: work: meeting: standup
+2026-11-18 10:38 +0000: work: website: the sign-up form
+2026-11-18 11:03 +0000: work: mail
+2026-11-18 12:03 +0000: upkeep: food: lunch
+2026-11-18 14:08 +0000: work: api: the export endpoint
+2026-11-18 15:10 +0000: work: mail
+2026-11-18 15:43 +0000: health: a run
+2026-11-18 16:20 +0000: upkeep: food: dinner
+2026-11-18 17:14 +0000: reading: book: a philosophy of software design
+2026-11-18 19:15 +0000: side: timelog: the stats page
+2026-11-19 07:30 +0000: sleep
+2026-11-19 08:00 +0000: upkeep: food: breakfast
+2026-11-19 08:28 +0000: work: meeting: standup
+2026-11-19 10:58 +0000: work: website: the sign-up form
+2026-11-19 11:42 +0000: work: mail
+2026-11-19 12:40 +0000: upkeep: food: lunch
+2026-11-19 14:46 +0000: work: api: rate limits
+2026-11-19 15:28 +0000: work: call with a client ** ran long
+2026-11-19 16:19 +0000: work: review: a colleague's patch
+2026-11-19 17:13 +0000: health: a run
+2026-11-19 18:04 +0000: upkeep: food: dinner
+2026-11-19 19:06 +0000: reading: book: the pragmatic programmer
+2026-11-19 20:16 +0000: side: editor: syntax colours
+2026-11-20 07:10 +0000: sleep
+2026-11-20 07:35 +0000: upkeep: food: breakfast
+2026-11-20 08:05 +0000: work: meeting: standup
+2026-11-20 10:50 +0000: work: website: the sign-up form
+2026-11-20 11:15 +0000: work: mail
+2026-11-20 12:11 +0000: upkeep: food: lunch
+2026-11-20 14:26 +0000: work: api: the export endpoint
+2026-11-20 15:29 +0000: work: call with a client ** ran long
+2026-11-20 16:26 +0000: work: review: a colleague's patch
+2026-11-20 16:58 +0000: health: a run
+2026-11-20 17:44 +0000: upkeep: food: dinner
+2026-11-20 18:53 +0000: reading: book: the pragmatic programmer
+2026-11-20 21:07 +0000: side: timelog: the stats page
+2026-11-21 07:20 +0000: sleep
+2026-11-21 07:45 +0000: upkeep: food: breakfast
+2026-11-21 09:41 +0000: side: timelog: tag completion
+2026-11-21 11:19 +0000: health: a long walk
+2026-11-21 12:02 +0000: upkeep: food: lunch
+2026-11-21 13:41 +0000: reading: articles
+2026-11-21 14:47 +0000: upkeep: care: groceries
+2026-11-21 16:24 +0000: side: timelog: tag completion
+2026-11-21 17:14 +0000: upkeep: food: dinner
+2026-11-21 18:45 +0000: social: friends
+2026-11-21 19:36 +0000: reading: book: a philosophy of software design
+2026-11-21 20:17 +0000: side: editor: syntax colours
+2026-11-22 07:10 +0000: sleep
+2026-11-22 07:40 +0000: upkeep: food: breakfast
+2026-11-22 09:33 +0000: side: timelog: the stats page
+2026-11-22 11:17 +0000: health: a long walk
+2026-11-22 12:08 +0000: upkeep: food: lunch
+2026-11-22 13:29 +0000: reading: articles
+2026-11-22 14:39 +0000: upkeep: care: groceries
+2026-11-22 17:10 +0000: side: timelog: tag completion
+2026-11-22 18:04 +0000: upkeep: food: dinner
+2026-11-22 20:41 +0000: social: friends
+2026-11-22 21:47 +0000: reading: book: a philosophy of software design
+2026-11-22 22:40 +0000: side: timelog: the stats page
+2026-11-23 07:00 +0000: sleep
+2026-11-23 07:30 +0000: upkeep: food: breakfast
+2026-11-23 07:46 +0000: work: meeting: standup
+2026-11-23 10:24 +0000: work: api: the export endpoint
+2026-11-23 10:48 +0000: work: mail
+2026-11-23 11:34 +0000: upkeep: food: lunch
+2026-11-23 13:34 +0000: work: review: a colleague's patch
+2026-11-23 14:48 +0000: work: mail
+2026-11-23 15:20 +0000: health: a run
+2026-11-23 16:09 +0000: upkeep: food: dinner
+2026-11-23 17:06 +0000: reading: articles
+2026-11-23 18:31 +0000: side: timelog: tag completion
+2026-11-24 07:00 +0000: sleep
+2026-11-24 07:30 +0000: upkeep: food: breakfast
+2026-11-24 07:58 +0000: work: meeting: standup
+2026-11-24 10:19 +0000: work: api: the export endpoint
+2026-11-24 10:46 +0000: work: mail
+2026-11-24 11:25 +0000: upkeep: food: lunch
+2026-11-24 13:24 +0000: work: website: page load time
+2026-11-24 14:33 +0000: work: meeting: planning
+2026-11-24 15:23 +0000: health: a run
+2026-11-24 16:11 +0000: upkeep: food: dinner
+2026-11-24 17:14 +0000: reading: articles
+2026-11-24 18:50 +0000: side: editor: syntax colours
+2026-11-25 07:20 +0000: sleep
+2026-11-25 07:45 +0000: upkeep: food: breakfast
+2026-11-25 07:50 +0000: work: meeting: standup
+2026-11-25 10:28 +0000: work: website: dark mode
+2026-11-25 10:59 +0000: work: mail
+2026-11-25 11:43 +0000: upkeep: food: lunch
+2026-11-25 13:36 +0000: work: api: rate limits
+2026-11-25 14:32 +0000: work: call with a client ** ran long
+2026-11-25 15:33 +0000: work: meeting: standup
+2026-11-25 16:20 +0000: health: a run
+2026-11-25 17:02 +0000: upkeep: food: dinner
+2026-11-25 18:05 +0000: reading: articles
+2026-11-25 18:43 +0000: side: editor: syntax colours
+2026-11-26 07:20 +0000: sleep
+2026-11-26 08:00 +0000: upkeep: food: breakfast
+2026-11-26 08:30 +0000: work: meeting: standup
+2026-11-26 10:57 +0000: work: website: dark mode
+2026-11-26 11:39 +0000: work: mail
+2026-11-26 12:18 +0000: upkeep: food: lunch
+2026-11-26 14:22 +0000: work: website: dark mode
+2026-11-26 15:05 +0000: work: call with a client ** ran long
+2026-11-26 15:57 +0000: work: meeting: planning
+2026-11-26 16:47 +0000: health: a run
+2026-11-26 17:26 +0000: upkeep: food: dinner
+2026-11-26 18:37 +0000: reading: articles
+2026-11-26 19:52 +0000: side: timelog: tag completion
+2026-11-27 07:20 +0000: sleep
+2026-11-27 07:50 +0000: upkeep: food: breakfast
+2026-11-27 08:13 +0000: work: meeting: standup
+2026-11-27 10:47 +0000: work: website: page load time
+2026-11-27 11:26 +0000: work: mail
+2026-11-27 12:17 +0000: upkeep: food: lunch
+2026-11-27 14:30 +0000: work: website: the sign-up form
+2026-11-27 15:35 +0000: work: review: a colleague's patch
+2026-11-27 16:12 +0000: health: a run
+2026-11-27 16:52 +0000: upkeep: food: dinner
+2026-11-27 17:42 +0000: reading: articles
+2026-11-27 19:03 +0000: side: editor: syntax colours
+2026-11-28 07:00 +0000: sleep
+2026-11-28 07:40 +0000: upkeep: food: breakfast
+2026-11-28 09:49 +0000: side: timelog: the stats page
+2026-11-28 11:26 +0000: health: a long walk
+2026-11-28 12:22 +0000: upkeep: food: lunch
+2026-11-28 13:48 +0000: reading: book: a philosophy of software design
+2026-11-28 14:42 +0000: upkeep: care: groceries
+2026-11-28 15:45 +0000: side: timelog: the stats page
+2026-11-28 16:31 +0000: upkeep: food: dinner
+2026-11-28 18:07 +0000: social: friends
+2026-11-28 19:16 +0000: reading: book: the pragmatic programmer
+2026-11-28 19:26 +0000: side: timelog: the stats page
+2026-11-29 07:30 +0000: sleep
+2026-11-29 08:10 +0000: upkeep: food: breakfast
+2026-11-29 10:25 +0000: side: timelog: the stats page
+2026-11-29 12:00 +0000: health: a long walk
