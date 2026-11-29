@@ -167,7 +167,7 @@ Rectangle {
          id: serverChoice
 
          name: "server"
-         hint: "me@192.168.1.50, reached over ssh"
+         hint: "me@192.168.1.10, reached over ssh"
          action: "Connect"
          onChosen: panel.useServer()
       }

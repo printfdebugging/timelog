@@ -1,7 +1,7 @@
 // Where the files of the log are found on this machine, kept in a config.toml of its own in the
 // configuration directory of the user.
 //
-//     server = "me@192.168.1.50"
+//     server = "me@192.168.1.10"
 //
 // or
 //

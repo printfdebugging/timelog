@@ -40,7 +40,7 @@ class Mirror : public QObject, public Files
    // the two are changed together.
    static constexpr int thePort = 8765;
 
-   // The machine the server runs on, written as ssh takes it: me@192.168.1.50, or a name from
+   // The machine the server runs on, written as ssh takes it: me@192.168.1.10, or a name from
    // ~/.ssh/config.
    explicit Mirror(const QString &destination, QObject *parent = nullptr);
    ~Mirror() override;

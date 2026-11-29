@@ -1234,8 +1234,8 @@ void TimelogTests::theSourceChosenOnceIsReadBackNextTime()
    const std::string path = room.filePath("timelog/config.toml").toStdString();
 
    QVERIFY(readSource(path).server.empty());
-   QVERIFY(writeSource(path, { "192.168.1.50", "" }));
-   QCOMPARE(readSource(path).server, std::string("192.168.1.50"));
+   QVERIFY(writeSource(path, { "192.168.1.10", "" }));
+   QCOMPARE(readSource(path).server, std::string("192.168.1.10"));
    QVERIFY(readSource(path).directory.empty());
 
    QVERIFY(writeSource(path, { "", "/home/me/logs" }));
