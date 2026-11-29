@@ -1,0 +1,23 @@
+# The configuration of timelog. It sits beside log.txt and tasks.txt in the
+# directory the window reads, and c opens it in the window.
+
+# The tags the tag field completes. A category lists the tags under it, so
+# upkeep = ["food"] offers "upkeep" and "upkeep: food". A category with an
+# empty list is a tag on its own.
+[tasks]
+work = ["website", "review", "meeting"]
+upkeep = ["food", "care"]
+reading = ["book"]
+health = []
+
+# Where the report of a category is sent: right-clicking a week or a day
+# sends the entries of that category to this address.
+[server.work]
+url = "https://example.invalid/timesheet"
+method = "POST"
+# A value that is only "$NAME" is read from the environment variable NAME
+# when the report is sent, so the token stays out of this file. The variable
+# holds the whole header, such as "Bearer abc123".
+auth_header = "$TIMELOG_WORK_TOKEN"
+# The one category the window sends. Where none is marked, nothing is sent.
+submit = true

@@ -231,7 +231,7 @@ else()
 endif()
 
 install(
-   FILES docs/config.example.toml
+   FILES docs/config.toml
    DESTINATION ${CMAKE_INSTALL_DATADIR}/timelog
    COMPONENT dist
 )
