@@ -2,6 +2,20 @@
 
 A timesheet over a plain text log of stamps.
 
+> [!NOTE]
+> I prefer to write code by hand, but this tool is an exception: an LLM wrote
+> it and I haven't read the code. Having something that works now is better
+> than spending a month writing a UI for appending lines to a text file.
+>
+> I use it every day on Windows, macOS and Linux and it works, and from how it
+> behaves the quality is reasonable. I am happy with that for now.
+
+> [!WARNING]
+> [docs/server.py](./docs/server.py) is unreviewed code that accepts requests
+> and writes files. It listens on 127.0.0.1 only and is meant to be reached
+> through ssh, so keep it that way, and set `TIMELOG_TOKEN` if other users share
+> the machine it runs on.
+
 <p>
   <a href="docs/screenshots/timesheet.png"><img src="docs/screenshots/timesheet.png" alt="timesheet" width="32%"></a>
   <a href="docs/screenshots/tasks.png"><img src="docs/screenshots/tasks.png" alt="tasks" width="32%"></a>
