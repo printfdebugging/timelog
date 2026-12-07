@@ -130,7 +130,7 @@ class Controller : public QObject
 
    // The chains that hold what was typed, wherever they hold it, longest-matching first. The one
    // list, matched the one way, for the entry field, the task field and the panel alike. It holds
-   // the chains the configuration lists and then the ones the tasks open with.
+   // the chains the configuration lists and the whole chain of tags of each task.
    Q_INVOKABLE QStringList matchingChains(const QString &typed) const;
 
    // The configuration as it stands, and putting it back. Saving answers with an empty string

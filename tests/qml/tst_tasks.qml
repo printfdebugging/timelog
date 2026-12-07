@@ -158,4 +158,14 @@ TestCase {
       keyClick(Qt.Key_F);
       compare(adder.ghost(), "ood");
    }
+
+   function test_aTaskOffersTheWholeOfItsTagsAlone() {
+      const controller = paneOver(testCase.tasks).controller;
+
+      // A task offers the whole of its tags and none of the shorter chains they open with.
+      // "office" is offered because "office: sketch it" is filed under it alone, and "upkeep" is
+      // not, since every task under it goes on to "food".
+      compare(controller.matchingChains("office"), ["office", "office: cool"]);
+      compare(controller.matchingChains("upkeep"), ["upkeep: food"]);
+   }
 }

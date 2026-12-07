@@ -50,9 +50,9 @@ class Planner : public QObject
       return theGroups;
    }
 
-   // Every chain of tags the tasks open with, coarse to fine, in the order of the file and each
-   // once. "office: cool: review" gives "office" and "office: cool", and the task itself is not
-   // one of them.
+   // The whole chain of tags of each task, in the order of the file and each once.
+   // "office: cool: review" gives "office: cool" alone: the task itself is not part of it, and
+   // the shorter chains it opens with are not listed for it.
    const std::vector<std::string> &chains() const
    {
       return theChains;
