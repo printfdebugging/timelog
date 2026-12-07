@@ -168,4 +168,16 @@ TestCase {
       compare(controller.matchingChains("office"), ["office", "office: cool"]);
       compare(controller.matchingChains("upkeep"), ["upkeep: food"]);
    }
+
+   function test_aTagTakenOnceIsOfferedFirstFromThenOn() {
+      const controller = paneOver(testCase.tasks).controller;
+
+      // Taking one from lower down the list puts it at the top the next time, and a new
+      // controller still knows it.
+      verify(controller.matchingChains("o").indexOf("upkeep: food") > 0);
+      controller.rememberChain("upkeep: food");
+      compare(controller.matchingChains("o")[0], "upkeep: food");
+      const later = createTemporaryObject(controllerMaker, testCase);
+      compare(later.matchingChains("o")[0], "upkeep: food");
+   }
 }

@@ -128,10 +128,18 @@ class Controller : public QObject
    // entry saved this moment would be worth.
    Q_INVOKABLE QString sinceText() const;
 
-   // The chains that hold the letters typed, in order, the way matching orders them. The one
-   // list, matched the one way, for the entry field, the task field and the panel alike. It holds
-   // the chains the configuration lists and the whole chain of tags of each task.
+   // The chains that hold the letters typed, in order. The one list, matched the one way, for the
+   // entry field, the task field and the panel alike. It holds the chains the configuration lists
+   // and the whole chain of tags of each task. The chains taken before come first, the one taken
+   // last at the top, and the rest follow in the order matching gives them.
    Q_INVOKABLE QStringList matchingChains(const QString &typed) const;
+
+   // Notes that a chain was taken from what was offered, so it is offered first from then on.
+   Q_INVOKABLE void rememberChain(const QString &chain);
+
+   // The file that keeps the chains taken, the last one first, timelog/taken.txt in the
+   // configuration directory of the user.
+   static std::string takenPath();
 
    // The configuration as it stands, and putting it back. Saving answers with an empty string
    // where it took and with what was wrong where it did not.
@@ -169,6 +177,8 @@ class Controller : public QObject
 
    Store theStore;
    QStringList theChains;
+   // The chains taken from what was offered, the last one first, each once.
+   QStringList theTaken;
 
    std::unique_ptr<SheetModel> theSheet;
    std::unique_ptr<Submission> theSubmission;

@@ -6,6 +6,7 @@
 
 #include <QClipboard>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QStandardPaths>
@@ -23,6 +24,13 @@ Controller::Controller(QObject *parent)
     , theSubmission(std::make_unique<Submission>())
     , thePlanner(std::make_unique<Planner>())
 {
+   QFile taken(QString::fromStdString(takenPath()));
+   if (taken.open(QIODevice::ReadOnly | QIODevice::Text))
+   {
+      for (const QString &line : QString::fromUtf8(taken.readAll()).split('\n'))
+         if (!line.trimmed().isEmpty() && !theTaken.contains(line.trimmed())) theTaken.append(line.trimmed());
+   }
+
    // The files of a server are not waited for. The window comes up at once and fills in when
    // they arrive.
    theSource = readSource(sourcePath());
@@ -36,6 +44,11 @@ Controller::Controller(QObject *parent)
 std::string Controller::sourcePath()
 {
    return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath("timelog/config.toml").toStdString();
+}
+
+std::string Controller::takenPath()
+{
+   return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath("timelog/taken.txt").toStdString();
 }
 
 void Controller::open(const QString &directory)
@@ -226,9 +239,30 @@ QStringList Controller::matchingChains(const QString &typed) const
    // The matches keep the order they are handed in, so the list reads in the order of the tags.
    std::sort(choices.begin(), choices.end(), chainBefore);
 
+   QStringList found;
+   for (const auto &one : matching(choices, typed.toStdString())) found.append(QString::fromStdString(one));
+
    QStringList held;
-   for (const auto &one : matching(choices, typed.toStdString())) held.append(QString::fromStdString(one));
+   for (const QString &one : theTaken)
+      if (found.contains(one)) held.append(one);
+   for (const QString &one : found)
+      if (!held.contains(one)) held.append(one);
    return held;
+}
+
+void Controller::rememberChain(const QString &chain)
+{
+   const QString said = chain.trimmed();
+   if (said.isEmpty()) return;
+   theTaken.removeAll(said);
+   theTaken.prepend(said);
+   // The list keeps what has been taken lately, which is all that ever comes to the top.
+   while (theTaken.size() > 500) theTaken.removeLast();
+
+   const QString path = QString::fromStdString(takenPath());
+   QDir().mkpath(QFileInfo(path).absolutePath());
+   QFile file(path);
+   if (file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) file.write((theTaken.join('\n') + '\n').toUtf8());
 }
 
 QString Controller::configText() const

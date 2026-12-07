@@ -1,9 +1,9 @@
 // The tag of an entry, typed with completion against what the configuration lists.
 //
 // The letters typed are matched in order anywhere in a tag, with anything between them, so
-// "offadm" finds "office: admin". Where the one match opens with what was typed the rest of it is
-// shown in grey after the cursor and tab takes it; where it does not there is no tail to show, so
-// the list is put up instead.
+// "offadm" finds "office: admin". The tags taken before are offered first. Where the one match
+// opens with what was typed the rest of it is shown in grey after the cursor and tab takes it;
+// where it does not there is no tail to show, so the list is put up instead.
 
 import QtQuick
 import QtQuick.Controls
@@ -127,6 +127,7 @@ TextField {
       } else if (event.key === Qt.Key_Tab) {
          const one = field.marked();
          if (one.length > 0) {
+            field.controller.rememberChain(one);
             field.took = one + field.joiner;
             field.text = one + field.joiner;
             field.cursorPosition = field.text.length;
@@ -149,6 +150,7 @@ TextField {
       widest: Math.max(field.width, field.Window.width - field.mapToItem(null, 0, 0).x - 24)
 
       onTaken: function (said) {
+         field.controller.rememberChain(said);
          field.took = said + field.joiner;
          field.text = said + field.joiner;
          field.cursorPosition = field.text.length;
