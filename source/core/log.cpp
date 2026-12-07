@@ -93,19 +93,50 @@ std::vector<std::string> matching(const std::vector<std::string> &choices, const
 {
    if (typed.empty()) return choices;
 
+   // Case is ignored unless what was typed holds a capital, the way a search in an editor or in
+   // ripgrep with smart case works.
+   const bool caseMatters = std::any_of(typed.begin(), typed.end(), [](char one) { return std::isupper(static_cast<unsigned char>(one)); });
+   const auto fold = [caseMatters](std::string text)
+   {
+      if (!caseMatters)
+         for (auto &one : text) one = static_cast<char>(std::tolower(static_cast<unsigned char>(one)));
+      return text;
+   };
+   const std::string sought = fold(typed);
+
    std::vector<std::string> opens;
    std::vector<std::string> holds;
+   std::vector<std::string> scattered;
    for (const auto &one : choices)
    {
-      const size_t at = one.find(typed);
-      if (at == std::string::npos) continue;
+      const std::string folded = fold(one);
+      const size_t at = folded.find(sought);
       if (at == 0)
          opens.push_back(one);
-      else
+      else if (at != std::string::npos)
          holds.push_back(one);
+      else
+      {
+         // The letters typed, in order, with anything between them, so "offadm" finds
+         // "office: admin".
+         size_t from = 0;
+         bool found = true;
+         for (const char letter : sought)
+         {
+            from = folded.find(letter, from);
+            if (from == std::string::npos)
+            {
+               found = false;
+               break;
+            }
+            from += 1;
+         }
+         if (found) scattered.push_back(one);
+      }
    }
 
    opens.insert(opens.end(), holds.begin(), holds.end());
+   opens.insert(opens.end(), scattered.begin(), scattered.end());
    return opens;
 }
 

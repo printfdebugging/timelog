@@ -89,6 +89,7 @@ class TimelogTests : public QObject
    void midnightAtTheEndOfADayReadsAsTwentyFour();
 
    void aChoiceMatchesAnywhereAndTheOpeningOnesComeFirst();
+   void aChoiceMatchesTheLettersTypedInOrder();
    void aTagComesBeforeTheChainsUnderIt();
 
    void anEntryIsFiledUnderTheLongestTagItSitsUnder();
@@ -256,6 +257,25 @@ void TimelogTests::aChoiceMatchesAnywhereAndTheOpeningOnesComeFirst()
 
    // A chain holds a space, so the whole of what is typed is matched rather than a word of it.
    QCOMPARE(matching(all, "keep: ca"), std::vector<std::string>({ "upkeep: care" }));
+}
+
+void TimelogTests::aChoiceMatchesTheLettersTypedInOrder()
+{
+   const std::vector<std::string> all = { "admin: mail", "office: admin", "office: cool", "upkeep: food" };
+
+   // The letters typed may have anything between them, but they stand in the order typed.
+   QCOMPARE(matching(all, "offadm"), std::vector<std::string>({ "office: admin" }));
+   QVERIFY(matching(all, "admoff").empty());
+
+   // A choice that opens with what was typed comes first, then one that holds it unbroken, then
+   // one that holds its letters apart.
+   QCOMPARE(matching(all, "adm"), std::vector<std::string>({ "admin: mail", "office: admin" }));
+   QCOMPARE(matching(all, "ocl"), std::vector<std::string>({ "office: cool" }));
+   QCOMPARE(matching(all, "fo"), std::vector<std::string>({ "upkeep: food", "office: cool" }));
+
+   // Case is ignored until a capital is typed.
+   QCOMPARE(matching({ "Office: cool" }, "offc"), std::vector<std::string>({ "Office: cool" }));
+   QVERIFY(matching({ "office: cool" }, "Offc").empty());
 }
 
 void TimelogTests::aTagComesBeforeTheChainsUnderIt()

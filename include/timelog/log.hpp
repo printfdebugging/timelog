@@ -45,9 +45,10 @@ bool matchesAny(const std::string &text, const std::vector<std::string> &prefixe
 // end of its day rather than at the start of the next, so it reads as 1440 rather than as zero.
 int endedAt(const Entry &entry);
 
-// The choices that hold what was typed, wherever they hold it, with the ones that open with it
-// first since that is still the likeliest thing meant. Order is otherwise the order they came in.
-// Everything typed is matched, so a tag with a space in it is matched whole.
+// The choices that hold the letters typed in the order they were typed, with anything between
+// them, so "offadm" finds "office: admin". The ones that open with what was typed come first,
+// then the ones that hold it unbroken, then the rest, and within each the order they came in.
+// Case is ignored unless what was typed holds a capital.
 std::vector<std::string> matching(const std::vector<std::string> &choices, const std::string &typed);
 
 // Whether one chain goes before another in a list of chains. They are compared a piece at a time,

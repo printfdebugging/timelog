@@ -128,7 +128,7 @@ class Controller : public QObject
    // entry saved this moment would be worth.
    Q_INVOKABLE QString sinceText() const;
 
-   // The chains that hold what was typed, wherever they hold it, longest-matching first. The one
+   // The chains that hold the letters typed, in order, the way matching orders them. The one
    // list, matched the one way, for the entry field, the task field and the panel alike. It holds
    // the chains the configuration lists and the whole chain of tags of each task.
    Q_INVOKABLE QStringList matchingChains(const QString &typed) const;

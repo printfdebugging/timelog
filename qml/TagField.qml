@@ -1,8 +1,9 @@
 // The tag of an entry, typed with completion against what the configuration lists.
 //
-// What is typed is matched anywhere in a tag rather than only at its start. Where the one match
-// opens with what was typed the rest of it is shown in grey after the cursor and tab takes it;
-// where it does not there is no tail to show, so the list is put up instead.
+// The letters typed are matched in order anywhere in a tag, with anything between them, so
+// "offadm" finds "office: admin". Where the one match opens with what was typed the rest of it is
+// shown in grey after the cursor and tab takes it; where it does not there is no tail to show, so
+// the list is put up instead.
 
 import QtQuick
 import QtQuick.Controls
